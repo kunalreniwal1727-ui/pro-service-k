@@ -1,9 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
-import { useUser } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import { AuthModal } from "./AuthModal";
 import { Button } from "@/components/ui/button";
-import { Search, User as UserIcon, LogOut, LayoutDashboard, Sparkles } from "lucide-react";
+import { Search, User as UserIcon, LogOut, LayoutDashboard, Sparkles, Wallet, Settings } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,9 +19,10 @@ const links = [
 ];
 
 export function Navbar() {
-  const [user, setUser] = useUser();
+  const { user, profile, signOut } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const loc = useLocation();
+  const displayName = profile?.name || user?.email?.split("@")[0] || "";
 
   return (
     <>
@@ -65,29 +66,41 @@ export function Navbar() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="flex items-center gap-2 pl-1 pr-3 h-9 rounded-full bg-secondary hover:bg-secondary/70 transition">
-                    <span className="grid place-items-center w-7 h-7 rounded-full bg-gradient-primary text-primary-foreground text-xs font-semibold">
-                      {user.name.charAt(0).toUpperCase()}
-                    </span>
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} className="w-7 h-7 rounded-full object-cover" />
+                    ) : (
+                      <span className="grid place-items-center w-7 h-7 rounded-full bg-gradient-primary text-primary-foreground text-xs font-semibold">
+                        {displayName.charAt(0).toUpperCase()}
+                      </span>
+                    )}
                     <span className="hidden sm:block text-sm font-medium max-w-[100px] truncate">
-                      {user.name}
+                      {displayName}
                     </span>
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 rounded-xl">
+                <DropdownMenuContent align="end" className="w-60 rounded-xl">
                   <div className="px-3 py-2">
-                    <p className="text-sm font-semibold">{user.name}</p>
-                    <p className="text-xs text-muted-foreground">{user.email}</p>
-                    <span className="mt-1 inline-block text-[10px] uppercase tracking-wide font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                      {user.role}
-                    </span>
+                    <p className="text-sm font-semibold truncate">{displayName}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard" className="cursor-pointer">
-                      <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
+                      <LayoutDashboard className="w-4 h-4 mr-2" /> My Dashboard
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setUser(null)} className="cursor-pointer">
+                  <DropdownMenuItem asChild>
+                    <Link to="/dashboard" className="cursor-pointer">
+                      <Wallet className="w-4 h-4 mr-2" /> Wallet
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/dashboard" className="cursor-pointer">
+                      <Settings className="w-4 h-4 mr-2" /> Settings
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={signOut} className="cursor-pointer text-destructive focus:text-destructive">
                     <LogOut className="w-4 h-4 mr-2" /> Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
