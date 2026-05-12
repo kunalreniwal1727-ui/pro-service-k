@@ -409,6 +409,11 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
       {/* Actions */}
       <div className="flex flex-wrap gap-2">
+        {isActive && (
+          <Button onClick={() => setChatOpen(true)} variant="outline" className="flex-1 min-w-[100px] h-11 rounded-xl">
+            <MessageSquare className="w-4 h-4" /> Chat
+          </Button>
+        )}
         {pro?.phone && isActive && (
           <Button asChild variant="outline" className="flex-1 min-w-[100px] h-11 rounded-xl">
             <a href={`tel:${pro.phone}`}>
@@ -427,6 +432,16 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
           </Button>
         )}
       </div>
+
+      {meId && (
+        <BookingChat
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          bookingId={booking.id}
+          currentUserId={meId}
+          title={`Chat with ${pro?.name ?? "professional"}`}
+        />
+      )}
     </div>
   );
 }
