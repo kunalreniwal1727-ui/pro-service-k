@@ -8,6 +8,8 @@ import { BookingModal } from "@/components/BookingModal";
 import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
 import { useProfessionalsQuery } from "@/lib/queries";
+import { useAuth } from "@/lib/auth";
+import { toast } from "sonner";
 
 type ServicesSearch = { q?: string; cat?: string };
 
