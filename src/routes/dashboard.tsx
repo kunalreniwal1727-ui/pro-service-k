@@ -63,12 +63,7 @@ function Dashboard() {
   }, [proBookings]);
 
   if (!user) {
-    return (
-      <div className="max-w-md mx-auto px-6 py-24 text-center">
-        <h1 className="text-2xl font-bold">Sign in to view your dashboard</h1>
-        <p className="text-muted-foreground mt-2">Track bookings, earnings and notifications in one place.</p>
-      </div>
-    );
+    return <GuestDashboardCTA />;
   }
 
   const displayName = profile?.name || user.email?.split("@")[0] || "there";
