@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.is_platform_owner(uuid) TO anon, authenticated;
