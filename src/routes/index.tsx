@@ -72,13 +72,22 @@ function Home() {
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               Trusted by 12,000+ happy homes
             </span>
-            <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.05] tracking-tight">
-              Premium <span className="text-gradient">home services</span><br />
-              booked in seconds.
+            <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.02] tracking-tight">
+              Trusted <span className="text-gradient">Home Services</span><br />
+              at Your Doorstep.
             </h1>
             <p className="mt-5 text-lg text-muted-foreground max-w-md">
               Cleaning, plumbing, salon, repairs and more — from verified pros near you.
             </p>
+
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 shadow-soft">
+              <span className="grid place-items-center w-6 h-6 rounded-full bg-gradient-primary text-primary-foreground">
+                <Zap className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-sm font-semibold tracking-tight">
+                Professional Service Within 30 Minutes 🚀
+              </span>
+            </div>
 
             <form
               onSubmit={submitSearch}
