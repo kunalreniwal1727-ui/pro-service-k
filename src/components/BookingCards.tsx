@@ -8,11 +8,13 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2, XCircle, Clock, MapPin, Phone, Navigation, PlayCircle,
-  Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2,
+  Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound,
 } from "lucide-react";
 import {
   type Booking, type BookingStatus, BOOKING_STATUS_LABELS, ACTIVE_BOOKING_STATUSES,
 } from "@/lib/types";
+import { BookingChat } from "./BookingChat";
+import { CustomerOtpCard, ProOtpModal } from "./BookingOtp";
 
 const STATUS_TONE: Record<BookingStatus, string> = {
   pending: "bg-amber-500/15 text-amber-600 border-amber-500/30",
@@ -28,11 +30,11 @@ const STATUS_TONE: Record<BookingStatus, string> = {
   cancelled: "bg-muted text-muted-foreground border-border",
 };
 
-const PRO_PROGRESSION: Array<{ from: BookingStatus[]; next: BookingStatus; label: string; Icon: typeof Navigation }> = [
+const PRO_PROGRESSION: Array<{ from: BookingStatus[]; next: BookingStatus; label: string; Icon: typeof Navigation; requiresOtp?: boolean }> = [
   { from: ["accepted", "confirmed"], next: "on_the_way", label: "Start trip / On the way", Icon: Navigation },
   { from: ["on_the_way"], next: "arriving", label: "Arriving soon", Icon: Clock },
   { from: ["arriving"], next: "reached", label: "Reached location", Icon: MapPin },
-  { from: ["reached"], next: "started", label: "Start service", Icon: PlayCircle },
+  { from: ["reached"], next: "started", label: "Verify OTP & start service", Icon: KeyRound, requiresOtp: true },
   { from: ["started", "in_progress"], next: "completed", label: "Mark completed", Icon: Flag },
 ];
 
@@ -56,8 +58,12 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [reason, setReason] = useState("Busy");
   const [customNote, setCustomNote] = useState("");
+  const [meId, setMeId] = useState<string>("");
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? "")); }, []);
 
   const setStatus = async (next: BookingStatus, extra: { rejection_reason?: string } = {}) => {
     setBusy(true);
@@ -153,24 +159,45 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
         </div>
       )}
 
-      {nextStep && booking.status !== "pending" && (
+      {nextStep && booking.status !== "pending" && booking.status !== "completed" && (
         <div className="flex flex-wrap gap-2">
           <Button
-            onClick={() => setStatus(nextStep.next)}
+            onClick={() => nextStep.requiresOtp ? setOtpOpen(true) : setStatus(nextStep.next)}
             disabled={busy}
             className="flex-1 min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <nextStep.Icon className="w-4 h-4" />}
             {nextStep.label}
           </Button>
+          <Button onClick={() => setChatOpen(true)} variant="outline" className="h-11 rounded-xl">
+            <MessageSquare className="w-4 h-4" />
+          </Button>
           {customerPhone && (
             <Button asChild variant="outline" className="h-11 rounded-xl">
               <a href={`tel:${customerPhone}`}>
-                <Phone className="w-4 h-4" /> Call
+                <Phone className="w-4 h-4" />
               </a>
             </Button>
           )}
         </div>
+      )}
+
+      {meId && (
+        <>
+          <ProOtpModal
+            open={otpOpen}
+            onOpenChange={setOtpOpen}
+            bookingId={booking.id}
+            onVerified={() => { qc.invalidateQueries({ queryKey: ["bookings"] }); onChange?.(); }}
+          />
+          <BookingChat
+            open={chatOpen}
+            onOpenChange={setChatOpen}
+            bookingId={booking.id}
+            currentUserId={meId}
+            title={`Chat with ${customerName}`}
+          />
+        </>
       )}
 
       {(booking.status === "completed" || booking.status === "rejected" || booking.status === "cancelled") && (
@@ -250,9 +277,13 @@ const TIMELINE: BookingStatus[] = ["accepted", "on_the_way", "arriving", "reache
 export function CustomerBookingCard({ booking, onChange }: { booking: Booking; onChange?: () => void }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [meId, setMeId] = useState<string>("");
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? "")); }, []);
   const isActive = ACTIVE_BOOKING_STATUSES.includes(booking.status);
   const pro = booking.professional;
   const currentIndex = TIMELINE.indexOf(booking.status);
+  const showOtp = ["accepted","confirmed","on_the_way","arriving","reached"].includes(booking.status);
 
   const cancel = async () => {
     if (!confirm("Cancel this booking?")) return;
@@ -337,7 +368,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         </div>
       )}
 
-      {/* Details */}
+      {showOtp && <CustomerOtpCard bookingId={booking.id} />}
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-xl bg-secondary/60 p-3">
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">When</p>
@@ -378,6 +409,11 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
       {/* Actions */}
       <div className="flex flex-wrap gap-2">
+        {isActive && (
+          <Button onClick={() => setChatOpen(true)} variant="outline" className="flex-1 min-w-[100px] h-11 rounded-xl">
+            <MessageSquare className="w-4 h-4" /> Chat
+          </Button>
+        )}
         {pro?.phone && isActive && (
           <Button asChild variant="outline" className="flex-1 min-w-[100px] h-11 rounded-xl">
             <a href={`tel:${pro.phone}`}>
@@ -396,6 +432,16 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
           </Button>
         )}
       </div>
+
+      {meId && (
+        <BookingChat
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          bookingId={booking.id}
+          currentUserId={meId}
+          title={`Chat with ${pro?.name ?? "professional"}`}
+        />
+      )}
     </div>
   );
 }

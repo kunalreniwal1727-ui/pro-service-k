@@ -100,6 +100,22 @@ export interface Notification {
   created_at: string;
 }
 
+export interface Message {
+  id: string;
+  booking_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+}
+
+export interface BookingOtp {
+  booking_id: string;
+  code: string;
+  attempts: number;
+  verified_at: string | null;
+  expires_at: string;
+}
+
 export interface Wallet {
   id: string;
   user_id: string;

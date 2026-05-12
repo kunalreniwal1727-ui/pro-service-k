@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_otps: {
+        Row: {
+          attempts: number
+          booking_id: string
+          code: string
+          created_at: string
+          expires_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          attempts?: number
+          booking_id: string
+          code: string
+          created_at?: string
+          expires_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          attempts?: number
+          booking_id?: string
+          code?: string
+          created_at?: string
+          expires_at?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           address: string
@@ -72,6 +99,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      messages: {
+        Row: {
+          body: string
+          booking_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          booking_id: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          booking_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: []
       }
       notifications: {
         Row: {
@@ -371,6 +422,10 @@ export type Database = {
         Returns: boolean
       }
       is_platform_owner: { Args: { _user_id: string }; Returns: boolean }
+      verify_booking_otp: {
+        Args: { _booking_id: string; _code: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "customer" | "professional" | "admin" | "super_admin"
