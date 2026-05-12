@@ -120,17 +120,24 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith("/admin");
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <div className="min-h-screen flex flex-col bg-background">
-          <Navbar />
-          <main className="flex-1 pt-20 pb-24 md:pb-0">
-            <Outlet />
-          </main>
-          <MobileNav />
-        </div>
+        {isAdmin ? (
+          <Outlet />
+        ) : (
+          <div className="min-h-screen flex flex-col bg-background">
+            <Navbar />
+            <main className="flex-1 pt-20 pb-24 md:pb-0">
+              <Outlet />
+            </main>
+            <Footer />
+            <MobileNav />
+          </div>
+        )}
         <Toaster position="top-right" richColors closeButton />
       </AuthProvider>
     </QueryClientProvider>
