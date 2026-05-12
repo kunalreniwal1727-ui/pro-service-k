@@ -23,9 +23,11 @@ const nameSchema = z.string().trim().min(2, "Name is too short").max(80);
 export function AuthModal({
   open,
   onOpenChange,
+  onSuccess,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  onSuccess?: () => void;
 }) {
   const [mode, setMode] = useState<Mode>("login");
   const [showPw, setShowPw] = useState(false);
@@ -86,6 +88,7 @@ export function AuthModal({
     if (error) return toast.error(error.message);
     toast.success("Welcome to ProService 🎉");
     onOpenChange(false);
+    onSuccess?.();
     reset();
   };
 
@@ -111,6 +114,7 @@ export function AuthModal({
     if (error) return toast.error(error.message);
     toast.success("Welcome back!");
     onOpenChange(false);
+    onSuccess?.();
     reset();
   };
 
