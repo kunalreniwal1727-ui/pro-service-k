@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { AuthModal } from "./AuthModal";
 import { Button } from "@/components/ui/button";
-import { Search, User as UserIcon, LogOut, LayoutDashboard, Sparkles, Wallet, Settings } from "lucide-react";
+import { Search, User as UserIcon, LogOut, LayoutDashboard, Sparkles, Wallet, Settings, ShieldCheck, Clock, AlertCircle } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,17 +12,19 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
-const links = [
-  { to: "/services", label: "Find Services" },
-  { to: "/become-pro", label: "Become a Pro" },
-  { to: "/dashboard", label: "Dashboard" },
-];
-
 export function Navbar() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, proStatus } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const loc = useLocation();
   const displayName = profile?.name || user?.email?.split("@")[0] || "";
+
+  const links: { to: string; label: string }[] = [
+    { to: "/services", label: "Find Services" },
+    ...(proStatus === "none" || proStatus === "rejected"
+      ? [{ to: "/become-pro", label: proStatus === "rejected" ? "Reapply as Pro" : "Become a Pro" }]
+      : []),
+    { to: "/dashboard", label: "Dashboard" },
+  ];
 
   return (
     <>
