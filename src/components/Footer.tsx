@@ -66,7 +66,11 @@ export function Footer() {
           </button>
         </div>
       </div>
-      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
+      <AuthModal
+        open={authOpen}
+        onOpenChange={setAuthOpen}
+        onSuccess={() => setTimeout(() => navigate({ to: "/admin" }), 250)}
+      />
     </footer>
   );
 }
