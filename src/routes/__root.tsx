@@ -121,14 +121,16 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <main className="flex-1 pt-20 pb-24 md:pb-0">
-          <Outlet />
-        </main>
-        <MobileNav />
-      </div>
-      <Toaster position="top-right" richColors closeButton />
+      <AuthProvider>
+        <div className="min-h-screen flex flex-col bg-background">
+          <Navbar />
+          <main className="flex-1 pt-20 pb-24 md:pb-0">
+            <Outlet />
+          </main>
+          <MobileNav />
+        </div>
+        <Toaster position="top-right" richColors closeButton />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
