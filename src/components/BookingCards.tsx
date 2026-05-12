@@ -8,11 +8,13 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2, XCircle, Clock, MapPin, Phone, Navigation, PlayCircle,
-  Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2,
+  Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound,
 } from "lucide-react";
 import {
   type Booking, type BookingStatus, BOOKING_STATUS_LABELS, ACTIVE_BOOKING_STATUSES,
 } from "@/lib/types";
+import { BookingChat } from "./BookingChat";
+import { CustomerOtpCard, ProOtpModal } from "./BookingOtp";
 
 const STATUS_TONE: Record<BookingStatus, string> = {
   pending: "bg-amber-500/15 text-amber-600 border-amber-500/30",
