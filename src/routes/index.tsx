@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Search, Star, Shield, Zap, Sparkles, ArrowRight, Check, Quote,
+  Search, Shield, Zap, Sparkles, ArrowRight, Check, Quote, MapPin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, useProfessionals, useFavorites } from "@/lib/store";
