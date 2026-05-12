@@ -59,7 +59,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const [reason, setReason] = useState("Busy");
   const [customNote, setCustomNote] = useState("");
 
-  const setStatus = async (next: BookingStatus, extra: Partial<Booking> = {}) => {
+  const setStatus = async (next: BookingStatus, extra: { rejection_reason?: string } = {}) => {
     setBusy(true);
     const { error } = await supabase
       .from("bookings")
