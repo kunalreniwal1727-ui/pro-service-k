@@ -367,9 +367,10 @@ export type Database = {
         Args: { _booking_id: string; _user_id: string }
         Returns: boolean
       }
+      is_platform_owner: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "customer" | "professional" | "admin"
+      app_role: "customer" | "professional" | "admin" | "super_admin"
       booking_status:
         | "pending"
         | "confirmed"
@@ -512,7 +513,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["customer", "professional", "admin"],
+      app_role: ["customer", "professional", "admin", "super_admin"],
       booking_status: [
         "pending",
         "confirmed",
