@@ -147,6 +147,18 @@ function BecomePro() {
           </p>
         </div>
 
+        {isReapply && (
+          <div className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/10 px-5 py-4 flex gap-3">
+            <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-destructive">Previous application was rejected</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {proRejectedReason || "Please review your details and resubmit."}
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="grid md:grid-cols-[1fr_360px] gap-8">
           <div className="rounded-3xl bg-card border border-border shadow-soft p-6 md:p-8">
             <div className="flex items-center gap-2 mb-8">
