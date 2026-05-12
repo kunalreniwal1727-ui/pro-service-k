@@ -26,7 +26,18 @@ export interface Professional {
   photo_url: string | null;
 }
 
-export type BookingStatus = "pending" | "confirmed" | "in_progress" | "completed" | "cancelled";
+export type BookingStatus =
+  | "pending"
+  | "accepted"
+  | "rejected"
+  | "confirmed"
+  | "on_the_way"
+  | "arriving"
+  | "reached"
+  | "started"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
 export type PaymentStatus = "unpaid" | "paid" | "refunded";
 
 export interface Booking {
@@ -41,9 +52,35 @@ export interface Booking {
   price: number;
   status: BookingStatus;
   payment_status: PaymentStatus;
+  rejection_reason: string | null;
   created_at: string;
   professional?: Professional;
+  customer?: Profile;
 }
+
+export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
+  "accepted",
+  "confirmed",
+  "on_the_way",
+  "arriving",
+  "reached",
+  "started",
+  "in_progress",
+];
+
+export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
+  pending: "Pending",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  confirmed: "Confirmed",
+  on_the_way: "On the way",
+  arriving: "Arriving soon",
+  reached: "Reached location",
+  started: "Service started",
+  in_progress: "In progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
 
 export type NotificationType =
   | "booking_created"

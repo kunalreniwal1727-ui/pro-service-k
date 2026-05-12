@@ -26,6 +26,7 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"]
           price: number
           professional_id: string
+          rejection_reason: string | null
           status: Database["public"]["Enums"]["booking_status"]
           time: string
           updated_at: string
@@ -41,6 +42,7 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           price?: number
           professional_id: string
+          rejection_reason?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           time: string
           updated_at?: string
@@ -56,6 +58,7 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           price?: number
           professional_id?: string
+          rejection_reason?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           time?: string
           updated_at?: string
@@ -377,6 +380,12 @@ export type Database = {
         | "in_progress"
         | "completed"
         | "cancelled"
+        | "accepted"
+        | "rejected"
+        | "on_the_way"
+        | "arriving"
+        | "reached"
+        | "started"
       id_doc_type: "aadhaar" | "voter"
       notification_type:
         | "booking_created"
@@ -520,6 +529,12 @@ export const Constants = {
         "in_progress",
         "completed",
         "cancelled",
+        "accepted",
+        "rejected",
+        "on_the_way",
+        "arriving",
+        "reached",
+        "started",
       ],
       id_doc_type: ["aadhaar", "voter"],
       notification_type: [
