@@ -40,20 +40,16 @@ export function useProBookingsQuery(professionalId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("bookings")
-        .select("*, professional:professionals(*), customer:profiles!bookings_customer_id_fkey(*)")
+        .select("*, professional:professionals(*)")
         .eq("professional_id", professionalId!)
         .order("created_at", { ascending: false });
-      if (error) {
-        // Fallback if FK alias not set up
-        const { data: d2, error: e2 } = await supabase
-          .from("bookings")
-          .select("*, professional:professionals(*)")
-          .eq("professional_id", professionalId!)
-          .order("created_at", { ascending: false });
-        if (e2) throw e2;
-        return (d2 ?? []) as Booking[];
-      }
-      return (data ?? []) as Booking[];
+      if (error) throw error;
+      const list = (data ?? []) as Booking[];
+      const customerIds = Array.from(new Set(list.map((b) => b.customer_id)));
+      if (customerIds.length === 0) return list;
+      const { data: profs } = await supabase.from("profiles").select("*").in("id", customerIds);
+      const map = new Map((profs ?? []).map((p) => [p.id, p]));
+      return list.map((b) => ({ ...b, customer: map.get(b.customer_id) ?? undefined })) as Booking[];
     },
   });
 }
