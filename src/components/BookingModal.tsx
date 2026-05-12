@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { type Professional, useBookings, useUser, uid } from "@/lib/store";
+import { type Professional } from "@/lib/types";
+import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Calendar, Clock, MapPin, Sparkles } from "lucide-react";
 
@@ -15,55 +17,61 @@ export function BookingModal({
   open,
   onOpenChange,
   onLogin,
+  onBooked,
 }: {
   pro: Professional | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onLogin: () => void;
+  onBooked?: () => void;
 }) {
-  const [user] = useUser();
-  const [, setBookings] = useBookings();
+  const { user } = useAuth();
   const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(today);
   const [time, setTime] = useState("10:00");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [hours, setHours] = useState(2);
+  const [submitting, setSubmitting] = useState(false);
 
   if (!pro) return null;
   const total = pro.rate * hours;
 
-  const confirm = () => {
+  const confirm = async () => {
     if (!user) {
       toast.error("Please sign in to book");
       onOpenChange(false);
       onLogin();
       return;
     }
-    if (!address) {
-      toast.error("Please enter your address");
-      return;
+    if (!address.trim()) return toast.error("Please enter your address");
+    setSubmitting(true);
+    const { error } = await supabase.from("bookings").insert({
+      customer_id: user.id,
+      professional_id: pro.id,
+      category: pro.category,
+      date,
+      time,
+      address: address.trim(),
+      notes: notes.trim() || null,
+      price: total,
+      status: "pending",
+    });
+    if (!error) {
+      // notify customer
+      await supabase.from("notifications").insert({
+        user_id: user.id,
+        type: "booking_created",
+        title: "Booking requested",
+        body: `Your booking with ${pro.name} on ${date} at ${time} is pending confirmation.`,
+      });
     }
-    setBookings((prev) => [
-      {
-        id: uid(),
-        proId: pro.id,
-        proName: pro.name,
-        category: pro.category,
-        customerName: user.name,
-        date,
-        time,
-        address,
-        notes,
-        price: total,
-        status: "confirmed",
-        createdAt: Date.now(),
-      },
-      ...prev,
-    ]);
-    toast.success(`Booked ${pro.name} on ${date} at ${time}`);
+    setSubmitting(false);
+    if (error) return toast.error(error.message);
+    toast.success(`Booking requested with ${pro.name}`);
     onOpenChange(false);
     setAddress(""); setNotes("");
+    onBooked?.();
   };
 
   return (
@@ -74,11 +82,17 @@ export function BookingModal({
             <DialogTitle className="text-xl">Book a service</DialogTitle>
           </DialogHeader>
           <div className="mt-3 flex items-center gap-3">
-            <img src={pro.photo} alt={pro.name} className="w-12 h-12 rounded-2xl object-cover" />
+            {pro.photo_url ? (
+              <img src={pro.photo_url} alt={pro.name} className="w-12 h-12 rounded-2xl object-cover" />
+            ) : (
+              <div className="w-12 h-12 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold">
+                {pro.name.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div>
               <p className="font-semibold">{pro.name}</p>
               <p className="text-xs text-muted-foreground capitalize">
-                {pro.category} · {pro.city} · ⭐ {pro.rating}
+                {pro.category} · {pro.city}
               </p>
             </div>
           </div>
@@ -90,26 +104,13 @@ export function BookingModal({
               <Label className="text-xs flex items-center gap-1">
                 <Calendar className="w-3 h-3" /> Date
               </Label>
-              <Input
-                type="date"
-                min={today}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="rounded-xl h-11 mt-1"
-              />
+              <Input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl h-11 mt-1" />
             </div>
             <div>
               <Label className="text-xs flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Hours
               </Label>
-              <Input
-                type="number"
-                min={1}
-                max={8}
-                value={hours}
-                onChange={(e) => setHours(Math.max(1, +e.target.value))}
-                className="rounded-xl h-11 mt-1"
-              />
+              <Input type="number" min={1} max={8} value={hours} onChange={(e) => setHours(Math.max(1, +e.target.value))} className="rounded-xl h-11 mt-1" />
             </div>
           </div>
 
@@ -137,23 +138,12 @@ export function BookingModal({
             <Label className="text-xs flex items-center gap-1">
               <MapPin className="w-3 h-3" /> Address
             </Label>
-            <Input
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="Street, area, city"
-              className="rounded-xl h-11 mt-1"
-            />
+            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, area, city" className="rounded-xl h-11 mt-1" maxLength={300} />
           </div>
 
           <div>
             <Label className="text-xs">Notes (optional)</Label>
-            <Textarea
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any specific instructions?"
-              className="rounded-xl mt-1"
-            />
+            <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any specific instructions?" className="rounded-xl mt-1" maxLength={500} />
           </div>
 
           <div className="rounded-2xl bg-secondary p-4 space-y-2">
@@ -175,9 +165,10 @@ export function BookingModal({
         <div className="p-6 pt-0">
           <Button
             onClick={confirm}
+            disabled={submitting}
             className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
           >
-            <Sparkles className="w-4 h-4" /> Confirm booking
+            <Sparkles className="w-4 h-4" /> {submitting ? "Confirming…" : "Confirm booking"}
           </Button>
         </div>
       </DialogContent>

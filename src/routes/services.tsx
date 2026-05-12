@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { CATEGORIES, useProfessionals, useFavorites, type Professional } from "@/lib/store";
-import { ProCard } from "@/components/ProCard";
+import { CATEGORIES, type Professional } from "@/lib/types";
+import { ProCard, ProCardSkeleton, EmptyPros } from "@/components/ProCard";
 import { BookingModal } from "@/components/BookingModal";
 import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
+import { useProfessionalsQuery } from "@/lib/queries";
 
 type ServicesSearch = { q?: string; cat?: string };
 
@@ -20,8 +21,8 @@ export const Route = createFileRoute("/services")({
 
 function Services() {
   const search = Route.useSearch();
-  const [pros] = useProfessionals();
-  const [favs, setFavs] = useFavorites();
+  const { data: pros = [], isLoading } = useProfessionalsQuery();
+  const [favs, setFavs] = useState<string[]>([]);
   const [booking, setBooking] = useState<Professional | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -40,7 +41,7 @@ function Services() {
           p.name.toLowerCase().includes(t) ||
           p.city.toLowerCase().includes(t) ||
           p.bio.toLowerCase().includes(t) ||
-          p.skills.some((s) => s.toLowerCase().includes(t)) ||
+          p.skills.some((s: string) => s.toLowerCase().includes(t)) ||
           p.category.toLowerCase().includes(t),
       );
     }
@@ -58,22 +59,16 @@ function Services() {
           <div>
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">Find a pro</h1>
             <p className="text-muted-foreground text-sm mt-1">
-              {filtered.length} professional{filtered.length !== 1 && "s"} ready to help
+              {isLoading ? "Loading…" : `${filtered.length} professional${filtered.length !== 1 ? "s" : ""} ready to help`}
             </p>
           </div>
         </div>
 
-        {/* Sticky filters */}
         <div className="sticky top-20 z-30 mt-6 -mx-6 px-6 py-3 backdrop-blur bg-background/85 border-b border-border">
           <div className="flex items-center gap-2 mb-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search services, skills, city…"
-                className="rounded-xl h-11 pl-9"
-              />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services, skills, city…" className="rounded-xl h-11 pl-9" />
             </div>
             <div className="hidden sm:flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-muted-foreground" />
@@ -87,12 +82,7 @@ function Services() {
                 <option value="price-high">Price: high → low</option>
               </select>
               <label className="flex items-center gap-2 text-sm font-medium px-3 h-11 rounded-xl border border-input">
-                <input
-                  type="checkbox"
-                  checked={available}
-                  onChange={(e) => setAvailable(e.target.checked)}
-                  className="accent-primary"
-                />
+                <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} className="accent-primary" />
                 Available now
               </label>
             </div>
@@ -112,9 +102,7 @@ function Services() {
                 key={c.id}
                 onClick={() => setCat(c.id)}
                 className={`shrink-0 px-3.5 h-9 rounded-full text-sm font-medium border transition flex items-center gap-1.5 ${
-                  cat === c.id
-                    ? "bg-foreground text-background border-foreground"
-                    : "border-border hover:bg-secondary"
+                  cat === c.id ? "bg-foreground text-background border-foreground" : "border-border hover:bg-secondary"
                 }`}
               >
                 <span>{c.icon}</span> {c.name}
@@ -123,44 +111,28 @@ function Services() {
           </div>
         </div>
 
-        {/* Results */}
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((p) => (
-            <ProCard
-              key={p.id}
-              pro={p}
-              isFav={favs.includes(p.id)}
-              onToggleFav={() =>
-                setFavs((f) => (f.includes(p.id) ? f.filter((x) => x !== p.id) : [...f, p.id]))
-              }
-              onBook={() => setBooking(p)}
-            />
-          ))}
+          {isLoading ? (
+            Array.from({ length: 6 }).map((_, i) => <ProCardSkeleton key={i} />)
+          ) : filtered.length === 0 ? (
+            <EmptyPros />
+          ) : (
+            filtered.map((p) => (
+              <ProCard
+                key={p.id}
+                pro={p}
+                isFav={favs.includes(p.id)}
+                onToggleFav={() => setFavs((f) => (f.includes(p.id) ? f.filter((x) => x !== p.id) : [...f, p.id]))}
+                onBook={() => setBooking(p)}
+              />
+            ))
+          )}
         </div>
-
-        {filtered.length === 0 && (
-          <div className="mt-16 text-center text-muted-foreground">
-            <p className="text-lg">No professionals match your filters.</p>
-            <button
-              onClick={() => {
-                setQ(""); setCat(undefined); setAvailable(false);
-              }}
-              className="mt-3 text-primary font-medium"
-            >
-              Clear filters
-            </button>
-          </div>
-        )}
       </section>
 
       <Footer />
 
-      <BookingModal
-        pro={booking}
-        open={!!booking}
-        onOpenChange={(v) => !v && setBooking(null)}
-        onLogin={() => setAuthOpen(true)}
-      />
+      <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
       <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
     </>
   );
