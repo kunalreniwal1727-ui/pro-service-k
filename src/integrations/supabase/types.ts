@@ -377,6 +377,12 @@ export type Database = {
         | "in_progress"
         | "completed"
         | "cancelled"
+        | "accepted"
+        | "rejected"
+        | "on_the_way"
+        | "arriving"
+        | "reached"
+        | "started"
       id_doc_type: "aadhaar" | "voter"
       notification_type:
         | "booking_created"
@@ -520,6 +526,12 @@ export const Constants = {
         "in_progress",
         "completed",
         "cancelled",
+        "accepted",
+        "rejected",
+        "on_the_way",
+        "arriving",
+        "reached",
+        "started",
       ],
       id_doc_type: ["aadhaar", "voter"],
       notification_type: [
