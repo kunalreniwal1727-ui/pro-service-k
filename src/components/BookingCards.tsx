@@ -30,11 +30,11 @@ const STATUS_TONE: Record<BookingStatus, string> = {
   cancelled: "bg-muted text-muted-foreground border-border",
 };
 
-const PRO_PROGRESSION: Array<{ from: BookingStatus[]; next: BookingStatus; label: string; Icon: typeof Navigation }> = [
+const PRO_PROGRESSION: Array<{ from: BookingStatus[]; next: BookingStatus; label: string; Icon: typeof Navigation; requiresOtp?: boolean }> = [
   { from: ["accepted", "confirmed"], next: "on_the_way", label: "Start trip / On the way", Icon: Navigation },
   { from: ["on_the_way"], next: "arriving", label: "Arriving soon", Icon: Clock },
   { from: ["arriving"], next: "reached", label: "Reached location", Icon: MapPin },
-  { from: ["reached"], next: "started", label: "Start service", Icon: PlayCircle },
+  { from: ["reached"], next: "started", label: "Verify OTP & start service", Icon: KeyRound, requiresOtp: true },
   { from: ["started", "in_progress"], next: "completed", label: "Mark completed", Icon: Flag },
 ];
 
