@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { AuthModal } from "./AuthModal";
 import { Button } from "@/components/ui/button";
-import { Search, User as UserIcon, LogOut, LayoutDashboard, Sparkles, Wallet, Settings } from "lucide-react";
+import { Search, User as UserIcon, LogOut, LayoutDashboard, Sparkles, Wallet, Settings, ShieldCheck, Clock, AlertCircle } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,17 +12,19 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
-const links = [
-  { to: "/services", label: "Find Services" },
-  { to: "/become-pro", label: "Become a Pro" },
-  { to: "/dashboard", label: "Dashboard" },
-];
-
 export function Navbar() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, proStatus } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const loc = useLocation();
   const displayName = profile?.name || user?.email?.split("@")[0] || "";
+
+  const links: { to: string; label: string }[] = [
+    { to: "/services", label: "Find Services" },
+    ...(proStatus === "none" || proStatus === "rejected"
+      ? [{ to: "/become-pro", label: proStatus === "rejected" ? "Reapply as Pro" : "Become a Pro" }]
+      : []),
+    { to: "/dashboard", label: "Dashboard" },
+  ];
 
   return (
     <>
@@ -62,6 +64,21 @@ export function Navbar() {
             >
               <Search className="w-4 h-4" />
             </Link>
+            {user && proStatus === "approved" && (
+              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-success/10 text-success text-[11px] font-semibold">
+                <ShieldCheck className="w-3 h-3" /> Verified Pro
+              </span>
+            )}
+            {user && (proStatus === "pending" || proStatus === "resubmit") && (
+              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-warning/15 text-warning text-[11px] font-semibold">
+                <Clock className="w-3 h-3" /> Verification Pending
+              </span>
+            )}
+            {user && proStatus === "rejected" && (
+              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-destructive/10 text-destructive text-[11px] font-semibold">
+                <AlertCircle className="w-3 h-3" /> Application Rejected
+              </span>
+            )}
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

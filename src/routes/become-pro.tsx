@@ -5,18 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES } from "@/lib/types";
-import { Check, Star, MapPin, Camera, Upload } from "lucide-react";
+import { Check, Star, MapPin, Camera, Upload, ShieldCheck, Clock, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/become-pro")({ component: BecomePro });
 
 const STEPS = ["Profile", "Expertise", "Bio & Photo"];
 
 function BecomePro() {
-  const { user } = useAuth();
+  const { user, proStatus, proRejectedReason, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
@@ -76,13 +77,13 @@ function BecomePro() {
       skills: form.skills,
       photo_url: form.photo_url || null,
       available: true,
+      verification_status: "pending",
+      rejected_reason: null,
     }, { onConflict: "user_id" });
-    if (!error) {
-      await supabase.from("user_roles").insert({ user_id: user.id, role: "professional" }).then(() => {});
-    }
     setSubmitting(false);
     if (error) return toast.error(error.message);
-    toast.success("You're live on ProService 🎉");
+    await refreshProfile();
+    toast.success("Application submitted — awaiting verification");
     navigate({ to: "/dashboard" });
   };
 
@@ -94,6 +95,42 @@ function BecomePro() {
       </section>
     );
   }
+
+  if (proStatus === "pending" || proStatus === "resubmit" || proStatus === "approved") {
+    const isApproved = proStatus === "approved";
+    return (
+      <>
+        <section className="max-w-lg mx-auto px-6 py-20">
+          <div className="rounded-3xl bg-card border border-border shadow-soft p-8 text-center">
+            <div className={`w-16 h-16 mx-auto rounded-2xl grid place-items-center mb-4 ${
+              isApproved ? "bg-success/10 text-success" : "bg-warning/15 text-warning"
+            }`}>
+              {isApproved ? <ShieldCheck className="w-7 h-7" /> : <Clock className="w-7 h-7" />}
+            </div>
+            <h1 className="text-2xl font-bold">
+              {isApproved ? "You're a verified Pro" : "Application under review"}
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              {isApproved
+                ? "Your professional profile is live. Manage bookings from your dashboard."
+                : proStatus === "resubmit"
+                ? proRejectedReason || "Our team needs additional information. Please check your notifications."
+                : "Our team is reviewing your details. This usually takes up to 24 hours."}
+            </p>
+            <Link to="/dashboard" className="inline-flex mt-6 h-11 px-5 items-center rounded-xl bg-gradient-primary text-primary-foreground font-medium">
+              Go to dashboard
+            </Link>
+            <p className="text-xs text-muted-foreground mt-4">
+              Only one professional profile is allowed per account.
+            </p>
+          </div>
+        </section>
+        <Footer />
+      </>
+    );
+  }
+
+  const isReapply = proStatus === "rejected";
 
   return (
     <>
@@ -109,6 +146,18 @@ function BecomePro() {
             Get bookings every week. Build your rating. Earn more on your terms.
           </p>
         </div>
+
+        {isReapply && (
+          <div className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/10 px-5 py-4 flex gap-3">
+            <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-destructive">Previous application was rejected</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {proRejectedReason || "Please review your details and resubmit."}
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="grid md:grid-cols-[1fr_360px] gap-8">
           <div className="rounded-3xl bg-card border border-border shadow-soft p-6 md:p-8">
