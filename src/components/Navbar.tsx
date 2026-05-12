@@ -64,6 +64,21 @@ export function Navbar() {
             >
               <Search className="w-4 h-4" />
             </Link>
+            {user && proStatus === "approved" && (
+              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-success/10 text-success text-[11px] font-semibold">
+                <ShieldCheck className="w-3 h-3" /> Verified Pro
+              </span>
+            )}
+            {user && (proStatus === "pending" || proStatus === "resubmit") && (
+              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-warning/15 text-warning text-[11px] font-semibold">
+                <Clock className="w-3 h-3" /> Verification Pending
+              </span>
+            )}
+            {user && proStatus === "rejected" && (
+              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-destructive/10 text-destructive text-[11px] font-semibold">
+                <AlertCircle className="w-3 h-3" /> Application Rejected
+              </span>
+            )}
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
