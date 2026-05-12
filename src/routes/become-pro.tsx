@@ -77,13 +77,13 @@ function BecomePro() {
       skills: form.skills,
       photo_url: form.photo_url || null,
       available: true,
+      verification_status: "pending",
+      rejected_reason: null,
     }, { onConflict: "user_id" });
-    if (!error) {
-      await supabase.from("user_roles").insert({ user_id: user.id, role: "professional" }).then(() => {});
-    }
     setSubmitting(false);
     if (error) return toast.error(error.message);
-    toast.success("You're live on ProService 🎉");
+    await refreshProfile();
+    toast.success("Application submitted — awaiting verification");
     navigate({ to: "/dashboard" });
   };
 
@@ -95,6 +95,42 @@ function BecomePro() {
       </section>
     );
   }
+
+  if (proStatus === "pending" || proStatus === "resubmit" || proStatus === "approved") {
+    const isApproved = proStatus === "approved";
+    return (
+      <>
+        <section className="max-w-lg mx-auto px-6 py-20">
+          <div className="rounded-3xl bg-card border border-border shadow-soft p-8 text-center">
+            <div className={`w-16 h-16 mx-auto rounded-2xl grid place-items-center mb-4 ${
+              isApproved ? "bg-success/10 text-success" : "bg-warning/15 text-warning"
+            }`}>
+              {isApproved ? <ShieldCheck className="w-7 h-7" /> : <Clock className="w-7 h-7" />}
+            </div>
+            <h1 className="text-2xl font-bold">
+              {isApproved ? "You're a verified Pro" : "Application under review"}
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              {isApproved
+                ? "Your professional profile is live. Manage bookings from your dashboard."
+                : proStatus === "resubmit"
+                ? proRejectedReason || "Our team needs additional information. Please check your notifications."
+                : "Our team is reviewing your details. This usually takes up to 24 hours."}
+            </p>
+            <Link to="/dashboard" className="inline-flex mt-6 h-11 px-5 items-center rounded-xl bg-gradient-primary text-primary-foreground font-medium">
+              Go to dashboard
+            </Link>
+            <p className="text-xs text-muted-foreground mt-4">
+              Only one professional profile is allowed per account.
+            </p>
+          </div>
+        </section>
+        <Footer />
+      </>
+    );
+  }
+
+  const isReapply = proStatus === "rejected";
 
   return (
     <>
