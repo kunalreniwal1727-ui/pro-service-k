@@ -26,6 +26,7 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"]
           price: number
           professional_id: string
+          rejection_reason: string | null
           status: Database["public"]["Enums"]["booking_status"]
           time: string
           updated_at: string
@@ -41,6 +42,7 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           price?: number
           professional_id: string
+          rejection_reason?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           time: string
           updated_at?: string
@@ -56,6 +58,7 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           price?: number
           professional_id?: string
+          rejection_reason?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           time?: string
           updated_at?: string
