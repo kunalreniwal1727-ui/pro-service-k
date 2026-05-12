@@ -147,8 +147,8 @@ function Home() {
             top.map((p) => (
               <ProCard key={p.id} pro={p}
                 isFav={favs.includes(p.id)}
-                onToggleFav={() => setFavs((f) => (f.includes(p.id) ? f.filter((x) => x !== p.id) : [...f, p.id]))}
-                onBook={() => setBooking(p)} />
+                onToggleFav={() => requestFav(p.id)}
+                onBook={() => requestBook(p)} />
             ))
           )}
         </div>
