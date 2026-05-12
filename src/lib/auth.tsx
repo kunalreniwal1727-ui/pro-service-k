@@ -4,11 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 import type { Profile } from "./types";
 
+export type ProStatus = "none" | "pending" | "approved" | "rejected" | "resubmit";
+
 interface AuthState {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
   isAdmin: boolean;
+  proStatus: ProStatus;
+  proRejectedReason: string | null;
   loading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
