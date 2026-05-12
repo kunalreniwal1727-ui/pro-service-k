@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Search, Star, Shield, Zap, Sparkles, ArrowRight, Check, Quote,
+  Search, Shield, Zap, Sparkles, ArrowRight, Check, Quote, MapPin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, useProfessionals, useFavorites } from "@/lib/store";
@@ -66,118 +66,95 @@ function Home() {
         <div className="absolute -top-32 -left-24 w-96 h-96 bg-primary/20 blur-3xl animate-blob pointer-events-none" />
         <div className="absolute top-20 -right-32 w-[28rem] h-[28rem] bg-accent/20 blur-3xl animate-blob pointer-events-none" style={{ animationDelay: "3s" }} />
 
-        <div className="relative max-w-6xl mx-auto px-6 pt-12 pb-16 md:pt-20 md:pb-28 grid md:grid-cols-2 gap-12 items-center">
-          <div className="animate-[fade-up_0.6s_ease-out]">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold bg-white/80 backdrop-blur border border-border shadow-soft rounded-full px-3 py-1.5">
-              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              Trusted by 12,000+ happy homes
+        <div className="relative max-w-4xl mx-auto px-6 pt-16 pb-20 md:pt-28 md:pb-32 text-center">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold bg-white/80 backdrop-blur border border-border shadow-soft rounded-full px-3 py-1.5 animate-[fade-up_0.5s_ease-out]">
+            <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+            Trusted by 12,000+ happy homes
+          </span>
+
+          <h1 className="mt-6 text-4xl sm:text-6xl md:text-7xl font-extrabold leading-[1.02] tracking-tight animate-[fade-up_0.6s_ease-out]">
+            Trusted <span className="text-gradient">Home Services</span>
+            <br className="hidden sm:block" /> at Your Doorstep.
+          </h1>
+
+          <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-xl mx-auto animate-[fade-up_0.7s_ease-out]">
+            Cleaning, plumbing, salon, repairs and more — from verified pros near you.
+          </p>
+
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 shadow-soft animate-[fade-up_0.75s_ease-out]">
+            <span className="grid place-items-center w-6 h-6 rounded-full bg-gradient-primary text-primary-foreground">
+              <Zap className="w-3.5 h-3.5" />
             </span>
-            <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.02] tracking-tight">
-              Trusted <span className="text-gradient">Home Services</span><br />
-              at Your Doorstep.
-            </h1>
-            <p className="mt-5 text-lg text-muted-foreground max-w-md">
-              Cleaning, plumbing, salon, repairs and more — from verified pros near you.
-            </p>
-
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 shadow-soft">
-              <span className="grid place-items-center w-6 h-6 rounded-full bg-gradient-primary text-primary-foreground">
-                <Zap className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-sm font-semibold tracking-tight">
-                Professional Service Within 30 Minutes 🚀
-              </span>
-            </div>
-
-            <form
-              onSubmit={submitSearch}
-              className="mt-7 flex items-center gap-2 p-1.5 bg-card rounded-2xl shadow-float border border-border max-w-lg"
-            >
-              <div className="flex items-center gap-2 flex-1 px-3">
-                <Search className="w-4 h-4 text-muted-foreground" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="bg-transparent flex-1 py-3 text-sm outline-none placeholder:text-muted-foreground"
-                  placeholder="Search 'deep cleaning', 'AC repair'…"
-                />
-              </div>
-              <Button
-                type="submit"
-                className="h-11 px-5 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-glow transition-all"
-              >
-                Search
-              </Button>
-            </form>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/services">
-                <Button className="h-11 px-5 rounded-xl bg-foreground text-background hover:bg-foreground/90">
-                  Book a service <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-              <Link to="/become-pro">
-                <Button variant="outline" className="h-11 px-5 rounded-xl border-border">
-                  Become a Pro
-                </Button>
-              </Link>
-            </div>
-
-            <div ref={statsRef} className="mt-10 grid grid-cols-3 gap-4 max-w-md">
-              {[
-                { v: c1.toLocaleString() + "+", l: "Happy customers" },
-                { v: c2.toLocaleString() + "+", l: "Verified pros" },
-                { v: c3 + "%", l: "Satisfaction" },
-              ].map((s) => (
-                <div key={s.l}>
-                  <p className="text-2xl md:text-3xl font-extrabold">{s.v}</p>
-                  <p className="text-xs text-muted-foreground">{s.l}</p>
-                </div>
-              ))}
-            </div>
+            <span className="text-sm font-semibold tracking-tight">
+              Professional Service Within 30 Minutes 🚀
+            </span>
           </div>
 
-          {/* Floating UI cards illustration */}
-          <div className="relative h-[460px] hidden md:block">
-            <div className="absolute inset-0 bg-gradient-primary rounded-[3rem] opacity-90 shadow-float" />
-            <div className="absolute top-10 right-8 w-64 bg-card rounded-2xl shadow-float p-4 animate-[float_6s_ease-in-out_infinite]">
-              <div className="flex items-center gap-3">
-                <img src="https://i.pravatar.cc/100?img=47" className="w-12 h-12 rounded-2xl" />
-                <div>
-                  <p className="font-semibold text-sm">Sara · Salon</p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-warning text-warning" /> 5.0 · 540 reviews
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between">
-                <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-success/10 text-success">
-                  Available now
-                </span>
-                <span className="font-bold text-primary">₹899/hr</span>
-              </div>
+          {/* MASSIVE SEARCH BAR */}
+          <form
+            onSubmit={submitSearch}
+            className="mt-10 mx-auto max-w-3xl bg-card rounded-3xl shadow-float border border-border p-2 md:p-2.5 flex flex-col md:flex-row items-stretch md:items-center gap-2 animate-[fade-up_0.85s_ease-out]"
+          >
+            <div className="flex items-center gap-3 flex-1 px-4 md:px-5 py-2">
+              <Search className="w-5 h-5 text-muted-foreground shrink-0" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="bg-transparent flex-1 py-3 text-base outline-none placeholder:text-muted-foreground"
+                placeholder="Search cleaning, AC repair, salon, plumbing..."
+              />
             </div>
 
-            <div className="absolute bottom-12 left-6 w-72 bg-card rounded-2xl shadow-float p-4 animate-[float_7s_ease-in-out_infinite]" style={{ animationDelay: "1s" }}>
-              <p className="text-xs text-muted-foreground">Booking confirmed</p>
-              <p className="font-semibold mt-1">Deep cleaning · Tomorrow 10:00</p>
-              <div className="mt-3 h-2 rounded-full bg-secondary overflow-hidden">
-                <div className="h-full w-2/3 bg-gradient-primary" />
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-2">Pro on the way · ETA 22 min</p>
+            <div className="hidden md:block w-px h-8 bg-border" />
+
+            <div className="flex items-center gap-2 px-4 md:px-3 py-2 md:min-w-[180px]">
+              <MapPin className="w-5 h-5 text-muted-foreground shrink-0" />
+              <select
+                className="bg-transparent flex-1 py-2 text-sm outline-none cursor-pointer"
+                defaultValue="Mumbai"
+              >
+                <option>Mumbai</option>
+                <option>Bengaluru</option>
+                <option>Delhi</option>
+                <option>Pune</option>
+                <option>Hyderabad</option>
+              </select>
             </div>
 
-            <div className="absolute top-44 left-12 w-44 bg-card rounded-2xl shadow-float p-3 animate-[float_8s_ease-in-out_infinite]" style={{ animationDelay: "0.5s" }}>
-              <div className="flex items-center gap-2">
-                <span className="grid place-items-center w-9 h-9 rounded-xl bg-success/15 text-success">
-                  <Check className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-xs text-muted-foreground">Today</p>
-                  <p className="font-semibold text-sm">3 jobs done</p>
-                </div>
+            <Button
+              type="submit"
+              className="h-14 px-8 rounded-2xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-glow transition-all text-base font-semibold"
+            >
+              <Search className="w-5 h-5" />
+              Search
+            </Button>
+          </form>
+
+          {/* QUICK TAGS */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 animate-[fade-up_0.95s_ease-out]">
+            <span className="text-xs font-semibold text-muted-foreground mr-1">Popular:</span>
+            {["Cleaning", "AC Repair", "Electrician", "Salon", "Plumbing"].map((tag) => (
+              <button
+                key={tag}
+                onClick={() => navigate({ to: "/services", search: { q: tag } as never })}
+                className="px-4 py-2 rounded-full text-sm font-medium bg-card border border-border hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all shadow-soft"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+
+          <div ref={statsRef} className="mt-14 grid grid-cols-3 gap-4 max-w-xl mx-auto">
+            {[
+              { v: c1.toLocaleString() + "+", l: "Happy customers" },
+              { v: c2.toLocaleString() + "+", l: "Verified pros" },
+              { v: c3 + "%", l: "Satisfaction" },
+            ].map((s) => (
+              <div key={s.l}>
+                <p className="text-2xl md:text-3xl font-extrabold">{s.v}</p>
+                <p className="text-xs text-muted-foreground">{s.l}</p>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
