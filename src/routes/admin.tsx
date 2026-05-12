@@ -5,7 +5,7 @@ import {
   useNavigate,
   useLocation,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
   LayoutDashboard,
@@ -16,6 +16,7 @@ import {
   Settings,
   LogOut,
   Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -37,17 +38,67 @@ function AdminLayout() {
   const { isAdmin, loading, session, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
+    if (loading) {
+      const t = setTimeout(() => setTimedOut(true), 6000);
+      return () => clearTimeout(t);
+    }
+    setTimedOut(false);
+  }, [loading]);
+
+  // Once auth is hydrated, kick non-admins out
+  useEffect(() => {
     if (!loading && (!session || !isAdmin)) {
-      navigate({ to: "/" });
+      const t = setTimeout(() => navigate({ to: "/" }), 1500);
+      return () => clearTimeout(t);
     }
   }, [loading, session, isAdmin, navigate]);
 
-  if (loading || !session || !isAdmin) {
+  if (loading && !timedOut) {
     return (
       <div className="min-h-screen grid place-items-center bg-[#0a0a0f] text-white/70 text-sm">
-        Verifying admin access…
+        <div className="flex flex-col items-center gap-3">
+          <span className="w-6 h-6 rounded-full border-2 border-white/20 border-t-violet-400 animate-spin" />
+          Verifying admin access…
+        </div>
+      </div>
+    );
+  }
+
+  if (!session || !isAdmin || timedOut) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[#0a0a0f] text-white px-6">
+        <div className="max-w-sm w-full text-center rounded-2xl border border-white/10 bg-[#101019] p-8">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-amber-500/15 text-amber-300 grid place-items-center mb-4">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+          <h1 className="text-lg font-semibold">
+            {timedOut ? "Unable to verify admin access." : !session ? "Admin sign-in required" : "Access denied"}
+          </h1>
+          <p className="text-sm text-white/50 mt-2">
+            {!session
+              ? "Sign in with the platform owner account to access the admin portal."
+              : !isAdmin
+              ? "Your account does not have admin privileges."
+              : "Please refresh and try again."}
+          </p>
+          <div className="flex gap-2 mt-6">
+            <button
+              onClick={() => (window.location.href = "/")}
+              className="flex-1 h-10 rounded-lg bg-white/5 hover:bg-white/10 text-sm border border-white/10"
+            >
+              Go home
+            </button>
+            <button
+              onClick={() => window.location.reload()}
+              className="flex-1 h-10 rounded-lg bg-violet-500 hover:bg-violet-600 text-sm font-medium"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
