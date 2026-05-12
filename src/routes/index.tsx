@@ -8,16 +8,39 @@ import { BookingModal } from "@/components/BookingModal";
 import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
 import { useProfessionalsQuery } from "@/lib/queries";
+import { useAuth } from "@/lib/auth";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
+  const { user } = useAuth();
   const { data: pros = [], isLoading } = useProfessionalsQuery();
   const [favs, setFavs] = useState<string[]>([]);
   const [booking, setBooking] = useState<Professional | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [pendingPro, setPendingPro] = useState<Professional | null>(null);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
+
+  const requestBook = (p: Professional) => {
+    if (!user) {
+      setPendingPro(p);
+      setAuthOpen(true);
+      toast.message("Sign in to continue booking", { description: `Booking ${p.name} — login to confirm your slot.` });
+      return;
+    }
+    setBooking(p);
+  };
+
+  const requestFav = (id: string) => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.message("Sign in to save favorites");
+      return;
+    }
+    setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+  };
 
   const top = [...pros].slice(0, 6);
 
