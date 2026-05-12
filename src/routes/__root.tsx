@@ -10,6 +10,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/Navbar";
 import { MobileNav } from "@/components/MobileNav";
+import { AuthProvider } from "@/lib/auth";
 
 import appCss from "../styles.css?url";
 
