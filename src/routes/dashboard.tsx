@@ -10,6 +10,7 @@ import {
 import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
+import { AuthModal } from "@/components/AuthModal";
 
 export const Route = createFileRoute("/dashboard")({ component: Dashboard });
 
