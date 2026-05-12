@@ -75,7 +75,12 @@ function VerificationsPage() {
       notes: string;
       reason?: string;
     }) => {
-      const patch: Record<string, unknown> = {
+      const patch: {
+        verification_status: "approved" | "rejected" | "resubmit";
+        admin_notes: string | null;
+        verified_at?: string;
+        rejected_reason?: string | null;
+      } = {
         verification_status: vars.status,
         admin_notes: vars.notes || null,
       };
