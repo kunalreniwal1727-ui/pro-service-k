@@ -5,18 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES } from "@/lib/types";
-import { Check, Star, MapPin, Camera, Upload } from "lucide-react";
+import { Check, Star, MapPin, Camera, Upload, ShieldCheck, Clock, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/become-pro")({ component: BecomePro });
 
 const STEPS = ["Profile", "Expertise", "Bio & Photo"];
 
 function BecomePro() {
-  const { user } = useAuth();
+  const { user, proStatus, proRejectedReason, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
