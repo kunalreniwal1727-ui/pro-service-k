@@ -277,9 +277,13 @@ const TIMELINE: BookingStatus[] = ["accepted", "on_the_way", "arriving", "reache
 export function CustomerBookingCard({ booking, onChange }: { booking: Booking; onChange?: () => void }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [meId, setMeId] = useState<string>("");
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? "")); }, []);
   const isActive = ACTIVE_BOOKING_STATUSES.includes(booking.status);
   const pro = booking.professional;
   const currentIndex = TIMELINE.indexOf(booking.status);
+  const showOtp = ["accepted","confirmed","on_the_way","arriving","reached"].includes(booking.status);
 
   const cancel = async () => {
     if (!confirm("Cancel this booking?")) return;
