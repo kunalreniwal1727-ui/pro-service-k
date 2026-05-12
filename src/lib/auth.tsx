@@ -24,15 +24,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [proStatus, setProStatus] = useState<ProStatus>("none");
+  const [proRejectedReason, setProRejectedReason] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadProfile = async (uid: string) => {
-    const [{ data: prof }, { data: roles }] = await Promise.all([
+    const [{ data: prof }, { data: roles }, { data: pro }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase
+        .from("professionals")
+        .select("verification_status, rejected_reason")
+        .eq("user_id", uid)
+        .maybeSingle(),
     ]);
     setProfile((prof as Profile | null) ?? null);
     setIsAdmin(((roles as { role: string }[] | null) ?? []).some((r) => r.role === "admin"));
+    const p = pro as { verification_status: ProStatus; rejected_reason: string | null } | null;
+    setProStatus(p?.verification_status ?? "none");
+    setProRejectedReason(p?.rejected_reason ?? null);
   };
 
   useEffect(() => {
@@ -43,6 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setProfile(null);
         setIsAdmin(false);
+        setProStatus("none");
+        setProRejectedReason(null);
       }
     });
 
@@ -70,6 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: session?.user ?? null,
         profile,
         isAdmin,
+        proStatus,
+        proRejectedReason,
         loading,
         signOut,
         refreshProfile,
