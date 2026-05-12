@@ -159,24 +159,45 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
         </div>
       )}
 
-      {nextStep && booking.status !== "pending" && (
+      {nextStep && booking.status !== "pending" && booking.status !== "completed" && (
         <div className="flex flex-wrap gap-2">
           <Button
-            onClick={() => setStatus(nextStep.next)}
+            onClick={() => nextStep.requiresOtp ? setOtpOpen(true) : setStatus(nextStep.next)}
             disabled={busy}
             className="flex-1 min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <nextStep.Icon className="w-4 h-4" />}
             {nextStep.label}
           </Button>
+          <Button onClick={() => setChatOpen(true)} variant="outline" className="h-11 rounded-xl">
+            <MessageSquare className="w-4 h-4" />
+          </Button>
           {customerPhone && (
             <Button asChild variant="outline" className="h-11 rounded-xl">
               <a href={`tel:${customerPhone}`}>
-                <Phone className="w-4 h-4" /> Call
+                <Phone className="w-4 h-4" />
               </a>
             </Button>
           )}
         </div>
+      )}
+
+      {meId && (
+        <>
+          <ProOtpModal
+            open={otpOpen}
+            onOpenChange={setOtpOpen}
+            bookingId={booking.id}
+            onVerified={() => { qc.invalidateQueries({ queryKey: ["bookings"] }); onChange?.(); }}
+          />
+          <BookingChat
+            open={chatOpen}
+            onOpenChange={setChatOpen}
+            bookingId={booking.id}
+            currentUserId={meId}
+            title={`Chat with ${customerName}`}
+          />
+        </>
       )}
 
       {(booking.status === "completed" || booking.status === "rejected" || booking.status === "cancelled") && (
