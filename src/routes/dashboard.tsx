@@ -1,38 +1,66 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { useMyBookingsQuery, useNotificationsQuery } from "@/lib/queries";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Calendar, IndianRupee, Star, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell } from "lucide-react";
-import { toast } from "sonner";
+import {
+  useMyBookingsQuery,
+  useNotificationsQuery,
+  useProBookingsQuery,
+  useMyProRecord,
+} from "@/lib/queries";
+import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox } from "lucide-react";
 import { Footer } from "@/components/Footer";
-import { useQueryClient } from "@tanstack/react-query";
-import type { Booking, BookingStatus } from "@/lib/types";
+import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
 
 export const Route = createFileRoute("/dashboard")({ component: Dashboard });
 
-const TABS = [
-  { id: "overview", label: "Overview", Icon: LayoutDashboard },
-  { id: "jobs", label: "My Bookings", Icon: Briefcase },
-  { id: "notifications", label: "Notifications", Icon: Bell },
-  { id: "earnings", label: "Earnings", Icon: TrendingUp },
-  { id: "settings", label: "Settings", Icon: Settings },
-] as const;
-
 function Dashboard() {
   const { user, profile } = useAuth();
-  const qc = useQueryClient();
   const { data: bookings = [], isLoading } = useMyBookingsQuery(user?.id);
   const { data: notifs = [] } = useNotificationsQuery(user?.id);
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("overview");
+  const { data: proRecord } = useMyProRecord(user?.id);
+  const isApprovedPro = proRecord?.verification_status === "approved";
+  const { data: proBookings = [], isLoading: proLoading } = useProBookingsQuery(
+    isApprovedPro ? proRecord?.id : undefined,
+  );
+
+  useBookingRealtime(user?.id);
+
+  const TABS = useMemo(() => {
+    const base = [
+      { id: "overview", label: "Overview", Icon: LayoutDashboard },
+      { id: "jobs", label: "My Bookings", Icon: Briefcase },
+    ] as const;
+    const proTab = { id: "incoming", label: "Incoming Jobs", Icon: Inbox } as const;
+    const tail = [
+      { id: "notifications", label: "Notifications", Icon: Bell },
+      { id: "earnings", label: "Earnings", Icon: TrendingUp },
+      { id: "settings", label: "Settings", Icon: Settings },
+    ] as const;
+    return isApprovedPro ? [base[0], proTab, base[1], ...tail] : [...base, ...tail];
+  }, [isApprovedPro]);
+
+  const [tab, setTab] = useState<string>("overview");
 
   const stats = useMemo(() => {
     const earnings = bookings.filter((b) => b.status === "completed").reduce((a, b) => a + Number(b.price), 0);
-    const upcoming = bookings.filter((b) => b.status === "confirmed" || b.status === "pending").length;
+    const upcoming = bookings.filter((b) =>
+      ["pending", "accepted", "confirmed", "on_the_way", "arriving", "reached", "started", "in_progress"].includes(b.status),
+    ).length;
     const completed = bookings.filter((b) => b.status === "completed").length;
     return { earnings, upcoming, completed, total: bookings.length };
   }, [bookings]);
+
+  const proStats = useMemo(() => {
+    const pendingCount = proBookings.filter((b) => b.status === "pending").length;
+    const activeCount = proBookings.filter((b) =>
+      ["accepted", "confirmed", "on_the_way", "arriving", "reached", "started", "in_progress"].includes(b.status),
+    ).length;
+    const completedCount = proBookings.filter((b) => b.status === "completed").length;
+    const proEarnings = proBookings
+      .filter((b) => b.status === "completed")
+      .reduce((a, b) => a + Number(b.price), 0);
+    return { pendingCount, activeCount, completedCount, proEarnings };
+  }, [proBookings]);
 
   if (!user) {
     return (
@@ -43,14 +71,8 @@ function Dashboard() {
     );
   }
 
-  const updateStatus = async (id: string, status: BookingStatus) => {
-    const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
-    toast.success(`Booking ${status}`);
-    qc.invalidateQueries({ queryKey: ["bookings"] });
-  };
-
   const displayName = profile?.name || user.email?.split("@")[0] || "there";
+  const incomingPending = proBookings.filter((b) => b.status === "pending").length;
 
   return (
     <>
@@ -65,15 +87,26 @@ function Dashboard() {
                 <div className="min-w-0">
                   <p className="font-semibold text-sm truncate">{displayName}</p>
                   <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
+                  {isApprovedPro && (
+                    <p className="text-[10px] text-primary font-bold mt-0.5">Verified Pro</p>
+                  )}
                 </div>
               </div>
               <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible scrollbar-hide">
                 {TABS.map(({ id, label, Icon }) => (
-                  <button key={id} onClick={() => setTab(id)}
+                  <button
+                    key={id}
+                    onClick={() => setTab(id)}
                     className={`shrink-0 flex items-center gap-2 px-3 h-10 rounded-xl text-sm font-medium transition ${
                       tab === id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary"
-                    }`}>
+                    }`}
+                  >
                     <Icon className="w-4 h-4" /> {label}
+                    {id === "incoming" && incomingPending > 0 && (
+                      <span className="ml-auto text-[10px] bg-primary text-primary-foreground rounded-full px-1.5 animate-pulse">
+                        {incomingPending}
+                      </span>
+                    )}
                     {id === "notifications" && notifs.filter((n) => !n.read).length > 0 && (
                       <span className="ml-auto text-[10px] bg-destructive text-destructive-foreground rounded-full px-1.5">
                         {notifs.filter((n) => !n.read).length}
@@ -95,6 +128,25 @@ function Dashboard() {
                   <p className="text-muted-foreground text-sm mt-1">Here's your live activity.</p>
                 </div>
 
+                {isApprovedPro && (
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {[
+                      { label: "Pending requests", value: proStats.pendingCount, Icon: Inbox, tone: "text-amber-600", bg: "bg-amber-500/10" },
+                      { label: "Active jobs", value: proStats.activeCount, Icon: Briefcase, tone: "text-primary", bg: "bg-primary/10" },
+                      { label: "Completed jobs", value: proStats.completedCount, Icon: TrendingUp, tone: "text-success", bg: "bg-success/10" },
+                      { label: "Pro earnings", value: `₹${proStats.proEarnings.toLocaleString()}`, Icon: IndianRupee, tone: "text-success", bg: "bg-success/10" },
+                    ].map((s) => (
+                      <div key={s.label} className="rounded-2xl border border-border bg-card p-4 shadow-soft hover-lift">
+                        <div className={`w-9 h-9 grid place-items-center rounded-xl ${s.bg} ${s.tone}`}>
+                          <s.Icon className="w-4 h-4" />
+                        </div>
+                        <p className="mt-3 text-2xl font-extrabold">{s.value}</p>
+                        <p className="text-xs text-muted-foreground">{s.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {[
                     { label: "Total spent", value: `₹${stats.earnings.toLocaleString()}`, Icon: IndianRupee, tone: "text-success", bg: "bg-success/10" },
@@ -112,14 +164,65 @@ function Dashboard() {
                   ))}
                 </div>
 
-                <RecentBookings bookings={bookings.slice(0, 5)} onStatus={updateStatus} loading={isLoading} />
+                {bookings.length > 0 && (
+                  <div>
+                    <h2 className="text-lg font-bold mb-3">Recent bookings</h2>
+                    <div className="space-y-3">
+                      {bookings.slice(0, 3).map((b) => (
+                        <CustomerBookingCard key={b.id} booking={b} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tab === "incoming" && isApprovedPro && (
+              <div className="animate-[fade-up_0.3s_ease-out]">
+                <div className="flex items-center justify-between mb-4">
+                  <h1 className="text-2xl font-extrabold">Incoming Jobs</h1>
+                  {incomingPending > 0 && (
+                    <span className="text-xs bg-primary/10 text-primary font-bold px-3 py-1 rounded-full animate-pulse">
+                      {incomingPending} new
+                    </span>
+                  )}
+                </div>
+                {proLoading ? (
+                  <div className="space-y-3">
+                    {[1, 2].map((i) => <div key={i} className="h-48 rounded-2xl bg-muted animate-pulse" />)}
+                  </div>
+                ) : proBookings.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+                    <Inbox className="w-8 h-8 mx-auto text-muted-foreground" />
+                    <p className="mt-3 font-medium">No bookings yet</p>
+                    <p className="text-sm text-muted-foreground">New customer requests will appear here in real time.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {proBookings.map((b) => <ProBookingCard key={b.id} booking={b} />)}
+                  </div>
+                )}
               </div>
             )}
 
             {tab === "jobs" && (
               <div className="animate-[fade-up_0.3s_ease-out]">
                 <h1 className="text-2xl font-extrabold mb-4">My Bookings</h1>
-                <RecentBookings bookings={bookings} onStatus={updateStatus} loading={isLoading} />
+                {isLoading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => <div key={i} className="h-48 rounded-2xl bg-muted animate-pulse" />)}
+                  </div>
+                ) : bookings.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+                    <Calendar className="w-8 h-8 mx-auto text-muted-foreground" />
+                    <p className="mt-3 font-medium">No bookings yet</p>
+                    <p className="text-sm text-muted-foreground">Book a service to get started.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {bookings.map((b) => <CustomerBookingCard key={b.id} booking={b} />)}
+                  </div>
+                )}
               </div>
             )}
 
@@ -154,6 +257,13 @@ function Dashboard() {
                   <p className="text-5xl font-extrabold mt-2">₹{stats.earnings.toLocaleString()}</p>
                   <p className="text-sm opacity-80 mt-2">Across {stats.completed} completed bookings</p>
                 </div>
+                {isApprovedPro && (
+                  <div className="rounded-2xl border border-border bg-card p-6 mt-4 shadow-soft">
+                    <p className="text-sm text-muted-foreground">Professional earnings</p>
+                    <p className="text-3xl font-extrabold mt-1 text-success">₹{proStats.proEarnings.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Across {proStats.completedCount} completed jobs</p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -177,74 +287,5 @@ function Dashboard() {
       </section>
       <Footer />
     </>
-  );
-}
-
-function RecentBookings({
-  bookings,
-  onStatus,
-  loading,
-}: {
-  bookings: Booking[];
-  onStatus: (id: string, s: BookingStatus) => void;
-  loading: boolean;
-}) {
-  if (loading) {
-    return (
-      <div className="space-y-3">
-        {[1, 2, 3].map((i) => <div key={i} className="h-20 rounded-2xl bg-muted animate-pulse" />)}
-      </div>
-    );
-  }
-  if (bookings.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
-        <Calendar className="w-8 h-8 mx-auto text-muted-foreground" />
-        <p className="mt-3 font-medium">No bookings yet</p>
-        <p className="text-sm text-muted-foreground">Book a service to get started.</p>
-      </div>
-    );
-  }
-  return (
-    <div className="space-y-3">
-      {bookings.map((b) => (
-        <div key={b.id} className="rounded-2xl border border-border bg-card p-4 flex items-center gap-4 shadow-soft hover-lift">
-          {b.professional?.photo_url ? (
-            <img src={b.professional.photo_url} className="w-12 h-12 rounded-2xl object-cover" />
-          ) : (
-            <div className="w-12 h-12 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold">
-              {(b.professional?.name ?? "?").charAt(0).toUpperCase()}
-            </div>
-          )}
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold truncate">{b.professional?.name ?? "Professional"}</p>
-            <p className="text-xs text-muted-foreground capitalize">
-              {b.category} · {b.date} at {b.time}
-            </p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="font-bold">₹{b.price}</p>
-            <span className={`inline-block mt-1 text-[10px] uppercase font-bold tracking-wide px-2 py-0.5 rounded-full ${
-              b.status === "completed" ? "bg-success/15 text-success"
-                : b.status === "confirmed" ? "bg-primary/15 text-primary"
-                : b.status === "cancelled" ? "bg-destructive/15 text-destructive"
-                : "bg-secondary text-muted-foreground"
-            }`}>{b.status}</span>
-          </div>
-          {(b.status === "pending" || b.status === "confirmed") && (
-            <div className="hidden sm:flex flex-col gap-1">
-              {b.status === "confirmed" && (
-                <Button size="sm" className="rounded-lg h-8 bg-foreground text-background" onClick={() => onStatus(b.id, "completed")}>
-                  Complete
-                </Button>
-              )}
-              <Button size="sm" variant="outline" className="rounded-lg h-8" onClick={() => onStatus(b.id, "cancelled")}>
-                Cancel
-              </Button>
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
   );
 }
