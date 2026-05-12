@@ -23,10 +23,31 @@ export const Route = createFileRoute("/services")({
 
 function Services() {
   const search = Route.useSearch();
+  const { user } = useAuth();
   const { data: pros = [], isLoading } = useProfessionalsQuery();
   const [favs, setFavs] = useState<string[]>([]);
   const [booking, setBooking] = useState<Professional | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [pendingPro, setPendingPro] = useState<Professional | null>(null);
+
+  const requestBook = (p: Professional) => {
+    if (!user) {
+      setPendingPro(p);
+      setAuthOpen(true);
+      toast.message("Sign in to continue booking", { description: `Booking ${p.name} — login to confirm your slot.` });
+      return;
+    }
+    setBooking(p);
+  };
+
+  const requestFav = (id: string) => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.message("Sign in to save favorites");
+      return;
+    }
+    setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+  };
 
   const [q, setQ] = useState(search.q ?? "");
   const [cat, setCat] = useState<string | undefined>(search.cat);
