@@ -8,6 +8,8 @@ import { BookingModal } from "@/components/BookingModal";
 import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
 import { useProfessionalsQuery } from "@/lib/queries";
+import { useAuth } from "@/lib/auth";
+import { toast } from "sonner";
 
 type ServicesSearch = { q?: string; cat?: string };
 
@@ -21,10 +23,31 @@ export const Route = createFileRoute("/services")({
 
 function Services() {
   const search = Route.useSearch();
+  const { user } = useAuth();
   const { data: pros = [], isLoading } = useProfessionalsQuery();
   const [favs, setFavs] = useState<string[]>([]);
   const [booking, setBooking] = useState<Professional | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [pendingPro, setPendingPro] = useState<Professional | null>(null);
+
+  const requestBook = (p: Professional) => {
+    if (!user) {
+      setPendingPro(p);
+      setAuthOpen(true);
+      toast.message("Sign in to continue booking", { description: `Booking ${p.name} — login to confirm your slot.` });
+      return;
+    }
+    setBooking(p);
+  };
+
+  const requestFav = (id: string) => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.message("Sign in to save favorites");
+      return;
+    }
+    setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+  };
 
   const [q, setQ] = useState(search.q ?? "");
   const [cat, setCat] = useState<string | undefined>(search.cat);
@@ -122,8 +145,8 @@ function Services() {
                 key={p.id}
                 pro={p}
                 isFav={favs.includes(p.id)}
-                onToggleFav={() => setFavs((f) => (f.includes(p.id) ? f.filter((x) => x !== p.id) : [...f, p.id]))}
-                onBook={() => setBooking(p)}
+                onToggleFav={() => requestFav(p.id)}
+                onBook={() => requestBook(p)}
               />
             ))
           )}
@@ -133,7 +156,11 @@ function Services() {
       <Footer />
 
       <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
-      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
+      <AuthModal
+        open={authOpen}
+        onOpenChange={(v) => { setAuthOpen(v); if (!v) setPendingPro(null); }}
+        onSuccess={() => { if (pendingPro) { setBooking(pendingPro); setPendingPro(null); } }}
+      />
     </>
   );
 }
