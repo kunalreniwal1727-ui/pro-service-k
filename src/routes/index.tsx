@@ -68,13 +68,6 @@ function Home() {
                 placeholder="Search cleaning, AC repair, salon, plumbing..."
               />
             </div>
-            <div className="hidden md:block w-px h-8 bg-border" />
-            <div className="flex items-center gap-2 px-4 md:px-3 py-2 md:min-w-[180px]">
-              <MapPin className="w-5 h-5 text-muted-foreground shrink-0" />
-              <select className="bg-transparent flex-1 py-2 text-sm outline-none cursor-pointer" defaultValue="Mumbai">
-                <option>Mumbai</option><option>Bengaluru</option><option>Delhi</option><option>Pune</option><option>Hyderabad</option>
-              </select>
-            </div>
             <Button type="submit" className="h-14 px-8 rounded-2xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-glow transition-all text-base font-semibold">
               <Search className="w-5 h-5" /> Search
             </Button>
