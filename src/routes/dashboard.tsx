@@ -284,3 +284,45 @@ function Dashboard() {
     </>
   );
 }
+
+function GuestDashboardCTA() {
+  const [authOpen, setAuthOpen] = useState(false);
+  return (
+    <>
+      <section className="max-w-2xl mx-auto px-6 py-24">
+        <div className="relative rounded-3xl overflow-hidden border border-border/60 shadow-float">
+          <div className="absolute inset-0 bg-gradient-primary opacity-10" />
+          <div className="absolute -top-24 -right-24 w-72 h-72 bg-primary/30 blur-3xl" />
+          <div className="relative backdrop-blur-xl bg-card/70 p-10 text-center">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold bg-primary/10 text-primary rounded-full px-3 py-1.5">
+              <LayoutDashboard className="w-3.5 h-3.5" /> Members only
+            </span>
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight">Sign in to access your dashboard</h1>
+            <p className="mt-2 text-muted-foreground">
+              Track bookings, chat with pros, manage your wallet, and see real-time updates — all in one place.
+            </p>
+            <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
+              <button
+                onClick={() => setAuthOpen(true)}
+                className="h-11 px-6 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float transition-all font-semibold"
+              >
+                Login
+              </button>
+              <button
+                onClick={() => setAuthOpen(true)}
+                className="h-11 px-6 rounded-xl border border-border bg-background hover:bg-secondary font-semibold"
+              >
+                Create account
+              </button>
+            </div>
+            <p className="mt-6 text-xs text-muted-foreground">
+              You can still browse professionals and prices freely without an account.
+            </p>
+          </div>
+        </div>
+      </section>
+      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
+      <Footer />
+    </>
+  );
+}
