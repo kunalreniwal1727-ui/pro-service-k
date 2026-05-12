@@ -36,7 +36,6 @@ export function Footer() {
       <div className="border-t border-border">
         <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
           <p>© {new Date().getFullYear()} ProService. Crafted with care.</p>
-          <p>Mumbai · Bengaluru · Delhi · Pune · Chennai · Hyderabad</p>
         </div>
       </div>
     </footer>
