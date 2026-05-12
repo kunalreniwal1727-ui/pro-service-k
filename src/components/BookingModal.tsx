@@ -1,0 +1,186 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { type Professional, useBookings, useUser, uid } from "@/lib/store";
+import { toast } from "sonner";
+import { Calendar, Clock, MapPin, Sparkles } from "lucide-react";
+
+const TIMES = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+
+export function BookingModal({
+  pro,
+  open,
+  onOpenChange,
+  onLogin,
+}: {
+  pro: Professional | null;
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  onLogin: () => void;
+}) {
+  const [user] = useUser();
+  const [, setBookings] = useBookings();
+  const today = new Date().toISOString().slice(0, 10);
+  const [date, setDate] = useState(today);
+  const [time, setTime] = useState("10:00");
+  const [address, setAddress] = useState("");
+  const [notes, setNotes] = useState("");
+  const [hours, setHours] = useState(2);
+
+  if (!pro) return null;
+  const total = pro.rate * hours;
+
+  const confirm = () => {
+    if (!user) {
+      toast.error("Please sign in to book");
+      onOpenChange(false);
+      onLogin();
+      return;
+    }
+    if (!address) {
+      toast.error("Please enter your address");
+      return;
+    }
+    setBookings((prev) => [
+      {
+        id: uid(),
+        proId: pro.id,
+        proName: pro.name,
+        category: pro.category,
+        customerName: user.name,
+        date,
+        time,
+        address,
+        notes,
+        price: total,
+        status: "confirmed",
+        createdAt: Date.now(),
+      },
+      ...prev,
+    ]);
+    toast.success(`Booked ${pro.name} on ${date} at ${time}`);
+    onOpenChange(false);
+    setAddress(""); setNotes("");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg rounded-3xl p-0 overflow-hidden">
+        <div className="p-6 bg-gradient-soft border-b border-border">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Book a service</DialogTitle>
+          </DialogHeader>
+          <div className="mt-3 flex items-center gap-3">
+            <img src={pro.photo} alt={pro.name} className="w-12 h-12 rounded-2xl object-cover" />
+            <div>
+              <p className="font-semibold">{pro.name}</p>
+              <p className="text-xs text-muted-foreground capitalize">
+                {pro.category} · {pro.city} · ⭐ {pro.rating}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs flex items-center gap-1">
+                <Calendar className="w-3 h-3" /> Date
+              </Label>
+              <Input
+                type="date"
+                min={today}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="rounded-xl h-11 mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs flex items-center gap-1">
+                <Clock className="w-3 h-3" /> Hours
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                max={8}
+                value={hours}
+                onChange={(e) => setHours(Math.max(1, +e.target.value))}
+                className="rounded-xl h-11 mt-1"
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs">Time slot</Label>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-1">
+              {TIMES.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTime(t)}
+                  className={`py-2 text-sm rounded-xl border transition ${
+                    time === t
+                      ? "bg-primary text-primary-foreground border-primary shadow-soft"
+                      : "border-border hover:border-primary/40 hover:bg-secondary"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs flex items-center gap-1">
+              <MapPin className="w-3 h-3" /> Address
+            </Label>
+            <Input
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Street, area, city"
+              className="rounded-xl h-11 mt-1"
+            />
+          </div>
+
+          <div>
+            <Label className="text-xs">Notes (optional)</Label>
+            <Textarea
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Any specific instructions?"
+              className="rounded-xl mt-1"
+            />
+          </div>
+
+          <div className="rounded-2xl bg-secondary p-4 space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Hourly rate</span>
+              <span>₹{pro.rate}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Hours</span>
+              <span>× {hours}</span>
+            </div>
+            <div className="border-t border-border pt-2 flex justify-between font-semibold">
+              <span>Total</span>
+              <span className="text-primary text-lg">₹{total}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 pt-0">
+          <Button
+            onClick={confirm}
+            className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
+          >
+            <Sparkles className="w-4 h-4" /> Confirm booking
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
