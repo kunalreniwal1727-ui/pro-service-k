@@ -368,7 +368,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         </div>
       )}
 
-      {/* Details */}
+      {showOtp && <CustomerOtpCard bookingId={booking.id} />}
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-xl bg-secondary/60 p-3">
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">When</p>
