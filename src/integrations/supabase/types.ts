@@ -105,6 +105,8 @@ export type Database = {
       }
       professionals: {
         Row: {
+          address: string | null
+          admin_notes: string | null
           available: boolean
           bio: string
           category: string
@@ -112,17 +114,25 @@ export type Database = {
           created_at: string
           experience: number
           id: string
+          id_document_type: Database["public"]["Enums"]["id_doc_type"] | null
+          id_document_url: string | null
           name: string
           phone: string | null
           photo_url: string | null
           rate: number
           rating: number
+          rejected_reason: string | null
           reviews_count: number
           skills: string[]
           updated_at: string
           user_id: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          verified_at: string | null
+          working_radius_km: number
         }
         Insert: {
+          address?: string | null
+          admin_notes?: string | null
           available?: boolean
           bio?: string
           category: string
@@ -130,17 +140,25 @@ export type Database = {
           created_at?: string
           experience?: number
           id?: string
+          id_document_type?: Database["public"]["Enums"]["id_doc_type"] | null
+          id_document_url?: string | null
           name: string
           phone?: string | null
           photo_url?: string | null
           rate?: number
           rating?: number
+          rejected_reason?: string | null
           reviews_count?: number
           skills?: string[]
           updated_at?: string
           user_id: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          working_radius_km?: number
         }
         Update: {
+          address?: string | null
+          admin_notes?: string | null
           available?: boolean
           bio?: string
           category?: string
@@ -148,15 +166,21 @@ export type Database = {
           created_at?: string
           experience?: number
           id?: string
+          id_document_type?: Database["public"]["Enums"]["id_doc_type"] | null
+          id_document_url?: string | null
           name?: string
           phone?: string | null
           photo_url?: string | null
           rate?: number
           rating?: number
+          rejected_reason?: string | null
           reviews_count?: number
           skills?: string[]
           updated_at?: string
           user_id?: string
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+          verified_at?: string | null
+          working_radius_km?: number
         }
         Relationships: []
       }
@@ -169,6 +193,7 @@ export type Database = {
           id: string
           name: string
           phone: string | null
+          suspended: boolean
           updated_at: string
         }
         Insert: {
@@ -179,6 +204,7 @@ export type Database = {
           id: string
           name?: string
           phone?: string | null
+          suspended?: boolean
           updated_at?: string
         }
         Update: {
@@ -189,6 +215,7 @@ export type Database = {
           id?: string
           name?: string
           phone?: string | null
+          suspended?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -349,6 +376,7 @@ export type Database = {
         | "in_progress"
         | "completed"
         | "cancelled"
+      id_doc_type: "aadhaar" | "voter"
       notification_type:
         | "booking_created"
         | "booking_confirmed"
@@ -356,6 +384,7 @@ export type Database = {
         | "booking_completed"
         | "system"
       payment_status: "unpaid" | "paid" | "refunded"
+      verification_status: "pending" | "approved" | "rejected" | "resubmit"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -491,6 +520,7 @@ export const Constants = {
         "completed",
         "cancelled",
       ],
+      id_doc_type: ["aadhaar", "voter"],
       notification_type: [
         "booking_created",
         "booking_confirmed",
@@ -499,6 +529,7 @@ export const Constants = {
         "system",
       ],
       payment_status: ["unpaid", "paid", "refunded"],
+      verification_status: ["pending", "approved", "rejected", "resubmit"],
     },
   },
 } as const
