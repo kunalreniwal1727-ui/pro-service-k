@@ -58,8 +58,12 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [reason, setReason] = useState("Busy");
   const [customNote, setCustomNote] = useState("");
+  const [meId, setMeId] = useState<string>("");
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? "")); }, []);
 
   const setStatus = async (next: BookingStatus, extra: { rejection_reason?: string } = {}) => {
     setBusy(true);
