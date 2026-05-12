@@ -27,7 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/become-pro")({ component: BecomePro });
 
 const STEPS = ["Basic info", "Expertise", "Profile", "Identity"];
-type IdType = "aadhaar" | "voter_id";
+type IdType = "aadhaar" | "voter";
 
 function BecomePro() {
   const { user, proStatus, proRejectedReason, refreshProfile } = useAuth();
@@ -475,7 +475,7 @@ function BecomePro() {
                     {(
                       [
                         { id: "aadhaar", name: "Aadhaar Card" },
-                        { id: "voter_id", name: "Voter ID" },
+                        { id: "voter", name: "Voter ID" },
                       ] as const
                     ).map((d) => (
                       <button
