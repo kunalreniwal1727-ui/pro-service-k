@@ -28,6 +28,7 @@ function Services() {
   const { data: pros = [], isLoading } = useProfessionalsQuery();
   const [favs, setFavs] = useState<string[]>([]);
   const [booking, setBooking] = useState<Professional | null>(null);
+  const [detail, setDetail] = useState<Professional | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPro, setPendingPro] = useState<Professional | null>(null);
 
