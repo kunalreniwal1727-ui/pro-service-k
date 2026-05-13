@@ -5,17 +5,22 @@ import { Button } from "@/components/ui/button";
 export function ProCard({
   pro,
   onBook,
+  onView,
   isFav,
   onToggleFav,
 }: {
   pro: Professional;
   onBook: () => void;
+  onView?: () => void;
   isFav: boolean;
   onToggleFav: () => void;
 }) {
   const cat = CATEGORIES.find((c) => c.id === pro.category);
   return (
-    <div className="group rounded-3xl bg-card border border-border shadow-soft hover-lift overflow-hidden flex flex-col">
+    <div
+      onClick={onView}
+      className="group rounded-3xl bg-card border border-border shadow-soft hover-lift overflow-hidden flex flex-col cursor-pointer"
+    >
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
         {pro.photo_url ? (
           <img
@@ -32,7 +37,7 @@ export function ProCard({
           </div>
         )}
         <button
-          onClick={onToggleFav}
+          onClick={(e) => { e.stopPropagation(); onToggleFav(); }}
           className="absolute top-3 right-3 w-9 h-9 grid place-items-center bg-white/90 backdrop-blur rounded-full shadow-soft hover:scale-110 transition"
           aria-label="Favorite"
         >
@@ -73,7 +78,7 @@ export function ProCard({
             </p>
           </div>
           <Button
-            onClick={onBook}
+            onClick={(e) => { e.stopPropagation(); onBook(); }}
             disabled={!pro.available}
             className="rounded-xl bg-foreground text-background hover:bg-foreground/90 h-9 px-4"
           >

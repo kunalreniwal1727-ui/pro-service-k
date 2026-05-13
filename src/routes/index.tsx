@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CATEGORIES, type Professional } from "@/lib/types";
 import { ProCard, ProCardSkeleton, EmptyPros } from "@/components/ProCard";
 import { BookingModal } from "@/components/BookingModal";
+import { ProDetailModal } from "@/components/ProDetailModal";
 import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
 import { useProfessionalsQuery } from "@/lib/queries";
@@ -18,6 +19,7 @@ function Home() {
   const { data: pros = [], isLoading } = useProfessionalsQuery();
   const [favs, setFavs] = useState<string[]>([]);
   const [booking, setBooking] = useState<Professional | null>(null);
+  const [detail, setDetail] = useState<Professional | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPro, setPendingPro] = useState<Professional | null>(null);
   const [query, setQuery] = useState("");
@@ -148,7 +150,8 @@ function Home() {
               <ProCard key={p.id} pro={p}
                 isFav={favs.includes(p.id)}
                 onToggleFav={() => requestFav(p.id)}
-                onBook={() => requestBook(p)} />
+                onBook={() => requestBook(p)}
+                onView={() => setDetail(p)} />
             ))
           )}
         </div>
@@ -204,6 +207,7 @@ function Home() {
       <Footer />
 
       <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
+      <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} />
       <AuthModal
         open={authOpen}
         onOpenChange={(v) => { setAuthOpen(v); if (!v) setPendingPro(null); }}
