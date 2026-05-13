@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CATEGORIES, type Professional } from "@/lib/types";
 import { ProCard, ProCardSkeleton, EmptyPros } from "@/components/ProCard";
 import { BookingModal } from "@/components/BookingModal";
+import { ProDetailModal } from "@/components/ProDetailModal";
 import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
 import { useProfessionalsQuery } from "@/lib/queries";
