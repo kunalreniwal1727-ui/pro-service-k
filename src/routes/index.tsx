@@ -150,7 +150,8 @@ function Home() {
               <ProCard key={p.id} pro={p}
                 isFav={favs.includes(p.id)}
                 onToggleFav={() => requestFav(p.id)}
-                onBook={() => requestBook(p)} />
+                onBook={() => requestBook(p)}
+                onView={() => setDetail(p)} />
             ))
           )}
         </div>
