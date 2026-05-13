@@ -37,52 +37,6 @@ async function stripeRequest(path: string, body: Record<string, string | number>
   return json as { id: string; url: string; payment_intent?: string };
 }
 
-/** Create checkout session for the TOKEN amount of an existing booking. */
-export const createTokenCheckout = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
-    z.object({
-      booking_id: z.string().uuid(),
-      origin: z.string().url(),
-    }).parse(input),
-  )
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: booking, error } = await supabase
-      .from("bookings")
-      .select("id, customer_id, token_amount, payment_status, professional:professionals(name)")
-      .eq("id", data.booking_id)
-      .single();
-    if (error || !booking) throw new Error("Booking not found");
-    if (booking.customer_id !== userId) throw new Error("Not your booking");
-    if (booking.payment_status === "token_paid" || booking.payment_status === "fully_paid") {
-      throw new Error("Token already paid");
-    }
-    const amount = Math.round(Number(booking.token_amount) * 100);
-    if (amount <= 0) throw new Error("Invalid token amount");
-
-    const proName = (booking as { professional?: { name?: string } }).professional?.name ?? "Service";
-    const session = await stripeRequest("/checkout/sessions", {
-      mode: "payment",
-      "payment_method_types[0]": "card",
-      "line_items[0][quantity]": 1,
-      "line_items[0][price_data][currency]": "inr",
-      "line_items[0][price_data][unit_amount]": amount,
-      "line_items[0][price_data][product_data][name]": `Booking token — ${proName}`,
-      "metadata[booking_id]": booking.id,
-      "metadata[purpose]": "token",
-      success_url: `${data.origin}/dashboard?payment=success&type=token&bid=${booking.id}`,
-      cancel_url: `${data.origin}/dashboard?payment=cancel&bid=${booking.id}`,
-    });
-
-    await supabaseAdmin
-      .from("bookings")
-      .update({ stripe_session_id: session.id, payment_status: "pending" })
-      .eq("id", booking.id);
-
-    return { url: session.url, session_id: session.id };
-  });
-
 /** Create checkout session for the REMAINING balance after service completion. */
 export const createRemainingCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -183,7 +137,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
       booking_id: z.string().uuid(),
-      type: z.enum(["token", "remaining"]),
+      type: z.literal("remaining"),
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -195,7 +149,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
       .single();
     if (!booking || booking.customer_id !== userId) throw new Error("Not authorized");
 
-    const sessionId = data.type === "token" ? booking.stripe_session_id : booking.stripe_remaining_session_id;
+    const sessionId = booking.stripe_remaining_session_id;
     if (!sessionId) return { paid: false };
 
     const res = await fetch(`${STRIPE_GATEWAY}/checkout/sessions/${sessionId}`, {
@@ -207,14 +161,6 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
     const isPaid = session.payment_status === "paid";
     if (!isPaid) return { paid: false };
 
-    if (data.type === "token") {
-      await supabaseAdmin.rpc("mark_token_paid", {
-        _booking_id: booking.id,
-        _session_id: sessionId,
-        _payment_intent: session.payment_intent ?? "",
-      });
-    } else {
-      await supabaseAdmin.rpc("mark_remaining_paid", { _booking_id: booking.id, _method: "online" });
-    }
+    await supabaseAdmin.rpc("mark_remaining_paid", { _booking_id: booking.id, _method: "online" });
     return { paid: true };
   });
