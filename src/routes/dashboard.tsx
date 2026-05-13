@@ -17,6 +17,8 @@ import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/compo
 import { AuthModal } from "@/components/AuthModal";
 import { MyDisputesList } from "@/components/MyDisputesList";
 import { PackageManager } from "@/components/Packages";
+import { ProfileSettings } from "@/components/ProfileSettings";
+import { ProEditor } from "@/components/ProEditor";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
