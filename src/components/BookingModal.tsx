@@ -60,6 +60,8 @@ export function BookingModal({
       notes: notes.trim() || null,
       price: total,
       status: "pending",
+      package_id: pkg?.id ?? null,
+      duration_minutes: duration,
     });
     if (!error) {
       // notify customer
