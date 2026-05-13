@@ -622,14 +622,6 @@ export type Database = {
         Args: { _booking_id: string; _method: string }
         Returns: undefined
       }
-      mark_token_paid: {
-        Args: {
-          _booking_id: string
-          _payment_intent: string
-          _session_id: string
-        }
-        Returns: undefined
-      }
       verify_booking_otp: {
         Args: { _booking_id: string; _code: string }
         Returns: Json
