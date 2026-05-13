@@ -49,10 +49,19 @@ function AdminDisputes() {
   const filtered = filter === "all" ? disputes : disputes.filter((d) => d.status === filter);
 
   const updateStatus = async (id: string, status: DisputeStatus, extras: Partial<Dispute> = {}) => {
-    const patch: Record<string, unknown> = { status, ...extras };
-    if (status === "resolved" || status === "rejected") patch.resolved_at = new Date().toISOString();
+    const patch: {
+      status: DisputeStatus;
+      admin_notes?: string | null;
+      resolution?: string | null;
+      resolved_at?: string;
+    } = { status, ...extras };
+    if (status === "resolved" || status === "rejected")
+      patch.resolved_at = new Date().toISOString();
     const { error } = await supabase.from("disputes").update(patch).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Dispute updated");
     qc.invalidateQueries({ queryKey: ["disputes"] });
   };
