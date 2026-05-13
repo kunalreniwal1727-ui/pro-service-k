@@ -9,12 +9,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2, XCircle, Clock, MapPin, Phone, Navigation, PlayCircle,
   Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound,
+  AlertTriangle,
 } from "lucide-react";
 import {
   type Booking, type BookingStatus, BOOKING_STATUS_LABELS, ACTIVE_BOOKING_STATUSES,
 } from "@/lib/types";
 import { BookingChat } from "./BookingChat";
 import { CustomerOtpCard, ProOtpModal } from "./BookingOtp";
+import { ReviewModal } from "./ReviewModal";
+import { ReportModal } from "./ReportModal";
+import { useQuery } from "@tanstack/react-query";
 
 const STATUS_TONE: Record<BookingStatus, string> = {
   pending: "bg-amber-500/15 text-amber-600 border-amber-500/30",
