@@ -18,7 +18,8 @@ export const adminCleanPlatformData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => flagsSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const email = context.claims?.email?.toLowerCase?.();
+    const claims = context.claims as { email?: string } | undefined;
+    const email = claims?.email?.toLowerCase();
     if (email !== OWNER_EMAIL) {
       throw new Error("Forbidden: only the platform owner can clean data");
     }
