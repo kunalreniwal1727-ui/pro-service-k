@@ -31,5 +31,5 @@ export const adminCleanPlatformData = createServerFn({ method: "POST" })
       _delete_messages: data.delete_messages,
     });
     if (error) throw new Error(error.message);
-    return result as Record<string, unknown>;
+    return { ok: true, summary: JSON.stringify(result ?? {}) };
   });
