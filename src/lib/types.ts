@@ -38,7 +38,36 @@ export type BookingStatus =
   | "in_progress"
   | "completed"
   | "cancelled";
-export type PaymentStatus = "unpaid" | "paid" | "refunded";
+export type PaymentStatus =
+  | "pending"
+  | "unpaid"
+  | "token_paid"
+  | "remaining_due"
+  | "paid"
+  | "fully_paid"
+  | "failed"
+  | "refunded";
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  pending: "Pending payment",
+  unpaid: "Unpaid",
+  token_paid: "Token paid",
+  remaining_due: "Remaining due",
+  paid: "Paid",
+  fully_paid: "Fully paid",
+  failed: "Payment failed",
+  refunded: "Refunded",
+};
+
+/** Compute split: 15 % token (min ₹99, max ₹500) + 5 % platform fee. */
+export function computePaymentSplit(total: number) {
+  const price = Math.max(0, Math.round(total));
+  const platform_fee = Math.round(price * 0.05);
+  const rawToken = Math.round(price * 0.15);
+  const token_amount = Math.min(500, Math.max(99, rawToken));
+  const remaining_amount = Math.max(0, price - token_amount);
+  return { price, platform_fee, token_amount, remaining_amount };
+}
 
 export interface Booking {
   id: string;
@@ -52,6 +81,14 @@ export interface Booking {
   price: number;
   status: BookingStatus;
   payment_status: PaymentStatus;
+  token_amount: number;
+  remaining_amount: number;
+  platform_fee: number;
+  token_paid_at: string | null;
+  remaining_paid_at: string | null;
+  remaining_method: string | null;
+  pro_confirmed_payment: boolean;
+  stripe_session_id: string | null;
   rejection_reason: string | null;
   created_at: string;
   professional?: Professional;

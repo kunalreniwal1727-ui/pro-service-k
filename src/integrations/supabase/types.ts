@@ -53,11 +53,21 @@ export type Database = {
           notes: string | null
           package_id: string | null
           payment_status: Database["public"]["Enums"]["payment_status"]
+          platform_fee: number
           price: number
+          pro_confirmed_payment: boolean
           professional_id: string
           rejection_reason: string | null
+          remaining_amount: number
+          remaining_method: string | null
+          remaining_paid_at: string | null
           status: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent: string | null
+          stripe_remaining_session_id: string | null
+          stripe_session_id: string | null
           time: string
+          token_amount: number
+          token_paid_at: string | null
           updated_at: string
         }
         Insert: {
@@ -71,11 +81,21 @@ export type Database = {
           notes?: string | null
           package_id?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
+          platform_fee?: number
           price?: number
+          pro_confirmed_payment?: boolean
           professional_id: string
           rejection_reason?: string | null
+          remaining_amount?: number
+          remaining_method?: string | null
+          remaining_paid_at?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent?: string | null
+          stripe_remaining_session_id?: string | null
+          stripe_session_id?: string | null
           time: string
+          token_amount?: number
+          token_paid_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -89,11 +109,21 @@ export type Database = {
           notes?: string | null
           package_id?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
+          platform_fee?: number
           price?: number
+          pro_confirmed_payment?: boolean
           professional_id?: string
           rejection_reason?: string | null
+          remaining_amount?: number
+          remaining_method?: string | null
+          remaining_paid_at?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
+          stripe_payment_intent?: string | null
+          stripe_remaining_session_id?: string | null
+          stripe_session_id?: string | null
           time?: string
+          token_amount?: number
+          token_paid_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -588,6 +618,18 @@ export type Database = {
         Returns: boolean
       }
       is_platform_owner: { Args: { _user_id: string }; Returns: boolean }
+      mark_remaining_paid: {
+        Args: { _booking_id: string; _method: string }
+        Returns: undefined
+      }
+      mark_token_paid: {
+        Args: {
+          _booking_id: string
+          _payment_intent: string
+          _session_id: string
+        }
+        Returns: undefined
+      }
       verify_booking_otp: {
         Args: { _booking_id: string; _code: string }
         Returns: Json
@@ -625,7 +667,15 @@ export type Database = {
         | "booking_cancelled"
         | "booking_completed"
         | "system"
-      payment_status: "unpaid" | "paid" | "refunded"
+      payment_status:
+        | "unpaid"
+        | "paid"
+        | "refunded"
+        | "token_paid"
+        | "remaining_due"
+        | "fully_paid"
+        | "failed"
+        | "pending"
       verification_status: "pending" | "approved" | "rejected" | "resubmit"
     }
     CompositeTypes: {
@@ -788,7 +838,16 @@ export const Constants = {
         "booking_completed",
         "system",
       ],
-      payment_status: ["unpaid", "paid", "refunded"],
+      payment_status: [
+        "unpaid",
+        "paid",
+        "refunded",
+        "token_paid",
+        "remaining_due",
+        "fully_paid",
+        "failed",
+        "pending",
+      ],
       verification_status: ["pending", "approved", "rejected", "resubmit"],
     },
   },

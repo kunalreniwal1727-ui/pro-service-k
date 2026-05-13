@@ -9,16 +9,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2, XCircle, Clock, MapPin, Phone, Navigation, PlayCircle,
   Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound,
-  AlertTriangle,
+  AlertTriangle, CreditCard, Wallet,
 } from "lucide-react";
 import {
   type Booking, type BookingStatus, BOOKING_STATUS_LABELS, ACTIVE_BOOKING_STATUSES,
+  PAYMENT_STATUS_LABELS,
 } from "@/lib/types";
 import { BookingChat } from "./BookingChat";
 import { CustomerOtpCard, ProOtpModal } from "./BookingOtp";
 import { ReviewModal } from "./ReviewModal";
 import { ReportModal } from "./ReportModal";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { createRemainingCheckout, markRemainingCash, confirmCashReceived } from "@/lib/payments.functions";
 
 const STATUS_TONE: Record<BookingStatus, string> = {
   pending: "bg-amber-500/15 text-amber-600 border-amber-500/30",
@@ -479,6 +482,9 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             ✓ Review submitted
           </span>
         )}
+        {booking.status === "completed" && booking.payment_status !== "fully_paid" && Number(booking.remaining_amount) > 0 && (
+          <PayRemainingButton booking={booking} />
+        )}
         {(booking.status === "completed" ||
           booking.status === "rejected" ||
           isActive) && (
@@ -490,6 +496,11 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             <AlertTriangle className="w-4 h-4" /> Report
           </Button>
         )}
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] rounded-xl bg-muted/40 px-3 py-2">
+        <span className="text-muted-foreground">Payment</span>
+        <span className="font-bold text-foreground">{PAYMENT_STATUS_LABELS[booking.payment_status] ?? booking.payment_status}</span>
       </div>
 
       <ReviewModal open={reviewOpen} onOpenChange={setReviewOpen} booking={booking} />
@@ -535,4 +546,103 @@ export function useBookingRealtime(userId: string | undefined) {
       supabase.removeChannel(channel);
     };
   }, [userId, qc]);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// PAYMENT HELPERS
+// ─────────────────────────────────────────────────────────────────
+function PayRemainingButton({ booking }: { booking: Booking }) {
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const payRemaining = useServerFn(createRemainingCheckout);
+  const payCash = useServerFn(markRemainingCash);
+  const qc = useQueryClient();
+
+  const onlinePay = async () => {
+    setBusy(true);
+    try {
+      const { url } = await payRemaining({ data: { booking_id: booking.id, origin: window.location.origin } });
+      if (url) window.location.href = url;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Payment failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const cashPay = async () => {
+    setBusy(true);
+    try {
+      await payCash({ data: { booking_id: booking.id } });
+      toast.success("Marked as cash — pro will confirm receipt");
+      qc.invalidateQueries({ queryKey: ["bookings"] });
+      setOpen(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        onClick={() => setOpen(true)}
+        className="flex-1 min-w-[160px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+      >
+        <CreditCard className="w-4 h-4" /> Pay remaining ₹{Number(booking.remaining_amount).toLocaleString()}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>Pay remaining balance</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="rounded-2xl bg-secondary p-4 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span>₹{Number(booking.price).toLocaleString()}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Token paid</span><span className="text-success">−₹{Number(booking.token_amount).toLocaleString()}</span></div>
+              <div className="flex justify-between font-bold border-t border-border pt-2"><span>Due now</span><span className="text-primary">₹{Number(booking.remaining_amount).toLocaleString()}</span></div>
+            </div>
+            <Button onClick={onlinePay} disabled={busy} className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground">
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} Pay online
+            </Button>
+            <Button onClick={cashPay} disabled={busy} variant="outline" className="w-full h-12 rounded-xl">
+              <Wallet className="w-4 h-4" /> Pay cash to professional
+            </Button>
+            <p className="text-[11px] text-muted-foreground text-center flex items-center justify-center gap-1">
+              <ShieldCheck className="w-3 h-3 text-success" /> Secure · 100% refundable on dispute
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export function ProPaymentSummary({ booking }: { booking: Booking }) {
+  const [busy, setBusy] = useState(false);
+  const confirmCash = useServerFn(confirmCashReceived);
+  const qc = useQueryClient();
+  const onConfirm = async () => {
+    setBusy(true);
+    try {
+      await confirmCash({ data: { booking_id: booking.id } });
+      toast.success("Payment confirmed");
+      qc.invalidateQueries({ queryKey: ["bookings"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="rounded-xl bg-muted/40 p-3 space-y-2 text-xs">
+      <div className="flex justify-between"><span className="text-muted-foreground">Token received</span><span className="font-semibold text-success">₹{Number(booking.token_amount).toLocaleString()}</span></div>
+      <div className="flex justify-between"><span className="text-muted-foreground">Remaining</span><span className="font-semibold">₹{Number(booking.remaining_amount).toLocaleString()} · {PAYMENT_STATUS_LABELS[booking.payment_status]}</span></div>
+      {booking.status === "completed" && booking.remaining_method === "cash" && !booking.pro_confirmed_payment && (
+        <Button onClick={onConfirm} disabled={busy} className="w-full h-10 rounded-xl bg-gradient-primary text-primary-foreground mt-2">
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />} Confirm cash received
+        </Button>
+      )}
+    </div>
+  );
 }

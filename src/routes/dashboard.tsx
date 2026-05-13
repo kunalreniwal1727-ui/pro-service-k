@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
   useMyBookingsQuery,
@@ -7,6 +7,10 @@ import {
   useProBookingsQuery,
   useMyProRecord,
 } from "@/lib/queries";
+import { useServerFn } from "@tanstack/react-start";
+import { verifyCheckoutSession } from "@/lib/payments.functions";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
@@ -14,7 +18,14 @@ import { AuthModal } from "@/components/AuthModal";
 import { MyDisputesList } from "@/components/MyDisputesList";
 import { PackageManager } from "@/components/Packages";
 
-export const Route = createFileRoute("/dashboard")({ component: Dashboard });
+export const Route = createFileRoute("/dashboard")({
+  component: Dashboard,
+  validateSearch: (s: Record<string, unknown>) => ({
+    payment: typeof s.payment === "string" ? (s.payment as "success" | "cancel") : undefined,
+    type: typeof s.type === "string" ? (s.type as "token" | "remaining") : undefined,
+    bid: typeof s.bid === "string" ? s.bid : undefined,
+  }),
+});
 
 function Dashboard() {
   const { user, profile } = useAuth();
@@ -27,6 +38,24 @@ function Dashboard() {
   );
 
   useBookingRealtime(user?.id);
+
+  const search = useSearch({ from: "/dashboard" });
+  const verify = useServerFn(verifyCheckoutSession);
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (search.payment === "success" && search.bid && search.type) {
+      verify({ data: { booking_id: search.bid, type: search.type } })
+        .then((r) => {
+          if (r.paid) {
+            toast.success(search.type === "token" ? "Token payment received" : "Payment complete");
+            qc.invalidateQueries({ queryKey: ["bookings"] });
+          }
+        })
+        .catch(() => {});
+    } else if (search.payment === "cancel") {
+      toast.error("Payment cancelled");
+    }
+  }, [search.payment, search.bid, search.type, verify, qc]);
 
   const TABS = useMemo(() => {
     const base = [
