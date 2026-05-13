@@ -180,7 +180,7 @@ function AdminLayout() {
             Secure session active
           </div>
         </header>
-        <main className="flex-1 p-6 md:p-8 overflow-x-hidden">
+        <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-x-hidden min-w-0">
           <Outlet />
         </main>
       </div>

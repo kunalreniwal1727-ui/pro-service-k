@@ -17,6 +17,8 @@ import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/compo
 import { AuthModal } from "@/components/AuthModal";
 import { MyDisputesList } from "@/components/MyDisputesList";
 import { PackageManager } from "@/components/Packages";
+import { ProfileSettings } from "@/components/ProfileSettings";
+import { ProEditor } from "@/components/ProEditor";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
@@ -105,8 +107,8 @@ function Dashboard() {
 
   return (
     <>
-      <section className="max-w-6xl mx-auto px-6">
-        <div className="grid md:grid-cols-[220px_1fr] gap-6">
+      <section className="max-w-6xl mx-auto px-3 sm:px-6 w-full overflow-x-hidden">
+        <div className="grid md:grid-cols-[220px_1fr] gap-4 md:gap-6">
           <aside className="md:sticky md:top-24 md:self-start">
             <div className="rounded-2xl border border-border bg-card p-4 shadow-soft">
               <div className="flex items-center gap-3 pb-4 mb-3 border-b border-border">
@@ -314,18 +316,10 @@ function Dashboard() {
             )}
 
             {tab === "settings" && (
-              <div className="animate-[fade-up_0.3s_ease-out]">
-                <h1 className="text-2xl font-extrabold mb-4">Settings</h1>
-                <div className="rounded-2xl border border-border bg-card p-6 space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Name</span>
-                    <span className="font-medium">{displayName}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Email</span>
-                    <span className="font-medium">{user.email}</span>
-                  </div>
-                </div>
+              <div className="animate-[fade-up_0.3s_ease-out] space-y-6">
+                <h1 className="text-2xl font-extrabold">Settings</h1>
+                <ProfileSettings />
+                {isApprovedPro && proRecord?.id && <ProEditor proId={proRecord.id} />}
               </div>
             )}
           </div>

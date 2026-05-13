@@ -7,6 +7,8 @@ export interface Profile {
   avatar_url: string | null;
   phone: string | null;
   city: string | null;
+  address: string | null;
+  bio: string | null;
 }
 
 export interface Professional {
