@@ -267,6 +267,23 @@ function Dashboard() {
               </div>
             )}
 
+            {tab === "disputes" && (
+              <div className="animate-[fade-up_0.3s_ease-out]">
+                <h1 className="text-2xl font-extrabold mb-4">My Reports & Disputes</h1>
+                <MyDisputesList userId={user.id} />
+              </div>
+            )}
+
+            {tab === "packages" && isApprovedPro && proRecord?.id && (
+              <div className="animate-[fade-up_0.3s_ease-out]">
+                <h1 className="text-2xl font-extrabold mb-1">Service Packages</h1>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Offer Basic, Standard and Premium tiers. Customers see them at booking time.
+                </p>
+                <PackageManager professionalId={proRecord.id} />
+              </div>
+            )}
+
             {tab === "settings" && (
               <div className="animate-[fade-up_0.3s_ease-out]">
                 <h1 className="text-2xl font-extrabold mb-4">Settings</h1>
