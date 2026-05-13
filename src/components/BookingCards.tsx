@@ -282,12 +282,27 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [meId, setMeId] = useState<string>("");
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? "")); }, []);
   const isActive = ACTIVE_BOOKING_STATUSES.includes(booking.status);
   const pro = booking.professional;
   const currentIndex = TIMELINE.indexOf(booking.status);
   const showOtp = ["accepted","confirmed","on_the_way","arriving","reached"].includes(booking.status);
+
+  const { data: existingReview } = useQuery({
+    queryKey: ["my-review", booking.id],
+    enabled: booking.status === "completed" && !!meId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("reviews")
+        .select("id")
+        .eq("booking_id", booking.id)
+        .maybeSingle();
+      return data;
+    },
+  });
 
   const cancel = async () => {
     if (!confirm("Cancel this booking?")) return;
