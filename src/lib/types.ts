@@ -123,6 +123,89 @@ export interface Wallet {
   currency: string;
 }
 
+export interface Review {
+  id: string;
+  booking_id: string;
+  customer_id: string;
+  professional_id: string;
+  rating: number;
+  comment: string | null;
+  photos: string[];
+  tags: string[];
+  created_at: string;
+  customer?: Profile;
+}
+
+export const REVIEW_TAGS = [
+  "On Time",
+  "Professional",
+  "Clean Work",
+  "Good Behavior",
+  "Fast Service",
+] as const;
+
+export type PackageTier = "basic" | "standard" | "premium";
+
+export interface ServicePackage {
+  id: string;
+  professional_id: string;
+  tier: PackageTier;
+  name: string;
+  price: number;
+  duration_minutes: number;
+  description: string;
+  includes: string[];
+  addons: string[];
+  is_active: boolean;
+}
+
+export type DisputeStatus = "open" | "under_review" | "resolved" | "rejected";
+export type DisputePriority = "low" | "medium" | "high" | "urgent";
+export type DisputeCategory =
+  | "no_show"
+  | "poor_quality"
+  | "fake_behavior"
+  | "wrong_pricing"
+  | "abuse"
+  | "payment_issue"
+  | "spam_fraud"
+  | "other";
+
+export const DISPUTE_CATEGORIES: { id: DisputeCategory; label: string }[] = [
+  { id: "no_show", label: "Professional did not arrive" },
+  { id: "poor_quality", label: "Poor service quality" },
+  { id: "fake_behavior", label: "Fake behavior" },
+  { id: "wrong_pricing", label: "Wrong pricing" },
+  { id: "abuse", label: "Abuse or misconduct" },
+  { id: "payment_issue", label: "Payment issue" },
+  { id: "spam_fraud", label: "Spam / fraud" },
+  { id: "other", label: "Other" },
+];
+
+export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, string> = {
+  open: "Open",
+  under_review: "Under Review",
+  resolved: "Resolved",
+  rejected: "Rejected",
+};
+
+export interface Dispute {
+  id: string;
+  booking_id: string | null;
+  reporter_id: string;
+  reported_user_id: string | null;
+  category: DisputeCategory;
+  description: string;
+  evidence_urls: string[];
+  status: DisputeStatus;
+  priority: DisputePriority;
+  admin_notes: string | null;
+  resolution: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export const CATEGORIES = [
   { id: "cleaning", name: "Cleaning", icon: "✨", color: "oklch(0.92 0.06 200)" },
   { id: "plumbing", name: "Plumbing", icon: "🔧", color: "oklch(0.92 0.06 240)" },
