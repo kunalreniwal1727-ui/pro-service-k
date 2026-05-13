@@ -105,6 +105,24 @@ export function BookingModal({
         </div>
 
         <div className="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+          {packages.length > 0 && (
+            <div>
+              <Label className="text-xs">Choose a package</Label>
+              <div className="mt-2">
+                <PackageCards packages={packages} selectedId={pkg?.id} onSelect={setPkg} />
+              </div>
+              <button
+                type="button"
+                onClick={() => setPkg(null)}
+                className={`mt-2 text-[11px] underline ${
+                  pkg ? "text-muted-foreground" : "text-primary font-semibold"
+                }`}
+              >
+                Or pay hourly →
+              </button>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-xs flex items-center gap-1">
@@ -112,12 +130,14 @@ export function BookingModal({
               </Label>
               <Input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl h-11 mt-1" />
             </div>
-            <div>
-              <Label className="text-xs flex items-center gap-1">
-                <Clock className="w-3 h-3" /> Hours
-              </Label>
-              <Input type="number" min={1} max={8} value={hours} onChange={(e) => setHours(Math.max(1, +e.target.value))} className="rounded-xl h-11 mt-1" />
-            </div>
+            {!pkg && (
+              <div>
+                <Label className="text-xs flex items-center gap-1">
+                  <Clock className="w-3 h-3" /> Hours
+                </Label>
+                <Input type="number" min={1} max={8} value={hours} onChange={(e) => setHours(Math.max(1, +e.target.value))} className="rounded-xl h-11 mt-1" />
+              </div>
+            )}
           </div>
 
           <div>
@@ -153,17 +173,32 @@ export function BookingModal({
           </div>
 
           <div className="rounded-2xl bg-secondary p-4 space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Hourly rate</span>
-              <span>₹{pro.rate}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Hours</span>
-              <span>× {hours}</span>
-            </div>
+            {pkg ? (
+              <>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Package</span>
+                  <span className="font-semibold capitalize">{pkg.tier} · {pkg.name}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Duration</span>
+                  <span>{pkg.duration_minutes} min</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hourly rate</span>
+                  <span>₹{pro.rate}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Hours</span>
+                  <span>× {hours}</span>
+                </div>
+              </>
+            )}
             <div className="border-t border-border pt-2 flex justify-between font-semibold">
               <span>Total</span>
-              <span className="text-primary text-lg">₹{total}</span>
+              <span className="text-primary text-lg">₹{total.toLocaleString()}</span>
             </div>
           </div>
         </div>
