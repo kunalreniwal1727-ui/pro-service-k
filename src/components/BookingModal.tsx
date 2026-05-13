@@ -42,7 +42,6 @@ export function BookingModal({
   const duration = pkg ? pkg.duration_minutes : hours * 60;
 
   const split = computePaymentSplit(total);
-  const payToken = useServerFn(createTokenCheckout);
 
   const confirm = async () => {
     if (!user) {
