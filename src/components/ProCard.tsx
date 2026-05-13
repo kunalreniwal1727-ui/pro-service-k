@@ -37,7 +37,7 @@ export function ProCard({
           </div>
         )}
         <button
-          onClick={onToggleFav}
+          onClick={(e) => { e.stopPropagation(); onToggleFav(); }}
           className="absolute top-3 right-3 w-9 h-9 grid place-items-center bg-white/90 backdrop-blur rounded-full shadow-soft hover:scale-110 transition"
           aria-label="Favorite"
         >
