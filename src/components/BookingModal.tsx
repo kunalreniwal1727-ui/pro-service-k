@@ -7,8 +7,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { type Professional, type ServicePackage, computePaymentSplit } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { useServerFn } from "@tanstack/react-start";
-import { createTokenCheckout } from "@/lib/payments.functions";
 import { toast } from "sonner";
 import { Calendar, Clock, MapPin, ShieldCheck, Lock, CreditCard, Loader2 } from "lucide-react";
 import { usePackages, PackageCards } from "./Packages";
