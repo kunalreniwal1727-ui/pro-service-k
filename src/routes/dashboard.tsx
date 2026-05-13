@@ -34,12 +34,14 @@ function Dashboard() {
       { id: "jobs", label: "My Bookings", Icon: Briefcase },
     ] as const;
     const proTab = { id: "incoming", label: "Incoming Jobs", Icon: Inbox } as const;
+    const packagesTab = { id: "packages", label: "My Packages", Icon: Package } as const;
     const tail = [
       { id: "notifications", label: "Notifications", Icon: Bell },
+      { id: "disputes", label: "Reports", Icon: ShieldAlert },
       { id: "earnings", label: "Earnings", Icon: TrendingUp },
       { id: "settings", label: "Settings", Icon: Settings },
     ] as const;
-    return isApprovedPro ? [base[0], proTab, base[1], ...tail] : [...base, ...tail];
+    return isApprovedPro ? [base[0], proTab, base[1], packagesTab, ...tail] : [...base, ...tail];
   }, [isApprovedPro]);
 
   const [tab, setTab] = useState<string>("overview");
