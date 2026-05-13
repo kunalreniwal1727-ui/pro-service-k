@@ -316,18 +316,10 @@ function Dashboard() {
             )}
 
             {tab === "settings" && (
-              <div className="animate-[fade-up_0.3s_ease-out]">
-                <h1 className="text-2xl font-extrabold mb-4">Settings</h1>
-                <div className="rounded-2xl border border-border bg-card p-6 space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Name</span>
-                    <span className="font-medium">{displayName}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Email</span>
-                    <span className="font-medium">{user.email}</span>
-                  </div>
-                </div>
+              <div className="animate-[fade-up_0.3s_ease-out] space-y-6">
+                <h1 className="text-2xl font-extrabold">Settings</h1>
+                <ProfileSettings />
+                {isApprovedPro && proRecord?.id && <ProEditor proId={proRecord.id} />}
               </div>
             )}
           </div>
