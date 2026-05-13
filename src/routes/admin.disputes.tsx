@@ -53,8 +53,8 @@ function AdminDisputes() {
       status: DisputeStatus;
       admin_notes?: string | null;
       resolution?: string | null;
-      resolved_at?: string;
-    } = { status, ...extras };
+      resolved_at?: string | null;
+    } = { status, admin_notes: extras.admin_notes ?? null, resolution: extras.resolution ?? null };
     if (status === "resolved" || status === "rejected")
       patch.resolved_at = new Date().toISOString();
     const { error } = await supabase.from("disputes").update(patch).eq("id", id);
