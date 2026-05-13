@@ -109,7 +109,7 @@ export function ProEditor({ proId }: { proId: string }) {
     if (!user) return;
     if (form.bio.trim().length < 10) return toast.error("Bio must be at least 10 characters");
     setSaving(true);
-    const update: Record<string, unknown> = {
+    const baseUpdate = {
       name: form.name.trim(),
       category: form.category,
       city: form.city.trim(),
@@ -121,12 +121,15 @@ export function ProEditor({ proId }: { proId: string }) {
       photo_url: form.photo_url || null,
       id_document_type: form.id_document_type,
     };
-    if (newIdPath) {
-      update.id_document_url = newIdPath;
-      update.verification_status = "pending";
-      update.verified_at = null;
-      update.rejected_reason = null;
-    }
+    const update = newIdPath
+      ? {
+          ...baseUpdate,
+          id_document_url: newIdPath,
+          verification_status: "pending" as const,
+          verified_at: null,
+          rejected_reason: null,
+        }
+      : baseUpdate;
     const { error } = await supabase
       .from("professionals")
       .update(update)
