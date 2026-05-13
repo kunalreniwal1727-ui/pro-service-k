@@ -49,9 +49,9 @@ export type PaymentStatus =
   | "refunded";
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  pending: "Pending payment",
+  pending: "Unpaid",
   unpaid: "Unpaid",
-  token_paid: "Advance paid",
+  token_paid: "Partially paid",
   remaining_due: "Remaining due",
   paid: "Paid",
   fully_paid: "Fully paid",
