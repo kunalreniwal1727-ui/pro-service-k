@@ -377,7 +377,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string | null
           avatar_url: string | null
+          bio: string | null
           city: string | null
           created_at: string
           email: string | null
@@ -388,7 +390,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          address?: string | null
           avatar_url?: string | null
+          bio?: string | null
           city?: string | null
           created_at?: string
           email?: string | null
@@ -399,7 +403,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          address?: string | null
           avatar_url?: string | null
+          bio?: string | null
           city?: string | null
           created_at?: string
           email?: string | null
@@ -606,6 +612,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_clean_platform_data: {
+        Args: {
+          _delete_bookings?: boolean
+          _delete_disputes?: boolean
+          _delete_messages?: boolean
+          _delete_professionals?: boolean
+          _delete_reviews?: boolean
+          _delete_users?: boolean
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
