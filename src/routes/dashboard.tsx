@@ -7,10 +7,12 @@ import {
   useProBookingsQuery,
   useMyProRecord,
 } from "@/lib/queries";
-import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox } from "lucide-react";
+import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
 import { AuthModal } from "@/components/AuthModal";
+import { MyDisputesList } from "@/components/MyDisputesList";
+import { PackageManager } from "@/components/Packages";
 
 export const Route = createFileRoute("/dashboard")({ component: Dashboard });
 
