@@ -48,8 +48,10 @@ export type Database = {
           created_at: string
           customer_id: string
           date: string
+          duration_minutes: number | null
           id: string
           notes: string | null
+          package_id: string | null
           payment_status: Database["public"]["Enums"]["payment_status"]
           price: number
           professional_id: string
@@ -64,8 +66,10 @@ export type Database = {
           created_at?: string
           customer_id: string
           date: string
+          duration_minutes?: number | null
           id?: string
           notes?: string | null
+          package_id?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           price?: number
           professional_id: string
@@ -80,8 +84,10 @@ export type Database = {
           created_at?: string
           customer_id?: string
           date?: string
+          duration_minutes?: number | null
           id?: string
           notes?: string | null
+          package_id?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           price?: number
           professional_id?: string
@@ -92,10 +98,111 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "bookings_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "service_packages"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "bookings_professional_id_fkey"
             columns: ["professional_id"]
             isOneToOne: false
             referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dispute_timeline: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          dispute_id: string
+          id: string
+          note: string | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          dispute_id: string
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          dispute_id?: string
+          id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispute_timeline_dispute_id_fkey"
+            columns: ["dispute_id"]
+            isOneToOne: false
+            referencedRelation: "disputes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disputes: {
+        Row: {
+          admin_notes: string | null
+          booking_id: string | null
+          category: Database["public"]["Enums"]["dispute_category"]
+          created_at: string
+          description: string
+          evidence_urls: string[]
+          id: string
+          priority: Database["public"]["Enums"]["dispute_priority"]
+          reported_user_id: string | null
+          reporter_id: string
+          resolution: string | null
+          resolved_at: string | null
+          status: Database["public"]["Enums"]["dispute_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          booking_id?: string | null
+          category: Database["public"]["Enums"]["dispute_category"]
+          created_at?: string
+          description: string
+          evidence_urls?: string[]
+          id?: string
+          priority?: Database["public"]["Enums"]["dispute_priority"]
+          reported_user_id?: string | null
+          reporter_id: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          booking_id?: string | null
+          category?: Database["public"]["Enums"]["dispute_category"]
+          created_at?: string
+          description?: string
+          evidence_urls?: string[]
+          id?: string
+          priority?: Database["public"]["Enums"]["dispute_priority"]
+          reported_user_id?: string | null
+          reporter_id?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disputes_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
             referencedColumns: ["id"]
           },
         ]
@@ -281,8 +388,10 @@ export type Database = {
           created_at: string
           customer_id: string
           id: string
+          photos: string[]
           professional_id: string
           rating: number
+          tags: string[]
         }
         Insert: {
           booking_id: string
@@ -290,8 +399,10 @@ export type Database = {
           created_at?: string
           customer_id: string
           id?: string
+          photos?: string[]
           professional_id: string
           rating: number
+          tags?: string[]
         }
         Update: {
           booking_id?: string
@@ -299,8 +410,10 @@ export type Database = {
           created_at?: string
           customer_id?: string
           id?: string
+          photos?: string[]
           professional_id?: string
           rating?: number
+          tags?: string[]
         }
         Relationships: [
           {
@@ -312,6 +425,59 @@ export type Database = {
           },
           {
             foreignKeyName: "reviews_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_packages: {
+        Row: {
+          addons: string[]
+          created_at: string
+          description: string | null
+          duration_minutes: number
+          id: string
+          includes: string[]
+          is_active: boolean
+          name: string
+          price: number
+          professional_id: string
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          addons?: string[]
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          includes?: string[]
+          is_active?: boolean
+          name: string
+          price: number
+          professional_id: string
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          addons?: string[]
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          includes?: string[]
+          is_active?: boolean
+          name?: string
+          price?: number
+          professional_id?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_packages_professional_id_fkey"
             columns: ["professional_id"]
             isOneToOne: false
             referencedRelation: "professionals"
@@ -441,6 +607,17 @@ export type Database = {
         | "arriving"
         | "reached"
         | "started"
+      dispute_category:
+        | "no_show"
+        | "poor_quality"
+        | "fake_behavior"
+        | "wrong_pricing"
+        | "abuse"
+        | "payment_issue"
+        | "spam_fraud"
+        | "other"
+      dispute_priority: "low" | "medium" | "high" | "urgent"
+      dispute_status: "open" | "under_review" | "resolved" | "rejected"
       id_doc_type: "aadhaar" | "voter"
       notification_type:
         | "booking_created"
@@ -591,6 +768,18 @@ export const Constants = {
         "reached",
         "started",
       ],
+      dispute_category: [
+        "no_show",
+        "poor_quality",
+        "fake_behavior",
+        "wrong_pricing",
+        "abuse",
+        "payment_issue",
+        "spam_fraud",
+        "other",
+      ],
+      dispute_priority: ["low", "medium", "high", "urgent"],
+      dispute_status: ["open", "under_review", "resolved", "rejected"],
       id_doc_type: ["aadhaar", "voter"],
       notification_type: [
         "booking_created",
