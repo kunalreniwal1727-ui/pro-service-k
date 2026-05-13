@@ -482,6 +482,9 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             ✓ Review submitted
           </span>
         )}
+        {booking.status === "completed" && booking.payment_status !== "fully_paid" && Number(booking.remaining_amount) > 0 && (
+          <PayRemainingButton booking={booking} />
+        )}
         {(booking.status === "completed" ||
           booking.status === "rejected" ||
           isActive) && (
@@ -493,6 +496,11 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             <AlertTriangle className="w-4 h-4" /> Report
           </Button>
         )}
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] rounded-xl bg-muted/40 px-3 py-2">
+        <span className="text-muted-foreground">Payment</span>
+        <span className="font-bold text-foreground">{PAYMENT_STATUS_LABELS[booking.payment_status] ?? booking.payment_status}</span>
       </div>
 
       <ReviewModal open={reviewOpen} onOpenChange={setReviewOpen} booking={booking} />
