@@ -64,6 +64,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const [rejectOpen, setRejectOpen] = useState(false);
   const [otpOpen, setOtpOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState("Busy");
   const [customNote, setCustomNote] = useState("");
   const [meId, setMeId] = useState<string>("");
