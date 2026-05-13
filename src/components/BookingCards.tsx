@@ -450,7 +450,39 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             Cancel booking
           </Button>
         )}
+        {booking.status === "completed" && !existingReview && (
+          <Button
+            onClick={() => setReviewOpen(true)}
+            className="flex-1 min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+          >
+            <Star className="w-4 h-4" /> Leave review
+          </Button>
+        )}
+        {booking.status === "completed" && existingReview && (
+          <span className="flex-1 min-w-[100px] h-11 rounded-xl bg-success/10 text-success grid place-items-center text-xs font-bold">
+            ✓ Review submitted
+          </span>
+        )}
+        {(booking.status === "completed" ||
+          booking.status === "rejected" ||
+          isActive) && (
+          <Button
+            onClick={() => setReportOpen(true)}
+            variant="outline"
+            className="h-11 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10"
+          >
+            <AlertTriangle className="w-4 h-4" /> Report
+          </Button>
+        )}
       </div>
+
+      <ReviewModal open={reviewOpen} onOpenChange={setReviewOpen} booking={booking} />
+      <ReportModal
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        bookingId={booking.id}
+        reportedUserId={pro?.user_id ?? null}
+      />
 
       {meId && (
         <BookingChat
