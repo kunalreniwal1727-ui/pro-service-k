@@ -78,7 +78,7 @@ export function ProCard({
             </p>
           </div>
           <Button
-            onClick={onBook}
+            onClick={(e) => { e.stopPropagation(); onBook(); }}
             disabled={!pro.available}
             className="rounded-xl bg-foreground text-background hover:bg-foreground/90 h-9 px-4"
           >
