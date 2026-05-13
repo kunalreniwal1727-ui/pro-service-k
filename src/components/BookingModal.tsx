@@ -72,25 +72,19 @@ export function BookingModal({
       package_id: pkg?.id ?? null,
       duration_minutes: duration,
     }).select("id").single();
+    setSubmitting(false);
     if (error || !inserted) {
-      setSubmitting(false);
       return toast.error(error?.message ?? "Could not create booking");
     }
     await supabase.from("notifications").insert({
       user_id: user.id,
       type: "booking_created",
-      title: "Booking pending payment",
-      body: `Pay ₹${split.token_amount} token to confirm your booking with ${pro.name}.`,
+      title: "Booking requested",
+      body: `Your booking with ${pro.name} is pending confirmation.`,
     });
-    try {
-      const { url } = await payToken({
-        data: { booking_id: inserted.id, origin: window.location.origin },
-      });
-      window.location.href = url;
-    } catch (e) {
-      setSubmitting(false);
-      toast.error(e instanceof Error ? e.message : "Payment session failed");
-    }
+    toast.success("Booking requested! The professional will confirm shortly.");
+    onOpenChange(false);
+    onBooked?.();
   };
 
   return (
