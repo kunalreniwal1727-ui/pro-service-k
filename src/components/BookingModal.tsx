@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { type Professional } from "@/lib/types";
+import { type Professional, type ServicePackage } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Calendar, Clock, MapPin, Sparkles } from "lucide-react";
+import { usePackages, PackageCards } from "./Packages";
 
 const TIMES = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
 
@@ -32,10 +33,13 @@ export function BookingModal({
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [hours, setHours] = useState(2);
+  const [pkg, setPkg] = useState<ServicePackage | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const { data: packages = [] } = usePackages(pro?.id);
 
   if (!pro) return null;
-  const total = pro.rate * hours;
+  const total = pkg ? Number(pkg.price) : pro.rate * hours;
+  const duration = pkg ? pkg.duration_minutes : hours * 60;
 
   const confirm = async () => {
     if (!user) {
