@@ -39,6 +39,24 @@ function Dashboard() {
 
   useBookingRealtime(user?.id);
 
+  const search = useSearch({ from: "/dashboard" });
+  const verify = useServerFn(verifyCheckoutSession);
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (search.payment === "success" && search.bid && search.type) {
+      verify({ data: { booking_id: search.bid, type: search.type } })
+        .then((r) => {
+          if (r.paid) {
+            toast.success(search.type === "token" ? "Token payment received" : "Payment complete");
+            qc.invalidateQueries({ queryKey: ["bookings"] });
+          }
+        })
+        .catch(() => {});
+    } else if (search.payment === "cancel") {
+      toast.error("Payment cancelled");
+    }
+  }, [search.payment, search.bid, search.type, verify, qc]);
+
   const TABS = useMemo(() => {
     const base = [
       { id: "overview", label: "Overview", Icon: LayoutDashboard },
