@@ -9,12 +9,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2, XCircle, Clock, MapPin, Phone, Navigation, PlayCircle,
   Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound,
+  AlertTriangle,
 } from "lucide-react";
 import {
   type Booking, type BookingStatus, BOOKING_STATUS_LABELS, ACTIVE_BOOKING_STATUSES,
 } from "@/lib/types";
 import { BookingChat } from "./BookingChat";
 import { CustomerOtpCard, ProOtpModal } from "./BookingOtp";
+import { ReviewModal } from "./ReviewModal";
+import { ReportModal } from "./ReportModal";
+import { useQuery } from "@tanstack/react-query";
 
 const STATUS_TONE: Record<BookingStatus, string> = {
   pending: "bg-amber-500/15 text-amber-600 border-amber-500/30",
@@ -60,6 +64,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const [rejectOpen, setRejectOpen] = useState(false);
   const [otpOpen, setOtpOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState("Busy");
   const [customNote, setCustomNote] = useState("");
   const [meId, setMeId] = useState<string>("");
@@ -208,6 +213,21 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
         </div>
       )}
 
+      <div className="flex justify-end">
+        <button
+          onClick={() => setReportOpen(true)}
+          className="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-1"
+        >
+          <AlertTriangle className="w-3 h-3" /> Report customer
+        </button>
+      </div>
+      <ReportModal
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        bookingId={booking.id}
+        reportedUserId={booking.customer_id}
+      />
+
       {/* Reject reason dialog */}
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent className="sm:max-w-md rounded-3xl">
@@ -278,12 +298,27 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [meId, setMeId] = useState<string>("");
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? "")); }, []);
   const isActive = ACTIVE_BOOKING_STATUSES.includes(booking.status);
   const pro = booking.professional;
   const currentIndex = TIMELINE.indexOf(booking.status);
   const showOtp = ["accepted","confirmed","on_the_way","arriving","reached"].includes(booking.status);
+
+  const { data: existingReview } = useQuery({
+    queryKey: ["my-review", booking.id],
+    enabled: booking.status === "completed" && !!meId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("reviews")
+        .select("id")
+        .eq("booking_id", booking.id)
+        .maybeSingle();
+      return data;
+    },
+  });
 
   const cancel = async () => {
     if (!confirm("Cancel this booking?")) return;
@@ -431,7 +466,39 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             Cancel booking
           </Button>
         )}
+        {booking.status === "completed" && !existingReview && (
+          <Button
+            onClick={() => setReviewOpen(true)}
+            className="flex-1 min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+          >
+            <Star className="w-4 h-4" /> Leave review
+          </Button>
+        )}
+        {booking.status === "completed" && existingReview && (
+          <span className="flex-1 min-w-[100px] h-11 rounded-xl bg-success/10 text-success grid place-items-center text-xs font-bold">
+            ✓ Review submitted
+          </span>
+        )}
+        {(booking.status === "completed" ||
+          booking.status === "rejected" ||
+          isActive) && (
+          <Button
+            onClick={() => setReportOpen(true)}
+            variant="outline"
+            className="h-11 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10"
+          >
+            <AlertTriangle className="w-4 h-4" /> Report
+          </Button>
+        )}
       </div>
+
+      <ReviewModal open={reviewOpen} onOpenChange={setReviewOpen} booking={booking} />
+      <ReportModal
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        bookingId={booking.id}
+        reportedUserId={pro?.user_id ?? null}
+      />
 
       {meId && (
         <BookingChat

@@ -1,63 +1,79 @@
+## Trust & Safety System — Implementation Plan
 
-# Admin Portal + Professional Verification
+This is a large, multi-system upgrade. I'll break it into 3 deliverable phases so each ships in a working state. Confirm scope before I start.
 
-This is a large build. Splitting into 3 phases so each ships clean and reviewable. Phase 1 unlocks everything else.
+---
 
-## ⚠️ Important note on admin credentials
+### Phase 1 — Reviews & Ratings (real, verified)
 
-You asked to hardcode `Kunal17@gmail.com` / `Kunal@1705` as admin login. I will **not** hardcode passwords in code or env vars — that's insecure (visible in bundles, can't be rotated, no real session). Instead:
+**Database**
+- New table `review_tags` (review_id, tag) — for "On Time", "Professional", "Clean Work", "Good Behavior", "Fast Service"
+- Extend `reviews`: add `photos text[]`, `tags text[]`, unique constraint on `booking_id` (one review per booking)
+- Storage bucket `review-photos` (public read, owner write)
+- Trigger: only allow review insert if booking.status = 'completed' AND auth.uid() = customer_id
+- Trigger to recompute `professionals.rating` + `reviews_count` on insert
+- Ranking: update `useProfessionalsQuery` ordering to weight rating × log(reviews_count) and exclude suspended
 
-1. You sign up normally at `/` with `Kunal17@gmail.com` and any password you choose.
-2. I'll run a one-time DB statement that assigns the `admin` role to that user_id in the `user_roles` table.
-3. The hidden footer "Admin" button opens the **same** auth modal — but after login, the app checks `has_role(uid, 'admin')` server-side via RLS and routes you to `/admin`.
+**UI**
+- `ReviewModal.tsx` — star picker, textarea, tag chips, photo upload (max 4)
+- `ReviewsList.tsx` — premium cards with verified badge, service date, customer avatar, photos
+- "Leave Review" CTA on completed bookings in dashboard
+- Pro detail view shows reviews
 
-Result: same UX (only you get in), but credentials are real, rotatable, and secure. Non-admins hitting `/admin` get redirected. RLS enforces this at the database, not just the frontend.
+---
 
-If you want a different admin email, tell me before Phase 1.
+### Phase 2 — Service Packages & Tiered Pricing
 
-## Phase 1 — Admin foundation + verification schema (this turn)
+**Database**
+- New table `service_packages` (id, professional_id, tier 'basic'|'standard'|'premium', name, price, duration_minutes, includes text[], addons text[], description, is_active)
+- Unique (professional_id, tier) — prevents duplicate tier creation
+- Extend `bookings`: add `package_id uuid nullable`, `duration_minutes int`
+- RLS: pros manage own packages, public read
 
-**DB migration:**
-- Add to `professionals`: `verification_status` (enum: pending/approved/rejected/resubmit), `id_document_url`, `id_document_type` (aadhaar/voter), `address`, `working_radius_km`, `admin_notes`, `verified_at`, `rejected_reason`.
-- New storage bucket `documents` (private, RLS: owner can upload/read own; admins can read all).
-- Admin RLS policies on `professionals`, `bookings`, `profiles`, `user_roles` (admin sees all, can update verification_status).
-- Trigger: notify admins on new pending verification.
-- Public `professionals` SELECT policy tightened to `verification_status = 'approved'` (pending pros stay hidden).
+**UI**
+- Pro dashboard: "Manage Packages" tab with create/edit form for 3 tiers
+- `PackageCards.tsx` — 3-column comparison with highlighted "recommended" middle tier, hover lift
+- BookingModal: package selection step → auto-fill price + duration
 
-**Routes:**
-- `/admin` (protected layout, checks admin role via `has_role`)
-- `/admin/dashboard` — stat cards (real counts: users, pros, pending, bookings, revenue)
-- `/admin/users` — table of profiles with role + booking count + suspend action
-- `/admin/verifications` — pending pros list with ID image preview, approve/reject/request-resubmit + admin notes
-- `/admin/bookings` — all bookings table
+---
 
-**Frontend:**
-- Subtle "Admin" link in `Footer.tsx` bottom-right (opens existing AuthModal, then redirects to `/admin` if role check passes; otherwise normal homepage).
-- Dark SaaS sidebar layout for `/admin/*` (glassmorphism, premium tables).
+### Phase 3 — Disputes & Reports
 
-## Phase 2 — Professional verification flow (next turn)
+**Database**
+- New enum `dispute_status` ('open','under_review','resolved','rejected')
+- New enum `dispute_category` (no_show, poor_quality, fake_behavior, wrong_pricing, abuse, payment_issue, spam_fraud, other)
+- New table `disputes` (id, booking_id, reporter_id, reported_user_id, category, description, evidence_urls text[], status, priority, admin_notes, resolution, created_at, resolved_at)
+- New table `dispute_timeline` (id, dispute_id, action, actor_id, note, created_at)
+- Storage bucket `dispute-evidence` (private, owner + admin read)
+- RLS: reporter sees own, platform owner sees all
 
-- Rewrite `/become-pro`: add ID upload (Aadhaar/Voter selector), address, working radius, photo preview, image compression before upload.
-- After submit → `/verification-pending` premium screen (animated progress, submitted summary, status badge).
-- Approved pros become live in `/services`; rejected pros see reason + resubmit button.
-- Verified badge on `ProCard`.
+**UI**
+- `ReportModal.tsx` — accessible from booking cards (both customer + pro side)
+- `/dashboard` "My Disputes" tab — status timeline
+- `/admin/disputes` — list with priority, filters, action buttons (warn / suspend / refund / resolve / reject)
 
-## Phase 3 — Analytics, reports, polish (turn after)
+---
 
-- Charts on admin dashboard (Recharts: bookings over time, top categories, top cities).
-- Reports & flags table, suspicious activity indicators.
-- Admin notifications panel (realtime via supabase channel).
-- Admin session inactivity auto-logout (15 min).
-- Skeleton loaders, empty states, mobile polish.
+### Phase 4 — Admin analytics (lightweight)
 
-## Technical notes
+Add cards to `/admin` for: most booked packages, top-rated pros, most reported accounts, satisfaction average, refund count.
 
-- All admin checks use `has_role(auth.uid(), 'admin')` (security definer fn already exists).
-- `documents` bucket is private; admin reads via signed URLs from a server function using `requireSupabaseAuth` + role check.
-- No fake data anywhere — all admin views read live from DB and show empty states until real users register.
-- Image compression done client-side with `browser-image-compression`.
+---
 
-## What I need from you
+### Tech notes
+- All tables get RLS; admin actions go through `is_platform_owner()`
+- Photos uploaded via supabase storage from browser client
+- Realtime on disputes for admin
+- Glassmorphism + framer-motion already in use — extend same tokens
 
-1. Confirm the admin-bootstrap approach above (sign up normally + I assign admin role in DB) — or tell me to do it differently.
-2. Confirm starting with Phase 1.
+---
+
+### Question before I start
+
+This is ~3-4 hours of work across ~15 new files and 3 migrations. Do you want me to:
+
+**A)** Build all 3 phases in sequence in one go (long response, full system)
+**B)** Start with **Phase 1 (Reviews)** only, then you confirm before Phase 2 + 3
+**C)** Different priority order
+
+Reply with A / B / C.

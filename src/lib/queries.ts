@@ -10,6 +10,7 @@ export function useProfessionalsQuery() {
       const { data, error } = await supabase
         .from("professionals")
         .select("*")
+        .order("reviews_count", { ascending: false })
         .order("rating", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Professional[];
