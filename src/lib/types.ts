@@ -51,7 +51,7 @@ export type PaymentStatus =
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   pending: "Pending payment",
   unpaid: "Unpaid",
-  token_paid: "Token paid",
+  token_paid: "Advance paid",
   remaining_due: "Remaining due",
   paid: "Paid",
   fully_paid: "Fully paid",
@@ -59,13 +59,12 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   refunded: "Refunded",
 };
 
-/** Compute split: 15 % token (min ₹99, max ₹500) + 5 % platform fee. */
+/** Compute simple post-service payment totals; no advance payment is required. */
 export function computePaymentSplit(total: number) {
   const price = Math.max(0, Math.round(total));
   const platform_fee = Math.round(price * 0.05);
-  const rawToken = Math.round(price * 0.15);
-  const token_amount = Math.min(500, Math.max(99, rawToken));
-  const remaining_amount = Math.max(0, price - token_amount);
+  const token_amount = 0;
+  const remaining_amount = price;
   return { price, platform_fee, token_amount, remaining_amount };
 }
 
