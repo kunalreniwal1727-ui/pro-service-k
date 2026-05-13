@@ -149,6 +149,7 @@ function Services() {
                 isFav={favs.includes(p.id)}
                 onToggleFav={() => requestFav(p.id)}
                 onBook={() => requestBook(p)}
+                onView={() => setDetail(p)}
               />
             ))
           )}
