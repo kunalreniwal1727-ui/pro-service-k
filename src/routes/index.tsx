@@ -207,6 +207,7 @@ function Home() {
       <Footer />
 
       <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
+      <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} />
       <AuthModal
         open={authOpen}
         onOpenChange={(v) => { setAuthOpen(v); if (!v) setPendingPro(null); }}
