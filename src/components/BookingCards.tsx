@@ -213,6 +213,21 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
         </div>
       )}
 
+      <div className="flex justify-end">
+        <button
+          onClick={() => setReportOpen(true)}
+          className="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-1"
+        >
+          <AlertTriangle className="w-3 h-3" /> Report customer
+        </button>
+      </div>
+      <ReportModal
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        bookingId={booking.id}
+        reportedUserId={booking.customer_id}
+      />
+
       {/* Reject reason dialog */}
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent className="sm:max-w-md rounded-3xl">
