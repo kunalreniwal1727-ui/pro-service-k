@@ -599,7 +599,6 @@ function PayRemainingButton({ booking }: { booking: Booking }) {
           <div className="space-y-3">
             <div className="rounded-2xl bg-secondary p-4 space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span>₹{Number(booking.price).toLocaleString()}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Token paid</span><span className="text-success">−₹{Number(booking.token_amount).toLocaleString()}</span></div>
               <div className="flex justify-between font-bold border-t border-border pt-2"><span>Due now</span><span className="text-primary">₹{Number(booking.remaining_amount).toLocaleString()}</span></div>
             </div>
             <Button onClick={onlinePay} disabled={busy} className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground">
@@ -636,8 +635,8 @@ export function ProPaymentSummary({ booking }: { booking: Booking }) {
   };
   return (
     <div className="rounded-xl bg-muted/40 p-3 space-y-2 text-xs">
-      <div className="flex justify-between"><span className="text-muted-foreground">Token received</span><span className="font-semibold text-success">₹{Number(booking.token_amount).toLocaleString()}</span></div>
-      <div className="flex justify-between"><span className="text-muted-foreground">Remaining</span><span className="font-semibold">₹{Number(booking.remaining_amount).toLocaleString()} · {PAYMENT_STATUS_LABELS[booking.payment_status]}</span></div>
+      <div className="flex justify-between"><span className="text-muted-foreground">Final amount</span><span className="font-semibold">₹{Number(booking.remaining_amount).toLocaleString()}</span></div>
+      <div className="flex justify-between"><span className="text-muted-foreground">Payment</span><span className="font-semibold">{PAYMENT_STATUS_LABELS[booking.payment_status]}</span></div>
       {booking.status === "completed" && booking.remaining_method === "cash" && !booking.pro_confirmed_payment && (
         <Button onClick={onConfirm} disabled={busy} className="w-full h-10 rounded-xl bg-gradient-primary text-primary-foreground mt-2">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />} Confirm cash received

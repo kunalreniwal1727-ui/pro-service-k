@@ -49,25 +49,15 @@ export type PaymentStatus =
   | "refunded";
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  pending: "Pending payment",
+  pending: "Unpaid",
   unpaid: "Unpaid",
-  token_paid: "Token paid",
+  token_paid: "Partially paid",
   remaining_due: "Remaining due",
   paid: "Paid",
   fully_paid: "Fully paid",
   failed: "Payment failed",
   refunded: "Refunded",
 };
-
-/** Compute split: 15 % token (min ₹99, max ₹500) + 5 % platform fee. */
-export function computePaymentSplit(total: number) {
-  const price = Math.max(0, Math.round(total));
-  const platform_fee = Math.round(price * 0.05);
-  const rawToken = Math.round(price * 0.15);
-  const token_amount = Math.min(500, Math.max(99, rawToken));
-  const remaining_amount = Math.max(0, price - token_amount);
-  return { price, platform_fee, token_amount, remaining_amount };
-}
 
 export interface Booking {
   id: string;

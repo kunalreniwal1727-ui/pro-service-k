@@ -63,13 +63,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
           if (event.type === "checkout.session.completed" || event.type === "transaction.completed") {
             const paymentStatus = (obj.payment_status as string) ?? "paid";
             if (bookingId && paymentStatus === "paid") {
-              if (purpose === "token") {
-                await supabaseAdmin.rpc("mark_token_paid", {
-                  _booking_id: bookingId,
-                  _session_id: (obj.id as string) ?? "",
-                  _payment_intent: (obj.payment_intent as string) ?? "",
-                });
-              } else if (purpose === "remaining") {
+              if (purpose === "remaining") {
                 await supabaseAdmin.rpc("mark_remaining_paid", {
                   _booking_id: bookingId,
                   _method: "online",

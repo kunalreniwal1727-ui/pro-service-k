@@ -22,7 +22,7 @@ export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
   validateSearch: (s: Record<string, unknown>) => ({
     payment: typeof s.payment === "string" ? (s.payment as "success" | "cancel") : undefined,
-    type: typeof s.type === "string" ? (s.type as "token" | "remaining") : undefined,
+    type: typeof s.type === "string" ? (s.type as "remaining") : undefined,
     bid: typeof s.bid === "string" ? s.bid : undefined,
   }),
 });
@@ -43,11 +43,11 @@ function Dashboard() {
   const verify = useServerFn(verifyCheckoutSession);
   const qc = useQueryClient();
   useEffect(() => {
-    if (search.payment === "success" && search.bid && search.type) {
-      verify({ data: { booking_id: search.bid, type: search.type } })
+    if (search.payment === "success" && search.bid && search.type === "remaining") {
+      verify({ data: { booking_id: search.bid, type: "remaining" } })
         .then((r) => {
           if (r.paid) {
-            toast.success(search.type === "token" ? "Token payment received" : "Payment complete");
+            toast.success("Payment complete");
             qc.invalidateQueries({ queryKey: ["bookings"] });
           }
         })
