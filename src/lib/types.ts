@@ -59,15 +59,6 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   refunded: "Refunded",
 };
 
-/** Compute simple post-service payment totals; no advance payment is required. */
-export function computePaymentSplit(total: number) {
-  const price = Math.max(0, Math.round(total));
-  const platform_fee = Math.round(price * 0.05);
-  const token_amount = 0;
-  const remaining_amount = price;
-  return { price, platform_fee, token_amount, remaining_amount };
-}
-
 export interface Booking {
   id: string;
   customer_id: string;
