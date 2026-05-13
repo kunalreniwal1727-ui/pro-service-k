@@ -43,6 +43,9 @@ export function BookingModal({
   const total = pkg ? Number(pkg.price) : pro.rate * hours;
   const duration = pkg ? pkg.duration_minutes : hours * 60;
 
+  const split = computePaymentSplit(total);
+  const payToken = useServerFn(createTokenCheckout);
+
   const confirm = async () => {
     if (!user) {
       toast.error("Please sign in to book");
@@ -52,7 +55,7 @@ export function BookingModal({
     }
     if (!address.trim()) return toast.error("Please enter your address");
     setSubmitting(true);
-    const { error } = await supabase.from("bookings").insert({
+    const { data: inserted, error } = await supabase.from("bookings").insert({
       customer_id: user.id,
       professional_id: pro.id,
       category: pro.category,
@@ -60,26 +63,34 @@ export function BookingModal({
       time,
       address: address.trim(),
       notes: notes.trim() || null,
-      price: total,
+      price: split.price,
+      token_amount: split.token_amount,
+      remaining_amount: split.remaining_amount,
+      platform_fee: split.platform_fee,
+      payment_status: "pending",
       status: "pending",
       package_id: pkg?.id ?? null,
       duration_minutes: duration,
-    });
-    if (!error) {
-      // notify customer
-      await supabase.from("notifications").insert({
-        user_id: user.id,
-        type: "booking_created",
-        title: "Booking requested",
-        body: `Your booking with ${pro.name} on ${date} at ${time} is pending confirmation.`,
-      });
+    }).select("id").single();
+    if (error || !inserted) {
+      setSubmitting(false);
+      return toast.error(error?.message ?? "Could not create booking");
     }
-    setSubmitting(false);
-    if (error) return toast.error(error.message);
-    toast.success(`Booking requested with ${pro.name}`);
-    onOpenChange(false);
-    setAddress(""); setNotes("");
-    onBooked?.();
+    await supabase.from("notifications").insert({
+      user_id: user.id,
+      type: "booking_created",
+      title: "Booking pending payment",
+      body: `Pay ₹${split.token_amount} token to confirm your booking with ${pro.name}.`,
+    });
+    try {
+      const { url } = await payToken({
+        data: { booking_id: inserted.id, origin: window.location.origin },
+      });
+      window.location.href = url;
+    } catch (e) {
+      setSubmitting(false);
+      toast.error(e instanceof Error ? e.message : "Payment session failed");
+    }
   };
 
   return (
@@ -174,33 +185,25 @@ export function BookingModal({
             <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any specific instructions?" className="rounded-xl mt-1" maxLength={500} />
           </div>
 
-          <div className="rounded-2xl bg-secondary p-4 space-y-2">
-            {pkg ? (
-              <>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Package</span>
-                  <span className="font-semibold capitalize">{pkg.tier} · {pkg.name}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Duration</span>
-                  <span>{pkg.duration_minutes} min</span>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Hourly rate</span>
-                  <span>₹{pro.rate}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Hours</span>
-                  <span>× {hours}</span>
-                </div>
-              </>
-            )}
-            <div className="border-t border-border pt-2 flex justify-between font-semibold">
-              <span>Total</span>
-              <span className="text-primary text-lg">₹{total.toLocaleString()}</span>
+          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent p-4 space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Service</span>
+              <span>₹{split.price.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>Platform fee (incl.)</span>
+              <span>₹{split.platform_fee}</span>
+            </div>
+            <div className="border-t border-border pt-2 flex justify-between font-bold text-primary">
+              <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5"/> Token to pay now</span>
+              <span className="text-lg">₹{split.token_amount.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Remaining after service</span>
+              <span className="font-semibold">₹{split.remaining_amount.toLocaleString()}</span>
+            </div>
+            <div className="flex items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
+              <ShieldCheck className="w-3 h-3 text-success" /> Secure payment · Refundable if pro declines
             </div>
           </div>
         </div>
@@ -211,7 +214,8 @@ export function BookingModal({
             disabled={submitting}
             className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
           >
-            <Sparkles className="w-4 h-4" /> {submitting ? "Confirming…" : "Confirm booking"}
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+            {submitting ? "Redirecting to payment…" : `Pay token ₹${split.token_amount} & confirm`}
           </Button>
         </div>
       </DialogContent>
