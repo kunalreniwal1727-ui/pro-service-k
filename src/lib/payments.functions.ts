@@ -2,40 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-
-const STRIPE_GATEWAY = "https://connector-gateway.lovable.dev/stripe/v1";
-
-function getStripeAuth() {
-  const lovKey = process.env.LOVABLE_API_KEY;
-  const stripeKey = process.env.STRIPE_SANDBOX_API_KEY;
-  if (!lovKey) throw new Error("LOVABLE_API_KEY not configured");
-  if (!stripeKey) throw new Error("STRIPE_SANDBOX_API_KEY not configured");
-  return {
-    Authorization: `Bearer ${lovKey}`,
-    "X-Connection-Api-Key": stripeKey,
-  };
-}
-
-/** Encode object as application/x-www-form-urlencoded for Stripe REST API. */
-function stripeForm(obj: Record<string, string | number>): string {
-  return Object.entries(obj)
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
-    .join("&");
-}
-
-async function stripeRequest(path: string, body: Record<string, string | number>) {
-  const res = await fetch(`${STRIPE_GATEWAY}${path}`, {
-    method: "POST",
-    headers: {
-      ...getStripeAuth(),
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: stripeForm(body),
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(`Stripe error [${res.status}]: ${JSON.stringify(json)}`);
-  return json as { id: string; url: string; payment_intent?: string };
-}
+import { createStripeCheckoutSession, retrieveStripeCheckoutSession } from "./stripe-payments.server";
 
 /** Create checkout session for the REMAINING balance after service completion. */
 export const createRemainingCheckout = createServerFn({ method: "POST" })
@@ -66,7 +33,7 @@ export const createRemainingCheckout = createServerFn({ method: "POST" })
     }
 
     const proName = (booking as { professional?: { name?: string } }).professional?.name ?? "Service";
-    const session = await stripeRequest("/checkout/sessions", {
+    const session = await createStripeCheckoutSession({
       mode: "payment",
       "payment_method_types[0]": "card",
       "line_items[0][quantity]": 1,
@@ -152,11 +119,7 @@ export const verifyCheckoutSession = createServerFn({ method: "POST" })
     const sessionId = booking.stripe_remaining_session_id;
     if (!sessionId) return { paid: false };
 
-    const res = await fetch(`${STRIPE_GATEWAY}/checkout/sessions/${sessionId}`, {
-      headers: getStripeAuth(),
-    });
-    const session = await res.json();
-    if (!res.ok) throw new Error(`Stripe verify failed: ${JSON.stringify(session)}`);
+    const session = await retrieveStripeCheckoutSession(sessionId);
 
     const isPaid = session.payment_status === "paid";
     if (!isPaid) return { paid: false };
