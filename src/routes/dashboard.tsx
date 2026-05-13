@@ -107,8 +107,8 @@ function Dashboard() {
 
   return (
     <>
-      <section className="max-w-6xl mx-auto px-6">
-        <div className="grid md:grid-cols-[220px_1fr] gap-6">
+      <section className="max-w-6xl mx-auto px-3 sm:px-6 w-full overflow-x-hidden">
+        <div className="grid md:grid-cols-[220px_1fr] gap-4 md:gap-6">
           <aside className="md:sticky md:top-24 md:self-start">
             <div className="rounded-2xl border border-border bg-card p-4 shadow-soft">
               <div className="flex items-center gap-3 pb-4 mb-3 border-b border-border">
