@@ -580,6 +580,59 @@ export type Database = {
         }
         Relationships: []
       }
+      verification_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          id: string
+          id_document_type: Database["public"]["Enums"]["id_doc_type"]
+          id_document_url: string
+          professional_id: string
+          rejected_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          id?: string
+          id_document_type: Database["public"]["Enums"]["id_doc_type"]
+          id_document_url: string
+          professional_id: string
+          rejected_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          id?: string
+          id_document_type?: Database["public"]["Enums"]["id_doc_type"]
+          id_document_url?: string
+          professional_id?: string
+          rejected_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verification_requests_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallets: {
         Row: {
           balance: number
@@ -623,6 +676,10 @@ export type Database = {
         }
         Returns: Json
       }
+      approve_verification_request: {
+        Args: { _id: string; _notes?: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -638,6 +695,10 @@ export type Database = {
       mark_remaining_paid: {
         Args: { _booking_id: string; _method: string }
         Returns: undefined
+      }
+      reject_verification_request: {
+        Args: { _id: string; _reason: string }
+        Returns: Json
       }
       verify_booking_otp: {
         Args: { _booking_id: string; _code: string }
