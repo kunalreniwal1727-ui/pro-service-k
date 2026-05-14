@@ -122,7 +122,10 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
+  * {
+    box-sizing: border-box;
+    border-color: var(--color-border);
+  }
   html, body {
     max-width: 100%;
     overflow-x: hidden;
@@ -140,6 +143,34 @@
   img, video, canvas, svg { max-width: 100%; height: auto; }
   /* respect iOS safe areas */
   .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+}
+
+@media (max-width: 640px) {
+  .booking-card,
+  .booking-card * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .booking-action-group {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .booking-action-group > *,
+  .booking-action-button {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 @layer utilities {
