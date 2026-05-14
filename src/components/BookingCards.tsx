@@ -58,6 +58,10 @@ function StatusBadge({ status }: { status: BookingStatus }) {
   );
 }
 
+const bookingActionGroupClass = "flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap";
+const bookingActionButtonClass = "w-full max-w-full min-w-0 flex-none sm:flex-1 sm:basis-auto h-auto min-h-11 rounded-xl px-3 py-2 text-xs sm:text-sm whitespace-normal text-center leading-tight";
+const bookingIconButtonClass = "w-full max-w-full min-w-0 flex-none sm:w-11 sm:flex-none h-11 rounded-xl px-3 sm:px-0";
+
 // ─────────────────────────────────────────────────────────────────
 // PRO INCOMING BOOKING CARD
 // ─────────────────────────────────────────────────────────────────
@@ -147,11 +151,11 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
 
       {/* Action buttons */}
       {booking.status === "pending" && (
-        <div className="flex gap-2">
+        <div className={bookingActionGroupClass}>
           <Button
             onClick={() => setStatus("accepted")}
             disabled={busy}
-            className="flex-1 h-11 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft"
+            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground shadow-soft`}
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             Accept
@@ -160,7 +164,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
             onClick={() => setRejectOpen(true)}
             disabled={busy}
             variant="outline"
-            className="flex-1 h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
+            className={`${bookingActionButtonClass} border-destructive/40 text-destructive hover:bg-destructive/10`}
           >
             <XCircle className="w-4 h-4" /> Reject
           </Button>
@@ -168,20 +172,20 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
       )}
 
       {nextStep && booking.status !== "pending" && booking.status !== "completed" && (
-        <div className="flex flex-wrap gap-2">
+        <div className={bookingActionGroupClass}>
           <Button
             onClick={() => nextStep.requiresOtp ? setOtpOpen(true) : setStatus(nextStep.next)}
             disabled={busy}
-            className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <nextStep.Icon className="w-4 h-4" />}
             {nextStep.label}
           </Button>
-          <Button onClick={() => setChatOpen(true)} variant="outline" className="h-11 rounded-xl">
+          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingIconButtonClass}>
             <MessageSquare className="w-4 h-4" />
           </Button>
           {customerPhone && (
-            <Button asChild variant="outline" className="h-11 rounded-xl">
+            <Button asChild variant="outline" className={bookingIconButtonClass}>
               <a href={`tel:${customerPhone}`}>
                 <Phone className="w-4 h-4" />
               </a>
