@@ -80,7 +80,7 @@ function VerificationsPage() {
   const decideReqMut = useMutation({
     mutationFn: async (vars: { id: string; action: "approve" | "reject"; notes: string; reason: string }) => {
       if (vars.action === "approve") {
-        const { error } = await supabase.rpc("approve_verification_request", { _id: vars.id, _notes: vars.notes || null });
+        const { error } = await supabase.rpc("approve_verification_request", { _id: vars.id, _notes: vars.notes || undefined });
         if (error) throw error;
       } else {
         const { error } = await supabase.rpc("reject_verification_request", { _id: vars.id, _reason: vars.reason || "Not approved" });
