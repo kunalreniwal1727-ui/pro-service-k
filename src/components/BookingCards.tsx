@@ -450,14 +450,14 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
       )}
 
       {/* Actions */}
-      <div className="flex flex-wrap gap-2">
+      <div className={bookingActionGroupClass}>
         {isActive && (
-          <Button onClick={() => setChatOpen(true)} variant="outline" className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl">
+          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingActionButtonClass}>
             <MessageSquare className="w-4 h-4" /> Chat
           </Button>
         )}
         {pro?.phone && isActive && (
-          <Button asChild variant="outline" className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl">
+          <Button asChild variant="outline" className={bookingActionButtonClass}>
             <a href={`tel:${pro.phone}`}>
               <Phone className="w-4 h-4" /> Call
             </a>
@@ -468,7 +468,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             onClick={cancel}
             disabled={busy}
             variant="outline"
-            className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
+            className={`${bookingActionButtonClass} border-destructive/40 text-destructive hover:bg-destructive/10`}
           >
             Cancel booking
           </Button>
@@ -476,13 +476,13 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         {booking.status === "completed" && !existingReview && (
           <Button
             onClick={() => setReviewOpen(true)}
-            className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
           >
             <Star className="w-4 h-4" /> Leave review
           </Button>
         )}
         {booking.status === "completed" && existingReview && (
-          <span className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl bg-success/10 text-success grid place-items-center text-xs font-bold">
+          <span className="grid w-full max-w-full min-w-0 flex-none place-items-center rounded-xl bg-success/10 px-3 py-3 text-center text-xs font-bold text-success sm:h-11 sm:flex-1 sm:basis-auto">
             ✓ Review submitted
           </span>
         )}
@@ -495,7 +495,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
           <Button
             onClick={() => setReportOpen(true)}
             variant="outline"
-            className="h-11 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10"
+            className={`${bookingActionButtonClass} border-destructive/30 text-destructive hover:bg-destructive/10`}
           >
             <AlertTriangle className="w-4 h-4" /> Report
           </Button>
