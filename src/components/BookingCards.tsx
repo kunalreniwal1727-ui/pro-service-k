@@ -172,7 +172,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
           <Button
             onClick={() => nextStep.requiresOtp ? setOtpOpen(true) : setStatus(nextStep.next)}
             disabled={busy}
-            className="flex-1 min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+            className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <nextStep.Icon className="w-4 h-4" />}
             {nextStep.label}
@@ -448,12 +448,12 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
       {/* Actions */}
       <div className="flex flex-wrap gap-2">
         {isActive && (
-          <Button onClick={() => setChatOpen(true)} variant="outline" className="flex-1 min-w-[100px] h-11 rounded-xl">
+          <Button onClick={() => setChatOpen(true)} variant="outline" className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl">
             <MessageSquare className="w-4 h-4" /> Chat
           </Button>
         )}
         {pro?.phone && isActive && (
-          <Button asChild variant="outline" className="flex-1 min-w-[100px] h-11 rounded-xl">
+          <Button asChild variant="outline" className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl">
             <a href={`tel:${pro.phone}`}>
               <Phone className="w-4 h-4" /> Call
             </a>
@@ -464,7 +464,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             onClick={cancel}
             disabled={busy}
             variant="outline"
-            className="flex-1 min-w-[100px] h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
+            className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
           >
             Cancel booking
           </Button>
@@ -472,13 +472,13 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         {booking.status === "completed" && !existingReview && (
           <Button
             onClick={() => setReviewOpen(true)}
-            className="flex-1 min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+            className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
           >
             <Star className="w-4 h-4" /> Leave review
           </Button>
         )}
         {booking.status === "completed" && existingReview && (
-          <span className="flex-1 min-w-[100px] h-11 rounded-xl bg-success/10 text-success grid place-items-center text-xs font-bold">
+          <span className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl bg-success/10 text-success grid place-items-center text-xs font-bold">
             ✓ Review submitted
           </span>
         )}
@@ -587,7 +587,7 @@ function PayRemainingButton({ booking }: { booking: Booking }) {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className="flex-1 min-w-[160px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+        className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[160px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
       >
         <CreditCard className="w-4 h-4" /> Pay remaining ₹{Number(booking.remaining_amount).toLocaleString()}
       </Button>
