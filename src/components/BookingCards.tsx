@@ -591,7 +591,7 @@ function PayRemainingButton({ booking }: { booking: Booking }) {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[160px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+        className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
       >
         <CreditCard className="w-4 h-4" /> Pay remaining ₹{Number(booking.remaining_amount).toLocaleString()}
       </Button>
