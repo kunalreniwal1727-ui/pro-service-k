@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES } from "@/lib/types";
-import { Camera, Upload, Loader2, ShieldAlert, FileImage, X } from "lucide-react";
+import { Camera, Upload, Loader2, ShieldCheck, ShieldAlert, FileImage, Clock } from "lucide-react";
 import { toast } from "sonner";
 
 interface Pro {
@@ -25,6 +25,14 @@ interface Pro {
   verification_status: "pending" | "approved" | "rejected" | "resubmit";
 }
 
+interface VerificationRequest {
+  id: string;
+  status: "pending" | "approved" | "rejected";
+  id_document_type: "aadhaar" | "voter";
+  rejected_reason: string | null;
+  created_at: string;
+}
+
 export function ProEditor({ proId }: { proId: string }) {
   const { user, refreshProfile } = useAuth();
   const photoRef = useRef<HTMLInputElement>(null);
@@ -34,30 +42,48 @@ export function ProEditor({ proId }: { proId: string }) {
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadingId, setUploadingId] = useState(false);
+  const [submittingReq, setSubmittingReq] = useState(false);
   const [form, setForm] = useState<Pro | null>(null);
+  const [pendingReq, setPendingReq] = useState<VerificationRequest | null>(null);
+  const [newIdType, setNewIdType] = useState<"aadhaar" | "voter">("aadhaar");
   const [newIdPath, setNewIdPath] = useState<string | null>(null);
+
+  const loadPending = async () => {
+    const { data } = await supabase
+      .from("verification_requests")
+      .select("id,status,id_document_type,rejected_reason,created_at")
+      .eq("professional_id", proId)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    setPendingReq((data as VerificationRequest) ?? null);
+  };
 
   useEffect(() => {
     let active = true;
-    supabase
-      .from("professionals")
-      .select(
-        "id,name,category,city,phone,experience,rate,working_radius_km,bio,photo_url,id_document_type,id_document_url,verification_status",
-      )
-      .eq("id", proId)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) toast.error(error.message);
-        if (data) {
-          setPro(data as Pro);
-          setForm(data as Pro);
-        }
-        setLoading(false);
-      });
+    (async () => {
+      const { data, error } = await supabase
+        .from("professionals")
+        .select(
+          "id,name,category,city,phone,experience,rate,working_radius_km,bio,photo_url,id_document_type,id_document_url,verification_status",
+        )
+        .eq("id", proId)
+        .maybeSingle();
+      if (!active) return;
+      if (error) toast.error(error.message);
+      if (data) {
+        setPro(data as Pro);
+        setForm(data as Pro);
+        setNewIdType((data as Pro).id_document_type ?? "aadhaar");
+      }
+      await loadPending();
+      setLoading(false);
+    })();
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [proId]);
 
   if (loading || !form || !pro) {
@@ -89,7 +115,7 @@ export function ProEditor({ proId }: { proId: string }) {
     if (file.size > 8 * 1024 * 1024) return toast.error("File must be under 8MB");
     setUploadingId(true);
     const ext = file.name.split(".").pop() || "jpg";
-    const path = `${user.id}/id-${Date.now()}.${ext}`;
+    const path = `${user.id}/id-req-${Date.now()}.${ext}`;
     const { error } = await supabase.storage
       .from("documents")
       .upload(path, file, { upsert: true });
@@ -99,278 +125,234 @@ export function ProEditor({ proId }: { proId: string }) {
     }
     setNewIdPath(path);
     setUploadingId(false);
-    toast.success("Document attached — save to submit for re-verification");
+    toast.success("Document attached — submit for admin review");
   };
 
-  const idChanged =
-    !!newIdPath || form.id_document_type !== pro.id_document_type;
+  const submitVerificationRequest = async () => {
+    if (!user || !newIdPath) return toast.error("Upload a document first");
+    setSubmittingReq(true);
+    const { error } = await supabase.from("verification_requests").insert({
+      professional_id: pro.id,
+      user_id: user.id,
+      id_document_type: newIdType,
+      id_document_url: newIdPath,
+    });
+    setSubmittingReq(false);
+    if (error) return toast.error(error.message);
+    setNewIdPath(null);
+    toast.success("Verification update submitted — admin will review shortly");
+    await loadPending();
+  };
 
   const save = async () => {
     if (!user) return;
     if (form.bio.trim().length < 10) return toast.error("Bio must be at least 10 characters");
     setSaving(true);
-    const baseUpdate = {
-      name: form.name.trim(),
-      category: form.category,
-      city: form.city.trim(),
-      phone: form.phone?.trim() || null,
-      experience: Math.max(0, Number(form.experience) || 0),
-      rate: Math.max(1, Number(form.rate) || 0),
-      working_radius_km: Math.max(1, Number(form.working_radius_km) || 1),
-      bio: form.bio.trim(),
-      photo_url: form.photo_url || null,
-      id_document_type: form.id_document_type,
-    };
-    const update = newIdPath
-      ? {
-          ...baseUpdate,
-          id_document_url: newIdPath,
-          verification_status: "pending" as const,
-          verified_at: null,
-          rejected_reason: null,
-        }
-      : baseUpdate;
+    // NOTE: id_document_type / id_document_url are intentionally excluded — those go through verification_requests.
     const { error } = await supabase
       .from("professionals")
-      .update(update)
+      .update({
+        name: form.name.trim(),
+        category: form.category,
+        city: form.city.trim(),
+        phone: form.phone?.trim() || null,
+        experience: Math.max(0, Number(form.experience) || 0),
+        rate: Math.max(1, Number(form.rate) || 0),
+        working_radius_km: Math.max(1, Number(form.working_radius_km) || 1),
+        bio: form.bio.trim(),
+        photo_url: form.photo_url || null,
+      })
       .eq("id", pro.id);
     setSaving(false);
     if (error) return toast.error(error.message);
-    setNewIdPath(null);
     await refreshProfile();
-    if (newIdPath) {
-      toast.success("Saved — your account is under review");
-    } else {
-      toast.success("Professional profile updated");
-    }
-    // refresh local
-    setPro({ ...form, ...(newIdPath ? { verification_status: "pending" } : {}) });
+    toast.success("Professional profile updated");
+    setPro({ ...pro, ...form });
   };
+
+  const isVerified = pro.verification_status === "approved";
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-soft space-y-6">
-      <div>
-        <h2 className="font-semibold text-base">Professional profile</h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Update your service details. Changes to your ID document will trigger re-verification.
-        </p>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h2 className="font-semibold text-base">Professional profile</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Edit your service details freely. Identity documents go through secure admin review.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {isVerified ? (
+            <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">
+              <ShieldCheck className="w-3.5 h-3.5" /> Verified
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/20">
+              <ShieldAlert className="w-3.5 h-3.5" /> {pro.verification_status}
+            </span>
+          )}
+          {pendingReq && (
+            <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/20">
+              <Clock className="w-3.5 h-3.5" /> Verification update pending
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Photo */}
       <div className="flex flex-col sm:flex-row items-center gap-4">
         {form.photo_url ? (
-          <img
-            src={form.photo_url}
-            alt="Pro"
-            className="w-20 h-20 rounded-2xl object-cover border border-border"
-          />
+          <img src={form.photo_url} alt="Pro" className="w-20 h-20 rounded-2xl object-cover border border-border" />
         ) : (
           <div className="w-20 h-20 rounded-2xl bg-secondary grid place-items-center text-muted-foreground">
             <Camera className="w-6 h-6" />
           </div>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => photoRef.current?.click()}
-          disabled={uploadingPhoto}
-          className="rounded-xl"
-        >
+        <Button type="button" variant="outline" size="sm" onClick={() => photoRef.current?.click()} disabled={uploadingPhoto} className="rounded-xl">
           {uploadingPhoto ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
           Change photo
         </Button>
-        <input
-          ref={photoRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) uploadPhoto(f);
-            e.target.value = "";
-          }}
-        />
+        <input ref={photoRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPhoto(f); e.target.value = ""; }} />
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <Label className="text-xs">Display name</Label>
-          <Input
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="rounded-xl h-11 mt-1"
-            maxLength={80}
-          />
+          <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="rounded-xl h-11 mt-1" maxLength={80} />
         </div>
         <div>
           <Label className="text-xs">Phone</Label>
-          <Input
-            value={form.phone ?? ""}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className="rounded-xl h-11 mt-1"
-            maxLength={20}
-          />
+          <Input value={form.phone ?? ""} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="rounded-xl h-11 mt-1" maxLength={20} />
         </div>
         <div>
           <Label className="text-xs">City</Label>
-          <Input
-            value={form.city}
-            onChange={(e) => setForm({ ...form, city: e.target.value })}
-            className="rounded-xl h-11 mt-1"
-            maxLength={60}
-          />
+          <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="rounded-xl h-11 mt-1" maxLength={60} />
         </div>
         <div>
           <Label className="text-xs">Service category</Label>
-          <select
-            value={form.category}
-            onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="w-full rounded-xl h-11 mt-1 border border-input bg-transparent px-3 text-sm"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
+          <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full rounded-xl h-11 mt-1 border border-input bg-transparent px-3 text-sm">
+            {CATEGORIES.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
           </select>
         </div>
         <div>
           <Label className="text-xs">Experience (yrs)</Label>
-          <Input
-            type="number"
-            min={0}
-            value={form.experience}
-            onChange={(e) => setForm({ ...form, experience: +e.target.value })}
-            className="rounded-xl h-11 mt-1"
-          />
+          <Input type="number" min={0} value={form.experience} onChange={(e) => setForm({ ...form, experience: +e.target.value })} className="rounded-xl h-11 mt-1" />
         </div>
         <div>
           <Label className="text-xs">Hourly rate (₹)</Label>
-          <Input
-            type="number"
-            min={1}
-            value={form.rate}
-            onChange={(e) => setForm({ ...form, rate: +e.target.value })}
-            className="rounded-xl h-11 mt-1"
-          />
+          <Input type="number" min={1} value={form.rate} onChange={(e) => setForm({ ...form, rate: +e.target.value })} className="rounded-xl h-11 mt-1" />
         </div>
         <div>
           <Label className="text-xs">Working radius (km)</Label>
-          <Input
-            type="number"
-            min={1}
-            max={100}
-            value={form.working_radius_km}
-            onChange={(e) => setForm({ ...form, working_radius_km: +e.target.value })}
-            className="rounded-xl h-11 mt-1"
-          />
+          <Input type="number" min={1} max={100} value={form.working_radius_km} onChange={(e) => setForm({ ...form, working_radius_km: +e.target.value })} className="rounded-xl h-11 mt-1" />
         </div>
       </div>
 
       <div>
         <Label className="text-xs">About your service ({form.bio.length}/400)</Label>
-        <Textarea
-          rows={4}
-          maxLength={400}
-          value={form.bio}
-          onChange={(e) => setForm({ ...form, bio: e.target.value })}
-          className="rounded-xl mt-1"
-        />
-      </div>
-
-      {/* ID re-upload */}
-      <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
-        <div className="flex items-start gap-2">
-          <ShieldAlert className="w-4 h-4 text-warning mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm font-semibold">Identity document</p>
-            <p className="text-xs text-muted-foreground">
-              Re-uploading your ID will mark your account as <strong>Verification Review Required</strong>{" "}
-              and notify our admin team.
-            </p>
-          </div>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <div>
-            <Label className="text-xs">ID type</Label>
-            <select
-              value={form.id_document_type ?? "aadhaar"}
-              onChange={(e) =>
-                setForm({ ...form, id_document_type: e.target.value as "aadhaar" | "voter" })
-              }
-              className="w-full rounded-xl h-11 mt-1 border border-input bg-transparent px-3 text-sm"
-            >
-              <option value="aadhaar">Aadhaar</option>
-              <option value="voter">Voter ID</option>
-            </select>
-          </div>
-          <div className="flex items-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => idRef.current?.click()}
-              disabled={uploadingId}
-              className="rounded-xl flex-1"
-            >
-              {uploadingId ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileImage className="w-4 h-4" />}
-              {newIdPath ? "Replace document" : "Upload new document"}
-            </Button>
-            {newIdPath && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setNewIdPath(null)}
-                className="rounded-xl"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            )}
-            <input
-              ref={idRef}
-              type="file"
-              accept="image/*,application/pdf"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) uploadId(f);
-                e.target.value = "";
-              }}
-            />
-          </div>
-        </div>
-        {newIdPath && (
-          <p className="text-xs text-warning">
-            New document attached. Save changes to submit for re-verification.
-          </p>
-        )}
+        <Textarea rows={4} maxLength={400} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} className="rounded-xl mt-1" />
       </div>
 
       <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2 border-t border-border">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => {
-            setForm(pro);
-            setNewIdPath(null);
-          }}
-          disabled={saving}
-          className="rounded-xl"
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          onClick={save}
-          disabled={saving}
-          className="rounded-xl bg-gradient-primary text-primary-foreground"
-        >
+        <Button type="button" variant="ghost" onClick={() => setForm(pro)} disabled={saving} className="rounded-xl">Cancel</Button>
+        <Button type="button" onClick={save} disabled={saving} className="rounded-xl bg-gradient-primary text-primary-foreground">
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          {idChanged ? "Save & request re-verification" : "Save changes"}
+          Save changes
         </Button>
+      </div>
+
+      {/* Identity verification — separate secure flow */}
+      <div className="rounded-2xl border border-border bg-gradient-to-br from-secondary/40 to-secondary/10 p-5 space-y-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 grid place-items-center">
+            <ShieldCheck className="w-5 h-5 text-emerald-400" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold">Identity verification</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Your active document stays in effect during review. Aadhaar / Voter ID changes require manual admin approval to prevent fraud.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-3 text-xs">
+          <div className="rounded-xl border border-border bg-background/50 p-3">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Active document</p>
+            <p className="mt-1 font-medium capitalize">{pro.id_document_type ?? "—"}</p>
+            <p className="mt-0.5 text-muted-foreground">
+              {isVerified ? "Verified by admin" : `Status: ${pro.verification_status}`}
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-background/50 p-3">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Update request</p>
+            <p className="mt-1 font-medium">
+              {pendingReq ? "Pending admin review" : "No pending request"}
+            </p>
+            {pendingReq && (
+              <p className="mt-0.5 text-muted-foreground">
+                Submitted {new Date(pendingReq.created_at).toLocaleDateString()} ({pendingReq.id_document_type})
+              </p>
+            )}
+          </div>
+        </div>
+
+        {pendingReq ? (
+          <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-3 text-xs text-violet-200">
+            We'll notify you as soon as the admin reviews your new document. You cannot submit another request until this one is decided.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-xs font-medium">Request a verification update</p>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">New ID type</Label>
+                <select
+                  value={newIdType}
+                  onChange={(e) => setNewIdType(e.target.value as "aadhaar" | "voter")}
+                  className="w-full rounded-xl h-11 mt-1 border border-input bg-transparent px-3 text-sm"
+                >
+                  <option value="aadhaar">Aadhaar Card</option>
+                  <option value="voter">Voter ID</option>
+                </select>
+              </div>
+              <div className="flex items-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => idRef.current?.click()}
+                  disabled={uploadingId}
+                  className="rounded-xl w-full h-11"
+                >
+                  {uploadingId ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileImage className="w-4 h-4" />}
+                  {newIdPath ? "Replace document" : "Upload new document"}
+                </Button>
+                <input
+                  ref={idRef}
+                  type="file"
+                  accept="image/*,application/pdf"
+                  hidden
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadId(f); e.target.value = ""; }}
+                />
+              </div>
+            </div>
+            {newIdPath && (
+              <p className="text-xs text-muted-foreground">
+                Document attached. Submit below for admin review — your existing verification stays active until approved.
+              </p>
+            )}
+            <Button
+              type="button"
+              onClick={submitVerificationRequest}
+              disabled={!newIdPath || submittingReq}
+              className="rounded-xl w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-emerald-600 text-white"
+            >
+              {submittingReq && <Loader2 className="w-4 h-4 animate-spin mr-1.5" />}
+              <ShieldCheck className="w-4 h-4 mr-1.5" />
+              Request Verification Update
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
