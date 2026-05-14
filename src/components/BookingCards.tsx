@@ -98,7 +98,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const nextStep = PRO_PROGRESSION.find((s) => s.from.includes(booking.status));
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-soft hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out]">
+    <div className="rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-soft hover:shadow-float transition-all space-y-4 w-full max-w-full overflow-hidden animate-[fade-up_0.3s_ease-out]">
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold shrink-0">
           {customerName.charAt(0).toUpperCase()}
@@ -339,7 +339,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
   return (
     <div
-      className={`rounded-2xl border bg-card p-5 shadow-soft hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
+      className={`rounded-2xl border bg-card p-3 sm:p-5 shadow-soft w-full max-w-full overflow-hidden hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
         isActive ? "border-primary/40 ring-1 ring-primary/20" : "border-border"
       }`}
     >
