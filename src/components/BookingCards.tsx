@@ -58,9 +58,9 @@ function StatusBadge({ status }: { status: BookingStatus }) {
   );
 }
 
-const bookingActionGroupClass = "flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap";
-const bookingActionButtonClass = "w-full max-w-full min-w-0 flex-none sm:flex-1 sm:basis-auto h-auto min-h-11 rounded-xl px-3 py-2 text-xs sm:text-sm whitespace-normal text-center leading-tight";
-const bookingIconButtonClass = "w-full max-w-full min-w-0 flex-none sm:w-11 sm:flex-none h-11 rounded-xl px-3 sm:px-0";
+const bookingActionGroupClass = "booking-action-group flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap";
+const bookingActionButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:flex-1 sm:basis-auto h-auto min-h-11 rounded-xl px-3 py-2 text-xs sm:text-sm !whitespace-normal text-center leading-tight";
+const bookingIconButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:w-11 sm:flex-none h-11 rounded-xl px-3 sm:px-0";
 
 // ─────────────────────────────────────────────────────────────────
 // PRO INCOMING BOOKING CARD
@@ -102,7 +102,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const nextStep = PRO_PROGRESSION.find((s) => s.from.includes(booking.status));
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-soft hover:shadow-float transition-all space-y-4 w-full max-w-full overflow-hidden animate-[fade-up_0.3s_ease-out]">
+    <div className="booking-card rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-soft hover:shadow-float transition-all space-y-4 w-full max-w-full overflow-hidden animate-[fade-up_0.3s_ease-out]">
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold shrink-0">
           {customerName.charAt(0).toUpperCase()}
@@ -343,7 +343,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
   return (
     <div
-      className={`rounded-2xl border bg-card p-3 sm:p-5 shadow-soft w-full max-w-full overflow-hidden hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
+      className={`booking-card rounded-2xl border bg-card p-3 sm:p-5 shadow-soft w-full max-w-full overflow-hidden hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
         isActive ? "border-primary/40 ring-1 ring-primary/20" : "border-border"
       }`}
     >
