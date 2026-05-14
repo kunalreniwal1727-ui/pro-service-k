@@ -58,6 +58,10 @@ function StatusBadge({ status }: { status: BookingStatus }) {
   );
 }
 
+const bookingActionGroupClass = "booking-action-group flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap";
+const bookingActionButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:flex-1 sm:basis-auto h-auto min-h-11 rounded-xl px-3 py-2 text-xs sm:text-sm !whitespace-normal text-center leading-tight";
+const bookingIconButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:w-11 sm:flex-none h-11 rounded-xl px-3 sm:px-0";
+
 // ─────────────────────────────────────────────────────────────────
 // PRO INCOMING BOOKING CARD
 // ─────────────────────────────────────────────────────────────────
@@ -98,7 +102,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const nextStep = PRO_PROGRESSION.find((s) => s.from.includes(booking.status));
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-soft hover:shadow-float transition-all space-y-4 w-full max-w-full overflow-hidden animate-[fade-up_0.3s_ease-out]">
+    <div className="booking-card rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-soft hover:shadow-float transition-all space-y-4 w-full max-w-full overflow-hidden animate-[fade-up_0.3s_ease-out]">
       <div className="flex items-start gap-4">
         <div className="w-12 h-12 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold shrink-0">
           {customerName.charAt(0).toUpperCase()}
@@ -147,11 +151,11 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
 
       {/* Action buttons */}
       {booking.status === "pending" && (
-        <div className="flex gap-2">
+        <div className={bookingActionGroupClass}>
           <Button
             onClick={() => setStatus("accepted")}
             disabled={busy}
-            className="flex-1 h-11 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft"
+            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground shadow-soft`}
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             Accept
@@ -160,7 +164,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
             onClick={() => setRejectOpen(true)}
             disabled={busy}
             variant="outline"
-            className="flex-1 h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
+            className={`${bookingActionButtonClass} border-destructive/40 text-destructive hover:bg-destructive/10`}
           >
             <XCircle className="w-4 h-4" /> Reject
           </Button>
@@ -168,20 +172,20 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
       )}
 
       {nextStep && booking.status !== "pending" && booking.status !== "completed" && (
-        <div className="flex flex-wrap gap-2">
+        <div className={bookingActionGroupClass}>
           <Button
             onClick={() => nextStep.requiresOtp ? setOtpOpen(true) : setStatus(nextStep.next)}
             disabled={busy}
-            className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <nextStep.Icon className="w-4 h-4" />}
             {nextStep.label}
           </Button>
-          <Button onClick={() => setChatOpen(true)} variant="outline" className="h-11 rounded-xl">
+          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingIconButtonClass}>
             <MessageSquare className="w-4 h-4" />
           </Button>
           {customerPhone && (
-            <Button asChild variant="outline" className="h-11 rounded-xl">
+            <Button asChild variant="outline" className={bookingIconButtonClass}>
               <a href={`tel:${customerPhone}`}>
                 <Phone className="w-4 h-4" />
               </a>
@@ -339,7 +343,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
   return (
     <div
-      className={`rounded-2xl border bg-card p-3 sm:p-5 shadow-soft w-full max-w-full overflow-hidden hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
+      className={`booking-card rounded-2xl border bg-card p-3 sm:p-5 shadow-soft w-full max-w-full overflow-hidden hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
         isActive ? "border-primary/40 ring-1 ring-primary/20" : "border-border"
       }`}
     >
@@ -446,14 +450,14 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
       )}
 
       {/* Actions */}
-      <div className="flex flex-wrap gap-2">
+      <div className={bookingActionGroupClass}>
         {isActive && (
-          <Button onClick={() => setChatOpen(true)} variant="outline" className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl">
+          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingActionButtonClass}>
             <MessageSquare className="w-4 h-4" /> Chat
           </Button>
         )}
         {pro?.phone && isActive && (
-          <Button asChild variant="outline" className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl">
+          <Button asChild variant="outline" className={bookingActionButtonClass}>
             <a href={`tel:${pro.phone}`}>
               <Phone className="w-4 h-4" /> Call
             </a>
@@ -464,7 +468,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             onClick={cancel}
             disabled={busy}
             variant="outline"
-            className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
+            className={`${bookingActionButtonClass} border-destructive/40 text-destructive hover:bg-destructive/10`}
           >
             Cancel booking
           </Button>
@@ -472,13 +476,13 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         {booking.status === "completed" && !existingReview && (
           <Button
             onClick={() => setReviewOpen(true)}
-            className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[140px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
           >
             <Star className="w-4 h-4" /> Leave review
           </Button>
         )}
         {booking.status === "completed" && existingReview && (
-          <span className="flex-1 min-w-0 basis-[calc(50%-0.25rem)] sm:basis-auto sm:min-w-[100px] h-11 rounded-xl bg-success/10 text-success grid place-items-center text-xs font-bold">
+          <span className="grid w-full max-w-full min-w-0 flex-none place-items-center rounded-xl bg-success/10 px-3 py-3 text-center text-xs font-bold text-success sm:h-11 sm:flex-1 sm:basis-auto">
             ✓ Review submitted
           </span>
         )}
@@ -491,7 +495,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
           <Button
             onClick={() => setReportOpen(true)}
             variant="outline"
-            className="h-11 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10"
+            className={`${bookingActionButtonClass} border-destructive/30 text-destructive hover:bg-destructive/10`}
           >
             <AlertTriangle className="w-4 h-4" /> Report
           </Button>
@@ -587,7 +591,7 @@ function PayRemainingButton({ booking }: { booking: Booking }) {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[160px] h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+        className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
       >
         <CreditCard className="w-4 h-4" /> Pay remaining ₹{Number(booking.remaining_amount).toLocaleString()}
       </Button>
