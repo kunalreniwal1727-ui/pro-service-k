@@ -134,9 +134,9 @@ function RootComponent() {
         {isAdmin ? (
           <Outlet />
         ) : (
-          <div className="min-h-screen flex flex-col bg-background">
+          <div className="min-h-screen flex flex-col bg-background overflow-x-hidden">
             <Navbar />
-            <main className="flex-1 pt-20 pb-24 md:pb-0">
+            <main className="flex-1 pt-20 pb-28 md:pb-0 w-full max-w-full overflow-x-hidden">
               <Outlet />
             </main>
             <Footer />

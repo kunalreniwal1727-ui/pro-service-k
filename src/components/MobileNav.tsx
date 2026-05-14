@@ -17,7 +17,10 @@ export function MobileNav() {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-3 inset-x-3 z-50 glass rounded-2xl border border-border/60 shadow-float px-2 py-1.5 grid grid-cols-4 gap-1">
+    <nav
+      className="md:hidden fixed inset-x-3 z-50 glass rounded-2xl border border-border/60 shadow-float px-2 py-1.5 grid grid-cols-4 gap-1"
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
+    >
       {items.map(({ to, label, Icon }, idx) => {
         const active = loc.pathname === to;
         return (
