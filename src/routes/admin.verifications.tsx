@@ -33,9 +33,68 @@ type Pro = {
   created_at: string;
 };
 
+type UpdateRequest = {
+  id: string;
+  professional_id: string;
+  user_id: string;
+  id_document_type: "aadhaar" | "voter";
+  id_document_url: string;
+  status: "pending" | "approved" | "rejected";
+  rejected_reason: string | null;
+  created_at: string;
+  professionals: { name: string; category: string; city: string } | null;
+};
+
 function VerificationsPage() {
+  const [tab, setTab] = useState<"submissions" | "updates">("submissions");
   const [filter, setFilter] = useState<"pending" | "approved" | "rejected" | "resubmit">("pending");
   const qc = useQueryClient();
+  const [selectedReq, setSelectedReq] = useState<UpdateRequest | null>(null);
+  const [reqSignedUrl, setReqSignedUrl] = useState<string | null>(null);
+  const [reqNotes, setReqNotes] = useState("");
+  const [reqReason, setReqReason] = useState("");
+
+  const { data: requests, isLoading: loadingReqs } = useQuery({
+    queryKey: ["admin-vr", "pending"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("verification_requests")
+        .select("id,professional_id,user_id,id_document_type,id_document_url,status,rejected_reason,created_at,professionals(name,category,city)")
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as UpdateRequest[];
+    },
+    enabled: tab === "updates",
+  });
+
+  const openReq = async (r: UpdateRequest) => {
+    setSelectedReq(r);
+    setReqNotes("");
+    setReqReason("");
+    setReqSignedUrl(null);
+    const { data } = await supabase.storage.from("documents").createSignedUrl(r.id_document_url, 60 * 5);
+    setReqSignedUrl(data?.signedUrl ?? null);
+  };
+
+  const decideReqMut = useMutation({
+    mutationFn: async (vars: { id: string; action: "approve" | "reject"; notes: string; reason: string }) => {
+      if (vars.action === "approve") {
+        const { error } = await supabase.rpc("approve_verification_request", { _id: vars.id, _notes: vars.notes || null });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.rpc("reject_verification_request", { _id: vars.id, _reason: vars.reason || "Not approved" });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success("Decision recorded");
+      qc.invalidateQueries({ queryKey: ["admin-vr"] });
+      qc.invalidateQueries({ queryKey: ["admin-pros"] });
+      setSelectedReq(null);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
   const [selected, setSelected] = useState<Pro | null>(null);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
