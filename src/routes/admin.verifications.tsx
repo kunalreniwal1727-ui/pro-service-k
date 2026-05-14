@@ -183,11 +183,25 @@ function VerificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Professional verifications</h1>
-          <p className="text-sm text-white/50 mt-1">Review and moderate identity submissions.</p>
+          <p className="text-sm text-white/50 mt-1">Review identity submissions and update requests.</p>
         </div>
+        <div className="flex gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/[0.06]">
+          <button
+            onClick={() => setTab("submissions")}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${tab === "submissions" ? "bg-white/[0.08] text-white" : "text-white/50 hover:text-white"}`}
+          >New submissions</button>
+          <button
+            onClick={() => setTab("updates")}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${tab === "updates" ? "bg-white/[0.08] text-white" : "text-white/50 hover:text-white"}`}
+          >Update requests{requests?.length ? ` (${requests.length})` : ""}</button>
+        </div>
+      </div>
+
+      {tab === "submissions" && (
+      <div className="flex justify-end">
         <div className="flex gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/[0.06]">
           {(["pending", "approved", "rejected", "resubmit"] as const).map((s) => (
             <button
@@ -202,6 +216,7 @@ function VerificationsPage() {
           ))}
         </div>
       </div>
+      )}
 
       <div className="rounded-2xl border border-white/[0.06] bg-[#101019] overflow-hidden">
         {isLoading ? (
