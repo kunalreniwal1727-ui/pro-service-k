@@ -19,7 +19,6 @@ interface AuthState {
 }
 
 const AuthCtx = createContext<AuthState | null>(null);
-export const OWNER_EMAIL = "kunal17@gmail.com";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -41,10 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .maybeSingle(),
       ]);
       const roleList = ((roles as { role: string }[] | null) ?? []).map((r) => r.role);
-      const ownerEmailMatches = user.email?.toLowerCase() === OWNER_EMAIL;
 
       setProfile((prof as Profile | null) ?? null);
-      setIsAdmin(ownerEmailMatches && roleList.includes("super_admin"));
+      setIsAdmin(roleList.includes("super_admin"));
       const p = pro as { verification_status: ProStatus; rejected_reason: string | null } | null;
       setProStatus(p?.verification_status ?? "none");
       setProRejectedReason(p?.rejected_reason ?? null);

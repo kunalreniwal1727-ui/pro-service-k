@@ -294,6 +294,24 @@ export type Database = {
         }
         Relationships: []
       }
+      owner_setup_state: {
+        Row: {
+          completed_at: string
+          id: boolean
+          owner_user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: boolean
+          owner_user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: boolean
+          owner_user_id?: string
+        }
+        Relationships: []
+      }
       professionals: {
         Row: {
           address: string | null
@@ -679,6 +697,10 @@ export type Database = {
       approve_verification_request: {
         Args: { _id: string; _notes?: string }
         Returns: Json
+      }
+      complete_admin_owner_setup: {
+        Args: { _user_id: string }
+        Returns: undefined
       }
       has_role: {
         Args: {

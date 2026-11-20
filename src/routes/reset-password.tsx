@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { OWNER_EMAIL } from "@/lib/auth";
 import { toast } from "sonner";
 
 type RecoveryState = "checking" | "invalid" | "ready" | "complete";
@@ -55,10 +54,20 @@ function ResetAdminPassword() {
         const { data: { user }, error } = await supabase.auth.getUser();
         clearRecoveryHash();
         if (!active) return;
-        if (error || user?.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()) {
+        if (error || !user) {
           setState("invalid");
           return;
         }
+
+        const { data: roles, error: rolesError } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id);
+        if (rolesError || !roles?.some((role) => role.role === "super_admin")) {
+          setState("invalid");
+          return;
+        }
+
         setState("ready");
       } catch {
         clearRecoveryHash();

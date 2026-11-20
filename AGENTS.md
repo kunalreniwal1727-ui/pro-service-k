@@ -1,1 +1,1 @@
-- Admin password recovery uses Supabase Auth’s recovery link and a dedicated `/reset-password` route, validating the recovery session against the configured owner email so only the existing Admin account can be updated without storing raw passwords.
+- Admin identity is based on the protected `user_roles` table, not a hardcoded email; owner bootstrap must require verified identity and persist a one-time completion state so the old account cannot reclaim access.

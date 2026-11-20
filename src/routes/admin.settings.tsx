@@ -4,6 +4,10 @@ import { useAuth } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { adminCleanPlatformData } from "@/lib/admin.functions";
 import { ShieldCheck, AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -69,8 +73,158 @@ function SettingsPage() {
         </div>
       </div>
 
+      <OwnerCredentialSettings />
       <CleanDataPanel />
     </div>
+  );
+}
+
+function OwnerCredentialSettings() {
+  const { user } = useAuth();
+  const [email, setEmail] = useState("");
+  const [emailSaving, setEmailSaving] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
+
+  const updateEmail = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextEmail = email.trim();
+    if (!nextEmail || !/^\S+@\S+\.\S+$/.test(nextEmail)) {
+      toast.error("Enter a valid email address.");
+      return;
+    }
+    if (nextEmail.toLowerCase() === user?.email?.toLowerCase()) {
+      toast.error("Enter an email address different from the current one.");
+      return;
+    }
+
+    setEmailSaving(true);
+    try {
+      const { error } = await supabase.auth.updateUser(
+        { email: nextEmail },
+        { emailRedirectTo: window.location.origin },
+      );
+      if (error) {
+        toast.error("Email change could not be started. Please try again.");
+        return;
+      }
+      setEmail("");
+      toast.success("Check both email inboxes to confirm the change.");
+    } catch {
+      toast.error("Email change could not be started. Please try again.");
+    } finally {
+      setEmailSaving(false);
+    }
+  };
+
+  const updatePassword = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!currentPassword) {
+      toast.error("Enter your current password.");
+      return;
+    }
+    if (newPassword.length < 8 || newPassword.length > 72) {
+      toast.error("Use a new password between 8 and 72 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("The new passwords do not match.");
+      return;
+    }
+
+    setPasswordSaving(true);
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+        current_password: currentPassword,
+      });
+      if (error) {
+        toast.error("Password could not be changed. Check your current password and try again.");
+        return;
+      }
+      toast.success("Admin password updated.");
+    } catch {
+      toast.error("Password could not be changed. Please try again.");
+    } finally {
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSaving(false);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-white/[0.08] bg-[#101019] p-6 space-y-6">
+      <div>
+        <h2 className="font-semibold text-white">Owner credentials</h2>
+        <p className="mt-1 text-xs text-white/50">
+          Signed in as {user?.email ?? "Admin"}. Email changes require confirmation; password changes require your current password.
+        </p>
+      </div>
+
+      <form onSubmit={updateEmail} className="space-y-3">
+        <div className="space-y-2">
+          <Label htmlFor="owner-email-change" className="text-white/80">New email</Label>
+          <Input
+            id="owner-email-change"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            maxLength={255}
+          />
+        </div>
+        <Button type="submit" variant="outline" disabled={emailSaving}>
+          {emailSaving ? "Sending confirmation…" : "Change email"}
+        </Button>
+      </form>
+
+      <form onSubmit={updatePassword} className="space-y-3 border-t border-white/[0.08] pt-5">
+        <div className="space-y-2">
+          <Label htmlFor="owner-current-password" className="text-white/80">Current password</Label>
+          <Input
+            id="owner-current-password"
+            type="password"
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={(event) => setCurrentPassword(event.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="owner-new-password" className="text-white/80">New password</Label>
+          <Input
+            id="owner-new-password"
+            type="password"
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            required
+            minLength={8}
+            maxLength={72}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="owner-confirm-password" className="text-white/80">Confirm new password</Label>
+          <Input
+            id="owner-confirm-password"
+            type="password"
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            required
+            minLength={8}
+            maxLength={72}
+          />
+        </div>
+        <Button type="submit" disabled={passwordSaving}>
+          {passwordSaving ? "Updating password…" : "Change password"}
+        </Button>
+      </form>
+    </section>
   );
 }
 

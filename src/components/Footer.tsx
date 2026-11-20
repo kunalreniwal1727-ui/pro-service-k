@@ -3,7 +3,6 @@ import { Sparkles, Shield } from "lucide-react";
 import { useState } from "react";
 import { AuthModal } from "@/components/AuthModal";
 import { useAuth } from "@/lib/auth";
-import { toast } from "sonner";
 
 export function Footer() {
   const [authOpen, setAuthOpen] = useState(false);
@@ -13,8 +12,8 @@ export function Footer() {
   const handleAdminClick = () => {
     if (session && isAdmin) {
       navigate({ to: "/admin" });
-    } else if (session && !isAdmin) {
-      toast.error("Access denied — this area is for platform owners only.");
+    } else if (session) {
+      navigate({ to: "/admin-setup" });
     } else {
       setAuthOpen(true);
     }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,6 @@ import { Label } from "@/components/ui/label";
 import { Eye, EyeOff, Sparkles, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { OWNER_EMAIL } from "@/lib/auth";
 import { z } from "zod";
 
 type Mode = "login" | "signup" | "otp" | "forgot";
@@ -123,9 +123,12 @@ export function AuthModal({
 
   const handleAdminPasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    const parsedEmail = emailSchema.safeParse(email);
+    if (!parsedEmail.success) return toast.error(parsedEmail.error.issues[0].message);
+
     setLoading(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(OWNER_EMAIL, {
+      const { error } = await supabase.auth.resetPasswordForEmail(parsedEmail.data, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (error) {
@@ -179,7 +182,7 @@ export function AuthModal({
           {mode === "forgot" ? (
             <form onSubmit={handleAdminPasswordReset} className="space-y-4">
               <p className="text-sm text-muted-foreground text-center">
-                Reset links are sent only to the registered Admin account.
+                The reset link can only update an account with the Admin owner role.
               </p>
               <Button
                 type="submit"
@@ -299,6 +302,14 @@ export function AuthModal({
                 {loading ? "Please wait…" : mode === "login" ? "Sign in" : "Send verification code"}
               </Button>
             </form>
+          )}
+
+          {mode === "login" && adminOnly && (
+            <p className="text-center text-sm mt-3">
+              <Button asChild type="button" variant="link" className="h-auto p-0">
+                <Link to="/admin-setup">One-time owner setup</Link>
+              </Button>
+            </p>
           )}
 
           {mode !== "otp" && mode !== "forgot" && !adminOnly && (
