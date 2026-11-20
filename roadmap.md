@@ -7,3 +7,4 @@
 - [ ] Configure the new owner email and complete setup — waiting for confirmation of a valid address.
 - [ ] Verify setup is closed after use and existing marketplace records remain untouched.
 - [x] Confirm the reported entry file and `navItems` prop are absent; the current build passes.
+- [x] Verify current `src/lib/utils.ts` has no React or `navItems` reference; the reported error is stale for this source.
