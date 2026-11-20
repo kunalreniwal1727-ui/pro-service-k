@@ -27,6 +27,8 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-glow: var(--primary-glow);
+  --color-primary-deep: var(--primary-deep);
+  --color-sage: var(--sage);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-secondary: var(--secondary);
@@ -42,10 +44,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --shadow-soft: 0 4px 20px -4px oklch(0.6 0.18 280 / 0.10);
-  --shadow-card: 0 8px 32px -8px oklch(0.2 0.05 270 / 0.08);
-  --shadow-float: 0 20px 50px -12px oklch(0.5 0.2 280 / 0.25);
-  --shadow-glow: 0 0 40px oklch(0.65 0.22 280 / 0.35);
+  --shadow-soft: 0 3px 16px -4px oklch(0.28 0.04 150 / 0.08);
+  --shadow-card: 0 8px 28px -8px oklch(0.28 0.04 150 / 0.10);
+  --shadow-float: 0 18px 40px -14px oklch(0.27 0.06 150 / 0.14);
+  --shadow-glow: 0 0 24px oklch(0.5107 0.1268 151.62 / 0.22);
 
   --animate-fade-in: fade-in 0.5s ease-out;
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1);
@@ -58,42 +60,44 @@
   --radius: 16px;
 
   /* Brand */
-  --background: oklch(1 0 0);                       /* #FFFFFF */
-  --surface: oklch(0.975 0.005 270);                /* #F7F8FC */
-  --foreground: oklch(0.18 0 0);                    /* #111111 */
+  --background: oklch(0.9828 0.0045 134.85);        /* #F8FAF7 */
+  --surface: oklch(1 0 0);                          /* #FFFFFF */
+  --foreground: oklch(0.2423 0.0215 158.71);        /* #17231C */
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0 0);
+  --card-foreground: oklch(0.2423 0.0215 158.71);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0 0);
+  --popover-foreground: oklch(0.2423 0.0215 158.71);
 
-  --primary: oklch(0.61 0.22 280);                  /* #5B5FF8 */
+  --primary: oklch(0.5107 0.1268 151.62);            /* #167A3F */
   --primary-foreground: oklch(1 0 0);
-  --primary-glow: oklch(0.68 0.24 295);             /* lighter violet */
+  --primary-glow: oklch(0.58 0.125 151);
+  --primary-deep: oklch(0.4196 0.0992 153.38);       /* #105C32 */
 
-  --accent: oklch(0.58 0.26 295);                   /* #7C4DFF */
-  --accent-foreground: oklch(1 0 0);
+  --sage: oklch(0.9569 0.0169 145.44);               /* #EAF4EA */
+  --accent: var(--sage);
+  --accent-foreground: oklch(0.4196 0.0992 153.38);
 
-  --secondary: oklch(0.965 0.008 270);
-  --secondary-foreground: oklch(0.18 0 0);
+  --secondary: oklch(0.9569 0.0169 145.44);
+  --secondary-foreground: oklch(0.2423 0.0215 158.71);
 
-  --muted: oklch(0.965 0.008 270);
-  --muted-foreground: oklch(0.5 0.01 270);          /* #666666 */
+  --muted: oklch(0.962 0.009 145);
+  --muted-foreground: oklch(0.5498 0.0189 156.55);  /* #69756D */
 
-  --success: oklch(0.72 0.17 165);                  /* #00C896 */
+  --success: oklch(0.5107 0.1268 151.62);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.78 0.16 75);
 
   --destructive: oklch(0.62 0.24 25);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.93 0.005 270);
-  --input: oklch(0.93 0.005 270);
-  --ring: oklch(0.61 0.22 280);
+  --border: oklch(0.9199 0.0178 148.09);             /* #DDE8DE */
+  --input: oklch(0.9199 0.0178 148.09);
+  --ring: oklch(0.5107 0.1268 151.62);
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.61 0.22 280), oklch(0.58 0.26 295));
-  --gradient-soft: linear-gradient(180deg, oklch(0.985 0.008 280), oklch(1 0 0));
-  --gradient-hero: radial-gradient(ellipse at top, oklch(0.93 0.06 280 / 0.6), transparent 60%);
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-deep));
+  --gradient-soft: linear-gradient(180deg, var(--sage), var(--surface));
+  --gradient-hero: linear-gradient(180deg, var(--background), var(--sage));
 }
 
 @keyframes fade-in {
@@ -137,7 +141,7 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
   }
-  h1, h2, h3, h4 { letter-spacing: -0.02em; font-weight: 700; }
+  h1, h2, h3, h4 { letter-spacing: 0; font-weight: 700; }
   /* prevent any descendant from forcing horizontal scroll on mobile */
   #app, main { max-width: 100%; }
   img, video, canvas, svg { max-width: 100%; height: auto; }
@@ -201,7 +205,7 @@
   }
   .animate-blob { animation: blob 12s ease-in-out infinite; }
   .skeleton {
-    background: linear-gradient(90deg, oklch(0.95 0.005 270), oklch(0.98 0.005 270), oklch(0.95 0.005 270));
+    background: linear-gradient(90deg, oklch(0.95 0.012 145), oklch(0.98 0.006 145), oklch(0.95 0.012 145));
     background-size: 200% 100%;
     animation: shimmer 1.6s linear infinite;
   }
