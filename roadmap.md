@@ -8,3 +8,4 @@
 - [ ] Verify setup is closed after use and existing marketplace records remain untouched.
 - [x] Confirm the reported entry file and `navItems` prop are absent; the current build passes.
 - [x] Verify current `src/lib/utils.ts` has no React or `navItems` reference; the reported error is stale for this source.
+- [x] Confirm the reported `src/pages/NotFound.tsx` is absent; the active not-found route uses no `useState`, and the preview build passes.
