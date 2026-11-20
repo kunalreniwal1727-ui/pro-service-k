@@ -69,6 +69,7 @@ export function Footer() {
       <AuthModal
         open={authOpen}
         onOpenChange={setAuthOpen}
+        adminOnly
         onSuccess={() => setTimeout(() => navigate({ to: "/admin" }), 250)}
       />
     </footer>

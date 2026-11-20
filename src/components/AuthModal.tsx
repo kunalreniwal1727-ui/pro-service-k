@@ -12,9 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Eye, EyeOff, Sparkles, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { OWNER_EMAIL } from "@/lib/auth";
 import { z } from "zod";
 
-type Mode = "login" | "signup" | "otp";
+type Mode = "login" | "signup" | "otp" | "forgot";
 
 const emailSchema = z.string().trim().email("Enter a valid email").max(255);
 const pwSchema = z.string().min(8, "Password must be at least 8 characters").max(72);
@@ -24,10 +25,12 @@ export function AuthModal({
   open,
   onOpenChange,
   onSuccess,
+  adminOnly = false,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onSuccess?: () => void;
+  adminOnly?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>("login");
   const [showPw, setShowPw] = useState(false);
@@ -118,6 +121,25 @@ export function AuthModal({
     reset();
   };
 
+  const handleAdminPasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(OWNER_EMAIL, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) {
+        toast.error("Unable to send a reset link right now. Please try again later.");
+        return;
+      }
+      toast.success("If the Admin account is registered, a reset link has been sent.");
+    } catch {
+      toast.error("Unable to send a reset link right now. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset(); }}>
       <DialogContent className="sm:max-w-md rounded-3xl p-0 overflow-hidden border-border">
@@ -131,24 +153,51 @@ export function AuthModal({
             </button>
           )}
           <div className="mx-auto w-12 h-12 grid place-items-center bg-white/15 rounded-2xl mb-3">
-            {mode === "otp" ? <CheckCircle2 className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
+            {mode === "otp" || mode === "forgot" ? <CheckCircle2 className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
           </div>
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold text-white">
-              {mode === "login" ? "Welcome back" : mode === "signup" ? "Join ProService" : "Verify your email"}
+              {mode === "forgot"
+                ? "Reset Admin password"
+                : mode === "login"
+                  ? adminOnly ? "Admin sign in" : "Welcome back"
+                  : mode === "signup" ? "Join ProService" : "Verify your email"}
             </DialogTitle>
             <DialogDescription className="text-white/80">
-              {mode === "login"
-                ? "Sign in to continue"
-                : mode === "signup"
-                  ? "Create your account in seconds"
-                  : `Enter the 6-digit code sent to ${email}`}
+              {mode === "forgot"
+                ? "A secure reset link will be sent to the existing Admin email."
+                : mode === "login"
+                  ? adminOnly ? "Sign in to the owner portal" : "Sign in to continue"
+                  : mode === "signup"
+                    ? "Create your account in seconds"
+                    : `Enter the 6-digit code sent to ${email}`}
             </DialogDescription>
           </DialogHeader>
         </div>
 
         <div className="p-6">
-          {mode === "otp" ? (
+          {mode === "forgot" ? (
+            <form onSubmit={handleAdminPasswordReset} className="space-y-4">
+              <p className="text-sm text-muted-foreground text-center">
+                Reset links are sent only to the registered Admin account.
+              </p>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+              >
+                {loading ? "Sending…" : "Send reset link"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setMode("login")}
+                className="w-full"
+              >
+                Back to Admin sign in
+              </Button>
+            </form>
+          ) : mode === "otp" ? (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <Input
                 value={otp}
@@ -219,15 +268,27 @@ export function AuthModal({
               </div>
 
               {mode === "login" && (
-                <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                    className="accent-primary"
-                  />
-                  Remember me
-                </label>
+                <div className="flex items-center justify-between gap-3">
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                      className="accent-primary"
+                    />
+                    Remember me
+                  </label>
+                  {adminOnly && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-xs"
+                      onClick={() => setMode("forgot")}
+                    >
+                      Forgot Password?
+                    </Button>
+                  )}
+                </div>
               )}
 
               <Button
@@ -240,7 +301,7 @@ export function AuthModal({
             </form>
           )}
 
-          {mode !== "otp" && (
+          {mode !== "otp" && mode !== "forgot" && !adminOnly && (
             <p className="text-center text-sm text-muted-foreground mt-4">
               {mode === "login" ? "New here?" : "Already have an account?"}{" "}
               <button

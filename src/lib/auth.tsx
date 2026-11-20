@@ -19,7 +19,7 @@ interface AuthState {
 }
 
 const AuthCtx = createContext<AuthState | null>(null);
-const OWNER_EMAIL = "kunal17@gmail.com";
+export const OWNER_EMAIL = "kunal17@gmail.com";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
