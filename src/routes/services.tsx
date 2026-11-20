@@ -16,6 +16,16 @@ type ServicesSearch = { q?: string; cat?: string };
 
 export const Route = createFileRoute("/services")({
   component: Services,
+  head: () => ({
+    meta: [
+      { title: "Find Home Services Near You | ProService" },
+      { name: "description", content: "Browse available home-service professionals, compare profiles, and find the right service for your needs." },
+      { property: "og:title", content: "Find Home Services Near You | ProService" },
+      { property: "og:description", content: "Browse available home-service professionals, compare profiles, and find the right service for your needs." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   validateSearch: (s: Record<string, unknown>): ServicesSearch => ({
     q: typeof s.q === "string" ? s.q : undefined,
     cat: typeof s.cat === "string" ? s.cat : undefined,

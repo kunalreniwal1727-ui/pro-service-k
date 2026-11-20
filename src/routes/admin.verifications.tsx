@@ -10,6 +10,16 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin/verifications")({
   component: VerificationsPage,
+  head: () => ({
+    meta: [
+      { title: "Professional Verification | ProService Admin" },
+      { name: "description", content: "Review professional identity submissions and verification-update requests in ProService." },
+      { property: "og:title", content: "Professional Verification | ProService Admin" },
+      { property: "og:description", content: "Review professional identity submissions and verification-update requests in ProService." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 type Pro = {

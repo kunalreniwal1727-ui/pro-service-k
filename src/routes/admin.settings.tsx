@@ -8,6 +8,16 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
+  head: () => ({
+    meta: [
+      { title: "Platform Settings | ProService Admin" },
+      { name: "description", content: "Manage owner-account settings and platform data controls for ProService." },
+      { property: "og:title", content: "Platform Settings | ProService Admin" },
+      { property: "og:description", content: "Manage owner-account settings and platform data controls for ProService." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 type CleanFlags = {

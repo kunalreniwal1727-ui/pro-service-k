@@ -24,7 +24,19 @@ import { Footer } from "@/components/Footer";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/become-pro")({ component: BecomePro });
+export const Route = createFileRoute("/become-pro")({
+  component: BecomePro,
+  head: () => ({
+    meta: [
+      { title: "Become a Professional | ProService" },
+      { name: "description", content: "Create a professional profile, submit identity verification, and connect with customers through ProService." },
+      { property: "og:title", content: "Become a Professional | ProService" },
+      { property: "og:description", content: "Create a professional profile, submit identity verification, and connect with customers through ProService." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
 
 const STEPS = ["Basic info", "Expertise", "Profile", "Identity"];
 type IdType = "aadhaar" | "voter";

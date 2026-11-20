@@ -22,6 +22,16 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
   component: AdminLayout,
+  head: () => ({
+    meta: [
+      { title: "Admin Portal | ProService" },
+      { name: "description", content: "Manage the ProService marketplace, platform operations, and owner settings." },
+      { property: "og:title", content: "Admin Portal | ProService" },
+      { property: "og:description", content: "Manage the ProService marketplace, platform operations, and owner settings." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean };

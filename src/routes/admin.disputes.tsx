@@ -14,7 +14,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/disputes")({ component: AdminDisputes });
+export const Route = createFileRoute("/admin/disputes")({
+  component: AdminDisputes,
+  head: () => ({
+    meta: [
+      { title: "Dispute Management | ProService Admin" },
+      { name: "description", content: "Review customer reports and manage dispute resolutions in the ProService owner portal." },
+      { property: "og:title", content: "Dispute Management | ProService Admin" },
+      { property: "og:description", content: "Review customer reports and manage dispute resolutions in the ProService owner portal." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
 
 const STATUS_TONE: Record<DisputeStatus, string> = {
   open: "bg-amber-500/15 text-amber-300 border-amber-500/30",

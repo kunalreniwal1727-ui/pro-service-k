@@ -7,6 +7,7 @@ import {
   useLocation,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/Navbar";
@@ -38,7 +39,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
 
@@ -90,8 +91,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "ProService — Premium home services, booked in seconds" },
       { name: "description", content: "HomeFlow Pro is a premium web app for booking home services, connecting users with trusted professionals." },
       { name: "twitter:description", content: "HomeFlow Pro is a premium web app for booking home services, connecting users with trusted professionals." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ba765d54-e6e9-4b5d-8a06-8c0c7675b560/id-preview-6a84406a--f25dda43-0a69-4366-b913-2c22d75667d5.lovable.app-1778589507645.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ba765d54-e6e9-4b5d-8a06-8c0c7675b560/id-preview-6a84406a--f25dda43-0a69-4366-b913-2c22d75667d5.lovable.app-1778589507645.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

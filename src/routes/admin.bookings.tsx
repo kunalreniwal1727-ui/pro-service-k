@@ -5,6 +5,16 @@ import { CalendarDays } from "lucide-react";
 
 export const Route = createFileRoute("/admin/bookings")({
   component: BookingsPage,
+  head: () => ({
+    meta: [
+      { title: "Booking Management | ProService Admin" },
+      { name: "description", content: "Review and manage marketplace bookings from the ProService owner portal." },
+      { property: "og:title", content: "Booking Management | ProService Admin" },
+      { property: "og:description", content: "Review and manage marketplace bookings from the ProService owner portal." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 type B = {

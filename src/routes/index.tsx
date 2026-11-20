@@ -12,7 +12,19 @@ import { useProfessionalsQuery } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  component: Home,
+  head: () => ({
+    meta: [
+      { title: "Trusted Home Services at Your Doorstep | ProService" },
+      { name: "description", content: "Find and book trusted home-service professionals for cleaning, plumbing, salon, repairs, and more." },
+      { property: "og:title", content: "Trusted Home Services at Your Doorstep | ProService" },
+      { property: "og:description", content: "Find and book trusted home-service professionals for cleaning, plumbing, salon, repairs, and more." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
 
 function Home() {
   const { user } = useAuth();

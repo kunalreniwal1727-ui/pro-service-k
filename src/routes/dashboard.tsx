@@ -22,12 +22,28 @@ import { ProEditor } from "@/components/ProEditor";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
-  validateSearch: (s: Record<string, unknown>) => ({
-    payment: typeof s.payment === "string" ? (s.payment as "success" | "cancel") : undefined,
-    type: typeof s.type === "string" ? (s.type as "remaining") : undefined,
-    bid: typeof s.bid === "string" ? s.bid : undefined,
+  head: () => ({
+    meta: [
+      { title: "Your Dashboard | ProService" },
+      { name: "description", content: "Manage your ProService bookings, notifications, professional profile, and account settings." },
+      { property: "og:title", content: "Your Dashboard | ProService" },
+      { property: "og:description", content: "Manage your ProService bookings, notifications, professional profile, and account settings." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  validateSearch: (s: Record<string, unknown>): DashboardSearch => ({
+    ...(s.payment === "success" || s.payment === "cancel" ? { payment: s.payment } : {}),
+    ...(s.type === "remaining" ? { type: s.type } : {}),
+    ...(typeof s.bid === "string" ? { bid: s.bid } : {}),
   }),
 });
+
+type DashboardSearch = {
+  payment?: "success" | "cancel";
+  type?: "remaining";
+  bid?: string;
+};
 
 function Dashboard() {
   const { user, profile } = useAuth();

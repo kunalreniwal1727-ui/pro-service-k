@@ -6,6 +6,16 @@ import { Bell } from "lucide-react";
 
 export const Route = createFileRoute("/admin/notifications")({
   component: NotificationsPage,
+  head: () => ({
+    meta: [
+      { title: "Admin Notifications | ProService" },
+      { name: "description", content: "View platform notifications and operational alerts for the ProService owner account." },
+      { property: "og:title", content: "Admin Notifications | ProService" },
+      { property: "og:description", content: "View platform notifications and operational alerts for the ProService owner account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 function NotificationsPage() {

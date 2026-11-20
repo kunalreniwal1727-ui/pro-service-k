@@ -6,6 +6,16 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/users")({
   component: UsersPage,
+  head: () => ({
+    meta: [
+      { title: "User Management | ProService Admin" },
+      { name: "description", content: "Review customer and professional account records in the ProService owner portal." },
+      { property: "og:title", content: "User Management | ProService Admin" },
+      { property: "og:description", content: "Review customer and professional account records in the ProService owner portal." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 type Row = {

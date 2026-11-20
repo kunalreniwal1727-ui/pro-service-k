@@ -5,6 +5,16 @@ import { Users, ShieldCheck, CalendarDays, IndianRupee, Clock, TrendingUp } from
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
+  head: () => ({
+    meta: [
+      { title: "Marketplace Overview | ProService Admin" },
+      { name: "description", content: "Review live marketplace users, professional approvals, bookings, and revenue." },
+      { property: "og:title", content: "Marketplace Overview | ProService Admin" },
+      { property: "og:description", content: "Review live marketplace users, professional approvals, bookings, and revenue." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 function AdminDashboard() {
