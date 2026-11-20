@@ -1,1 +1,2 @@
 - Admin identity is based on the protected `user_roles` table, not a hardcoded email; owner bootstrap must require verified identity and persist a one-time completion state so the old account cannot reclaim access.
+- Keep the homepage promotional carousel in a focused component, using existing Embla primitives and CDN asset pointers, so slide behavior and image delivery stay isolated.

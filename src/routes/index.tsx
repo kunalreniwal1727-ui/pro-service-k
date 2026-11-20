@@ -8,6 +8,7 @@ import { BookingModal } from "@/components/BookingModal";
 import { ProDetailModal } from "@/components/ProDetailModal";
 import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
+import { PromoCarousel } from "@/components/PromoCarousel";
 import { useProfessionalsQuery } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -121,6 +122,8 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <PromoCarousel />
 
       <section className="max-w-6xl mx-auto px-6 mt-4">
         <div className="flex items-end justify-between mb-6">

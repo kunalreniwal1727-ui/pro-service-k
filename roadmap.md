@@ -9,7 +9,7 @@
 - [x] Confirm the reported entry file and `navItems` prop are absent; the current build passes.
 - [x] Verify current `src/lib/utils.ts` has no React or `navItems` reference; the reported error is stale for this source.
 - [x] Confirm the reported `src/pages/NotFound.tsx` is absent; the active not-found route uses no `useState`, and the preview build passes.
-- [ ] Add the four-banner homepage carousel from the uploaded brief, preserving current app features and navigation.
-- [ ] Verify carousel controls, CTA destinations, and responsive presentation.
+- [x] Add the four-banner homepage carousel from the uploaded brief, preserving current app features and navigation.
+- [x] Verify carousel controls, CTA destinations, and responsive presentation.
 - [x] Confirm the reported `src/main.tsx` TypeScript error is not from this project’s active entry structure.
 - [x] Confirm the reported `src/App.tsx` TypeScript error is not from this project; that file is absent.
