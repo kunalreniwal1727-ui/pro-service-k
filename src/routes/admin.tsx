@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { AuthModal } from "@/components/AuthModal";
 import {
   LayoutDashboard,
   Users,
@@ -62,7 +63,7 @@ function AdminLayout() {
 
   // Once auth is hydrated, kick non-admins out
   useEffect(() => {
-    if (!loading && (!session || !isAdmin)) {
+    if (!loading && session && !isAdmin) {
       const t = setTimeout(() => navigate({ to: "/" }), 1500);
       return () => clearTimeout(t);
     }
@@ -75,6 +76,15 @@ function AdminLayout() {
           <span className="w-6 h-6 rounded-full border-2 border-border border-t-violet-400 animate-spin" />
           Verifying admin access…
         </div>
+      </div>
+    );
+  }
+
+  if (!loading && !session) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-surface px-6 text-center text-sm text-muted-foreground">
+        <p>Admin sign-in required.</p>
+        <AuthModal open onOpenChange={() => {}} adminOnly />
       </div>
     );
   }
