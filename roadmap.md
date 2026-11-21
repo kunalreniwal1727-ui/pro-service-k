@@ -4,7 +4,7 @@
 - [x] Integrate customer rewards into dashboard and booking price breakdown without advance payments.
 - [x] Add secured Admin configuration, campaigns, account controls, and audited adjustments.
 - [x] Verify 20 rewards rules and nine existing privacy checks; exercise a discounted booking through professional acceptance, OTP, completion, and a persisted customer wallet on mobile.
-- [ ] Verify owner-authorized configuration changes, audited adjustments, and campaigns end-to-end — requires the existing owner to sign in; current account lacks owner privileges and session minting is unavailable. No extra Admin was created.
+- [ ] Verify owner-authorized configuration changes, audited adjustments, and campaigns end-to-end — the signed-in account is not an Admin and `/admin` redirects home; requires the existing owner account. No privileges or ownership were changed.
 
 - [x] Fix the six selected scan findings: private profiles, public review/package scope, and public file listings; nine live privacy tests pass and guest reviews/photos plus signed-in account access are verified. Public reviewer name/photo projection is intentional, with no private contact fields.
 - [x] Check the latest reported undefined `isOpen` error: `src/pages/Index.tsx` is absent, and the active homepage uses explicitly initialized state; the preview build passes.
