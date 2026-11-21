@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,11 +53,11 @@ export function RatingBreakdown({ reviews }: { reviews: Review[] }) {
   const topRated = total >= 5 && avg >= 4.5;
 
   return (
-    <div className="rounded-3xl border border-border bg-gradient-to-br from-card to-secondary/40 p-5 shadow-soft">
+    <div className="review-summary p-5">
       <div className="flex flex-wrap items-end gap-6">
         <div>
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-bold tracking-tight">
+            <span className="text-4xl font-bold tracking-normal">
               {total ? avg.toFixed(1) : "—"}
             </span>
             <span className="text-sm text-muted-foreground">/ 5</span>
@@ -66,7 +67,7 @@ export function RatingBreakdown({ reviews }: { reviews: Review[] }) {
               <Star
                 key={n}
                 className={`w-4 h-4 ${
-                  n <= Math.round(avg) ? "fill-amber-500 text-amber-500" : "text-muted-foreground/30"
+                  n <= Math.round(avg) ? "fill-warning text-warning-foreground" : "text-muted-foreground/30"
                 }`}
               />
             ))}
@@ -75,7 +76,7 @@ export function RatingBreakdown({ reviews }: { reviews: Review[] }) {
             {total} verified review{total === 1 ? "" : "s"}
           </p>
           {topRated && (
-            <span className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wide text-amber-700 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
+            <span className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-normal text-warning-foreground bg-warning border border-warning px-2 py-0.5 rounded-full">
               <Award className="w-3 h-3" /> Top Rated Professional
             </span>
           )}
@@ -88,7 +89,7 @@ export function RatingBreakdown({ reviews }: { reviews: Review[] }) {
                 <span className="w-6 text-muted-foreground tabular-nums">{b.n}★</span>
                 <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all"
+                    className="h-full bg-warning transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -123,7 +124,7 @@ export function ReviewsList({
   }, [reviews, sort]);
 
   if (isLoading) {
-    return <div className="h-32 rounded-3xl bg-muted animate-pulse" />;
+    return <div className="h-32 rounded-lg bg-muted animate-pulse" />;
   }
 
   return (
@@ -131,7 +132,7 @@ export function ReviewsList({
       {showBreakdown && <RatingBreakdown reviews={reviews} />}
 
       {reviews.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border bg-card/60 p-10 text-center text-sm text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-border bg-card/60 p-10 text-center text-sm text-muted-foreground">
           No verified reviews yet. Be the first to book and review.
         </div>
       ) : (
@@ -144,7 +145,7 @@ export function ReviewsList({
               ["lowest", "Lowest"],
               ["photos", "With photos"],
             ] as [SortKey, string][]).map(([k, label]) => (
-              <button
+              <Button variant="ghost"
                 key={k}
                 onClick={() => setSort(k)}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
@@ -154,13 +155,13 @@ export function ReviewsList({
                 }`}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
 
           <div className="space-y-3">
             {sorted.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-center text-xs text-muted-foreground">
+              <div className="rounded-lg border border-dashed border-border bg-card/60 p-6 text-center text-xs text-muted-foreground">
                 No reviews match this filter.
               </div>
             ) : (
@@ -175,15 +176,15 @@ export function ReviewsList({
       {lightbox && (
         <div
           onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm grid place-items-center p-6 animate-in fade-in"
+          className="fixed inset-0 z-[100] bg-overlay backdrop-blur-sm grid place-items-center p-6 animate-in fade-in"
         >
-          <button
-            className="absolute top-5 right-5 w-10 h-10 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+          <Button variant="ghost"
+            className="absolute top-5 right-5 w-10 h-10 grid place-items-center rounded-full bg-secondary text-foreground hover:bg-secondary"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
-          </button>
-          <img src={lightbox} alt="" className="max-h-[85vh] max-w-full rounded-2xl shadow-2xl" />
+          </Button>
+          <img src={lightbox} alt="" className="max-h-[85vh] max-w-full rounded-lg shadow-2xl" />
         </div>
       )}
     </div>
@@ -200,23 +201,23 @@ function ReviewCard({
   const name = review.customer?.name ?? "Customer";
   const avatar = review.customer?.avatar_url;
   return (
-    <div className="group rounded-3xl border border-border bg-card/70 backdrop-blur-xl p-5 shadow-soft hover:shadow-float hover:-translate-y-0.5 transition-all duration-300">
+    <div className="review-row">
       <div className="flex items-start gap-3.5">
         {avatar ? (
           <img
             src={avatar}
             alt={name}
-            className="w-11 h-11 rounded-2xl object-cover shrink-0 ring-2 ring-background shadow-soft"
+            className="w-11 h-11 rounded-lg object-cover shrink-0 ring-2 ring-background shadow-soft"
           />
         ) : (
-          <div className="w-11 h-11 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold shrink-0 shadow-soft">
+          <div className="w-11 h-11 rounded-lg bg-primary text-primary-foreground grid place-items-center font-bold shrink-0 shadow-soft">
             {name.charAt(0).toUpperCase()}
           </div>
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-semibold text-sm">{name}</p>
-            <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wide text-success bg-success/10 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-normal text-success bg-success/10 px-2 py-0.5 rounded-full">
               <ShieldCheck className="w-3 h-3" /> Verified service
             </span>
           </div>
@@ -226,7 +227,7 @@ function ReviewCard({
                 <Star
                   key={n}
                   className={`w-3.5 h-3.5 ${
-                    n <= review.rating ? "fill-amber-500 text-amber-500" : "text-muted-foreground/30"
+                    n <= review.rating ? "fill-warning text-warning-foreground" : "text-muted-foreground/30"
                   }`}
                 />
               ))}
@@ -252,17 +253,17 @@ function ReviewCard({
           )}
           {review.photos.length > 0 && (
             <div className="mt-3">
-              <div className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wide text-muted-foreground mb-1.5">
+              <div className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-normal text-muted-foreground mb-1.5">
                 <Camera className="w-3 h-3" /> {review.photos.length} photo
                 {review.photos.length === 1 ? "" : "s"}
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {review.photos.map((p, i) => (
-                  <button
+                  <Button variant="ghost"
                     key={i}
                     type="button"
                     onClick={() => onOpenPhoto(p)}
-                    className="aspect-square rounded-xl overflow-hidden border border-border block group/img"
+                    className="aspect-square rounded-lg overflow-hidden border border-border block group/img"
                   >
                     <img
                       src={p}
@@ -270,7 +271,7 @@ function ReviewCard({
                       loading="lazy"
                       className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-300"
                     />
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

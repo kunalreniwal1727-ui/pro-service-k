@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,21 +76,21 @@ function UsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
-        <p className="text-sm text-white/50 mt-1">All registered accounts on the platform.</p>
+        <h1 className="text-2xl font-bold tracking-normal">Users</h1>
+        <p className="text-sm text-muted-foreground mt-1">All registered accounts on the platform.</p>
       </div>
 
-      <div className="rounded-2xl border border-white/[0.06] bg-[#101019] overflow-x-auto">
+      <div className="rounded-lg border border-border bg-surface overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-white/40 text-sm">Loading…</div>
+          <div className="p-12 text-center text-muted-foreground text-sm">Loading…</div>
         ) : !data?.length ? (
           <div className="p-12 text-center">
-            <UsersIcon className="w-10 h-10 text-white/20 mx-auto mb-3" />
-            <p className="text-white/50 text-sm">No users yet.</p>
+            <UsersIcon className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground text-sm">No users yet.</p>
           </div>
         ) : (
-          <table className="w-full text-sm min-w-[760px]">
-            <thead className="text-left text-[11px] uppercase tracking-wider text-white/40 border-b border-white/[0.06]">
+          <table className="w-full text-sm ">
+            <thead className="text-left text-[11px] uppercase tracking-normalr text-muted-foreground border-b border-border">
               <tr>
                 <th className="px-5 py-3">Name</th>
                 <th className="px-5 py-3">Email</th>
@@ -106,23 +107,23 @@ function UsersPage() {
               {data.map((u) => (
                 <tr
                   key={u.id}
-                  className="border-b border-white/[0.04] hover:bg-white/[0.02] transition"
+                  className="border-b border-border hover:bg-secondary transition"
                 >
-                  <td className="px-5 py-3 font-medium">{u.name || "—"}</td>
-                  <td className="px-5 py-3 text-white/70">{u.email || "—"}</td>
-                  <td className="px-5 py-3 text-white/70">{u.phone || "—"}</td>
-                  <td className="px-5 py-3 text-white/70">{u.city || "—"}</td>
-                  <td className="px-5 py-3">
+                  <td data-label="Name" className="px-5 py-3 font-medium">{u.name || "—"}</td>
+                  <td data-label="Email" className="px-5 py-3 text-muted-foreground">{u.email || "—"}</td>
+                  <td data-label="Phone" className="px-5 py-3 text-muted-foreground">{u.phone || "—"}</td>
+                  <td data-label="City" className="px-5 py-3 text-muted-foreground">{u.city || "—"}</td>
+                  <td data-label="Roles" className="px-5 py-3">
                     <div className="flex gap-1">
                       {u.roles.map((r) => (
                         <span
                           key={r}
-                          className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                          className={`text-[10px] uppercase tracking-normalr px-1.5 py-0.5 rounded ${
                             r === "admin"
-                              ? "bg-violet-500/15 text-violet-200 border border-violet-500/20"
+                              ? "bg-primary/15 text-primary border border-primary/20"
                               : r === "professional"
-                                ? "bg-emerald-500/15 text-emerald-200 border border-emerald-500/20"
-                                : "bg-white/[0.05] text-white/60 border border-white/[0.08]"
+                                ? "bg-success/15 text-success border border-success/20"
+                                : "bg-secondary text-muted-foreground border border-border"
                           }`}
                         >
                           {r}
@@ -130,29 +131,29 @@ function UsersPage() {
                       ))}
                     </div>
                   </td>
-                  <td className="px-5 py-3 text-white/70">{u.bookings}</td>
-                  <td className="px-5 py-3 text-white/50 text-xs">
+                  <td data-label="Bookings" className="px-5 py-3 text-muted-foreground">{u.bookings}</td>
+                  <td data-label="Joined" className="px-5 py-3 text-muted-foreground text-xs">
                     {new Date(u.created_at).toLocaleDateString()}
                   </td>
-                  <td className="px-5 py-3">
+                  <td data-label="Status" className="px-5 py-3">
                     {u.suspended ? (
-                      <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-red-500/15 text-red-200 border border-red-500/20">
+                      <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-destructive/15 text-destructive border border-destructive/20">
                         Suspended
                       </span>
                     ) : (
-                      <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-500/20">
+                      <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-success/15 text-success border border-success/20">
                         Active
                       </span>
                     )}
                   </td>
-                  <td className="px-5 py-3 text-right">
-                    <button
+                  <td data-label="Action" className="px-5 py-3 text-right">
+                    <Button variant="ghost"
                       onClick={() => suspendMut.mutate({ id: u.id, suspended: !u.suspended })}
                       disabled={suspendMut.isPending}
                       className={`text-xs px-2.5 py-1 rounded-md border transition ${
                         u.suspended
-                          ? "bg-emerald-500/10 text-emerald-200 border-emerald-500/20 hover:bg-emerald-500/20"
-                          : "bg-red-500/10 text-red-200 border-red-500/20 hover:bg-red-500/20"
+                          ? "bg-success/10 text-success border-success/20 hover:bg-success/20"
+                          : "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
                       }`}
                     >
                       {u.suspended ? (
@@ -166,7 +167,7 @@ function UsersPage() {
                           Suspend
                         </>
                       )}
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}

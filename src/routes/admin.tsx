@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   createFileRoute,
   Link,
@@ -69,9 +70,9 @@ function AdminLayout() {
 
   if (loading && !timedOut) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#0a0a0f] text-white/70 text-sm">
+      <div className="min-h-screen grid place-items-center bg-surface text-muted-foreground text-sm">
         <div className="flex flex-col items-center gap-3">
-          <span className="w-6 h-6 rounded-full border-2 border-white/20 border-t-violet-400 animate-spin" />
+          <span className="w-6 h-6 rounded-full border-2 border-border border-t-violet-400 animate-spin" />
           Verifying admin access…
         </div>
       </div>
@@ -80,15 +81,15 @@ function AdminLayout() {
 
   if (!session || !isAdmin || timedOut) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#0a0a0f] text-white px-6">
-        <div className="max-w-sm w-full text-center rounded-2xl border border-white/10 bg-[#101019] p-8">
-          <div className="w-12 h-12 mx-auto rounded-xl bg-amber-500/15 text-amber-300 grid place-items-center mb-4">
+      <div className="min-h-screen grid place-items-center bg-surface text-foreground px-6">
+        <div className="max-w-sm w-full text-center rounded-lg border border-border bg-surface p-8">
+          <div className="w-12 h-12 mx-auto rounded-lg bg-warning/15 text-warning-foreground grid place-items-center mb-4">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <h1 className="text-lg font-semibold">
             {timedOut ? "Unable to verify admin access." : !session ? "Admin sign-in required" : "Access denied"}
           </h1>
-          <p className="text-sm text-white/50 mt-2">
+          <p className="text-sm text-muted-foreground mt-2">
             {!session
               ? "Sign in with the platform owner account to access the admin portal."
               : !isAdmin
@@ -96,18 +97,18 @@ function AdminLayout() {
               : "Please refresh and try again."}
           </p>
           <div className="flex gap-2 mt-6">
-            <button
+            <Button variant="ghost"
               onClick={() => (window.location.href = "/")}
-              className="flex-1 h-10 rounded-lg bg-white/5 hover:bg-white/10 text-sm border border-white/10"
+              className="flex-1 h-10 rounded-lg bg-secondary hover:bg-secondary text-sm border border-border"
             >
               Go home
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => window.location.reload()}
-              className="flex-1 h-10 rounded-lg bg-violet-500 hover:bg-violet-600 text-sm font-medium"
+              className="flex-1 h-10 rounded-lg bg-primary hover:bg-primary text-sm font-medium"
             >
               Retry
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -115,16 +116,16 @@ function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white flex">
+    <div className="min-h-screen bg-surface text-foreground flex">
       {/* Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col border-r border-white/5 bg-[#0d0d14] sticky top-0 h-screen">
-        <div className="p-5 border-b border-white/5">
+      <aside className="hidden md:flex w-64 flex-col border-r border-border bg-surface sticky top-0 h-screen">
+        <div className="p-5 border-b border-border">
           <Link to="/" className="flex items-center gap-2 font-bold">
-            <span className="grid place-items-center w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500">
+            <span className="grid place-items-center w-8 h-8 rounded-lg bg-primary">
               <Sparkles className="w-4 h-4" />
             </span>
             <span>ProService</span>
-            <span className="ml-auto text-[10px] uppercase tracking-wider text-violet-300/80 bg-violet-500/10 px-2 py-0.5 rounded-full border border-violet-500/20">
+            <span className="ml-auto text-[10px] uppercase tracking-normalr text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
               Admin
             </span>
           </Link>
@@ -143,8 +144,8 @@ function AdminLayout() {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all",
                   active
-                    ? "bg-white/[0.07] text-white border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
-                    : "text-white/60 hover:text-white hover:bg-white/[0.04]",
+                    ? "bg-secondary text-foreground border border-border shadow-soft"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary",
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -154,39 +155,39 @@ function AdminLayout() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-white/5">
-          <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-white/[0.03]">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 grid place-items-center text-xs font-bold">
+        <div className="p-3 border-t border-border">
+          <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-secondary">
+            <div className="w-8 h-8 rounded-full bg-primary grid place-items-center text-xs font-bold">
               {(profile?.name ?? "A").charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold truncate">{profile?.name ?? "Admin"}</p>
-              <p className="text-[10px] text-violet-300/80">Platform Owner</p>
+              <p className="text-[10px] text-primary">Platform Owner</p>
             </div>
-            <button
+            <Button variant="ghost"
               onClick={() => {
                 signOut();
                 navigate({ to: "/" });
               }}
-              className="text-white/50 hover:text-white p-1.5 rounded hover:bg-white/5"
+              className="text-muted-foreground hover:text-foreground p-1.5 rounded hover:bg-secondary"
               title="Sign out"
             >
               <LogOut className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           </div>
         </div>
       </aside>
 
       {/* Main */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-14 border-b border-white/5 bg-[#0d0d14]/60 backdrop-blur sticky top-0 z-10 flex items-center justify-between px-6">
-          <h2 className="text-sm font-semibold text-white/80">
+        <header className="h-14 border-b border-border bg-surface backdrop-blur sticky top-0 z-10 flex items-center justify-between px-6">
+          <h2 className="text-sm font-semibold text-muted-foreground">
             {NAV.find((n) =>
               n.exact ? location.pathname === n.to : location.pathname.startsWith(n.to),
             )?.label ?? "Admin"}
           </h2>
-          <div className="flex items-center gap-2 text-[11px] text-emerald-300/90">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="flex items-center gap-2 text-[11px] text-success">
+            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             Secure session active
           </div>
         </header>

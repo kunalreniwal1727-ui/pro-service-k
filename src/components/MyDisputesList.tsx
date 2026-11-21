@@ -8,8 +8,8 @@ import {
 import { AlertTriangle, Clock, ShieldCheck, XCircle, FileText } from "lucide-react";
 
 const STATUS_TONE = {
-  open: "bg-amber-500/15 text-amber-600 border-amber-500/30",
-  under_review: "bg-blue-500/15 text-blue-600 border-blue-500/30",
+  open: "bg-warning/15 text-warning-foreground border-warning/30",
+  under_review: "bg-primary/15 text-primary border-primary/30",
   resolved: "bg-success/15 text-success border-success/30",
   rejected: "bg-muted text-muted-foreground border-border",
 } as const;
@@ -40,11 +40,11 @@ export function useMyDisputes(userId: string | undefined) {
 export function MyDisputesList({ userId }: { userId: string }) {
   const { data: disputes = [], isLoading } = useMyDisputes(userId);
 
-  if (isLoading) return <div className="h-32 rounded-2xl bg-muted animate-pulse" />;
+  if (isLoading) return <div className="h-32 rounded-lg bg-muted animate-pulse" />;
 
   if (disputes.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+      <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
         <ShieldCheck className="w-8 h-8 mx-auto text-muted-foreground" />
         <p className="mt-3 font-medium">No reports filed</p>
         <p className="text-sm text-muted-foreground">
@@ -62,14 +62,14 @@ export function MyDisputesList({ userId }: { userId: string }) {
         return (
           <div
             key={d.id}
-            className="rounded-2xl border border-border bg-card/80 backdrop-blur p-5 shadow-soft"
+            className="rounded-lg border border-border bg-card/80 backdrop-blur p-5 shadow-soft"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="font-bold">{cat}</p>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wide px-2 py-0.5 rounded-full border ${STATUS_TONE[d.status]}`}
+                    className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-normal px-2 py-0.5 rounded-full border ${STATUS_TONE[d.status]}`}
                   >
                     <Icon className="w-3 h-3" />
                     {DISPUTE_STATUS_LABELS[d.status]}
@@ -94,16 +94,16 @@ export function MyDisputesList({ userId }: { userId: string }) {
             )}
 
             {d.admin_notes && (
-              <div className="mt-3 rounded-xl bg-blue-500/5 border border-blue-500/20 p-3">
-                <p className="text-[10px] uppercase font-bold text-blue-600 tracking-wide">
+              <div className="mt-3 rounded-lg bg-primary/5 border border-primary/20 p-3">
+                <p className="text-[10px] uppercase font-bold text-primary tracking-normal">
                   Support team note
                 </p>
                 <p className="text-sm mt-1">{d.admin_notes}</p>
               </div>
             )}
             {d.resolution && (
-              <div className="mt-2 rounded-xl bg-success/5 border border-success/20 p-3">
-                <p className="text-[10px] uppercase font-bold text-success tracking-wide">
+              <div className="mt-2 rounded-lg bg-success/5 border border-success/20 p-3">
+                <p className="text-[10px] uppercase font-bold text-success tracking-normal">
                   Resolution
                 </p>
                 <p className="text-sm mt-1">{d.resolution}</p>

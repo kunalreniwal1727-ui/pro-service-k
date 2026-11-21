@@ -45,28 +45,28 @@ const FLAG_LABELS: { key: keyof CleanFlags; label: string; desc: string }[] = [
 function SettingsPage() {
   const { profile, user } = useAuth();
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Platform settings</h1>
-        <p className="text-sm text-white/50 mt-1">Owner account, security session, and data cleanup.</p>
+        <h1 className="text-2xl font-bold tracking-normal">Platform settings</h1>
+        <p className="text-sm text-muted-foreground mt-1">Owner account, security session, and data cleanup.</p>
       </div>
 
-      <div className="rounded-2xl border border-white/[0.06] bg-[#101019] p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 grid place-items-center text-lg font-bold">
+      <div className="rounded-lg border border-border bg-surface p-6 space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-12 h-12 rounded-lg bg-primary grid place-items-center text-lg font-bold">
             {(profile?.name ?? "A").charAt(0).toUpperCase()}
           </div>
           <div>
             <p className="font-semibold">{profile?.name ?? "Admin"}</p>
-            <p className="text-xs text-white/50">{user?.email}</p>
+            <p className="text-xs text-muted-foreground">{user?.email}</p>
           </div>
-          <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-violet-200 bg-violet-500/15 border border-violet-500/20 px-2 py-1 rounded-md">
+          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-normalr text-primary bg-primary/15 border border-primary/20 px-2 py-1 rounded-md">
             <ShieldCheck className="w-3 h-3" />
             Platform Owner
           </span>
         </div>
 
-        <div className="text-xs text-white/50 leading-relaxed border-t border-white/[0.06] pt-4">
+        <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-4">
           Admin access is bound to your verified account and database role. To rotate access,
           change your password from your account settings or update the role assignment in the
           backend.
@@ -156,17 +156,17 @@ function OwnerCredentialSettings() {
   };
 
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-[#101019] p-6 space-y-6">
+    <section className="form-section space-y-6">
       <div>
-        <h2 className="font-semibold text-white">Owner credentials</h2>
-        <p className="mt-1 text-xs text-white/50">
+        <h2 className="font-semibold text-foreground">Owner credentials</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
           Signed in as {user?.email ?? "Admin"}. Email changes require confirmation; password changes require your current password.
         </p>
       </div>
 
       <form onSubmit={updateEmail} className="space-y-3">
         <div className="space-y-2">
-          <Label htmlFor="owner-email-change" className="text-white/80">New email</Label>
+          <Label htmlFor="owner-email-change" className="text-muted-foreground">New email</Label>
           <Input
             id="owner-email-change"
             type="email"
@@ -182,9 +182,9 @@ function OwnerCredentialSettings() {
         </Button>
       </form>
 
-      <form onSubmit={updatePassword} className="space-y-3 border-t border-white/[0.08] pt-5">
+      <form onSubmit={updatePassword} className="space-y-3 border-t border-border pt-5">
         <div className="space-y-2">
-          <Label htmlFor="owner-current-password" className="text-white/80">Current password</Label>
+          <Label htmlFor="owner-current-password" className="text-muted-foreground">Current password</Label>
           <Input
             id="owner-current-password"
             type="password"
@@ -195,7 +195,7 @@ function OwnerCredentialSettings() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="owner-new-password" className="text-white/80">New password</Label>
+          <Label htmlFor="owner-new-password" className="text-muted-foreground">New password</Label>
           <Input
             id="owner-new-password"
             type="password"
@@ -208,7 +208,7 @@ function OwnerCredentialSettings() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="owner-confirm-password" className="text-white/80">Confirm new password</Label>
+          <Label htmlFor="owner-confirm-password" className="text-muted-foreground">Confirm new password</Label>
           <Input
             id="owner-confirm-password"
             type="password"
@@ -258,14 +258,14 @@ function CleanDataPanel() {
 
   return (
     <>
-      <div className="rounded-2xl border border-red-500/20 bg-gradient-to-br from-red-500/[0.06] to-[#101019] p-6 space-y-4">
+      <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-6 space-y-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-red-500/15 text-red-300 grid place-items-center">
+          <div className="w-10 h-10 rounded-lg bg-destructive/15 text-destructive grid place-items-center">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="flex-1">
-            <h2 className="font-semibold text-white">Clean Platform Data</h2>
-            <p className="text-xs text-white/50 mt-0.5">
+            <h2 className="font-semibold text-foreground">Clean Platform Data</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
               Remove testing & demo data before launch. Super-admin accounts and platform settings are always preserved.
             </p>
           </div>
@@ -275,34 +275,34 @@ function CleanDataPanel() {
           {FLAG_LABELS.map(({ key, label, desc }) => (
             <label
               key={key}
-              className={`flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition ${
+              className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition ${
                 flags[key]
-                  ? "border-red-500/40 bg-red-500/10"
-                  : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04]"
+                  ? "border-destructive/40 bg-destructive/10"
+                  : "border-border bg-secondary hover:bg-secondary"
               }`}
             >
               <input
                 type="checkbox"
                 checked={flags[key]}
                 onChange={(e) => setFlags({ ...flags, [key]: e.target.checked })}
-                className="mt-1 accent-red-500"
+                className="mt-1 accent-destructive"
               />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-white">{label}</p>
-                <p className="text-[11px] text-white/50">{desc}</p>
+                <p className="text-sm font-medium text-foreground">{label}</p>
+                <p className="text-[11px] text-muted-foreground">{desc}</p>
               </div>
             </label>
           ))}
         </div>
 
-        <button
+        <Button variant="ghost"
           onClick={() => setConfirmOpen(true)}
           disabled={!anySelected}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-red-500 hover:bg-red-600 disabled:bg-red-500/30 disabled:cursor-not-allowed text-sm font-semibold text-white transition"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-destructive hover:bg-destructive disabled:bg-destructive/30 disabled:cursor-not-allowed text-sm font-semibold text-foreground transition"
         >
           <Trash2 className="w-4 h-4" />
           Delete selected data
-        </button>
+        </Button>
       </div>
 
       {confirmOpen && (
@@ -333,28 +333,28 @@ function ConfirmDeleteModal({
   const armed = secondsLeft === 0;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="max-w-md w-full rounded-2xl border border-red-500/30 bg-[#101019] p-6 shadow-2xl">
-        <div className="w-12 h-12 rounded-xl bg-red-500/15 text-red-300 grid place-items-center mb-4">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-overlay backdrop-blur-sm p-4">
+      <div className="max-w-md w-full rounded-lg border border-destructive/30 bg-surface p-6 shadow-2xl">
+        <div className="w-12 h-12 rounded-lg bg-destructive/15 text-destructive grid place-items-center mb-4">
           <AlertTriangle className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold text-white">Permanently delete platform data?</h3>
-        <p className="text-sm text-white/60 mt-2 leading-relaxed">
+        <h3 className="text-lg font-bold text-foreground">Permanently delete platform data?</h3>
+        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
           This action will permanently delete the selected platform data. This cannot be undone.
           Super-admin accounts and platform settings will be preserved.
         </p>
         <div className="mt-5 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-          <button
+          <Button variant="ghost"
             onClick={onCancel}
             disabled={running}
-            className="h-10 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm text-white disabled:opacity-50"
+            className="h-10 px-4 rounded-lg border border-border bg-secondary hover:bg-secondary text-sm text-foreground disabled:opacity-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             onClick={onConfirm}
             disabled={!armed || running}
-            className="h-10 px-5 rounded-xl bg-red-500 hover:bg-red-600 disabled:bg-red-500/30 disabled:cursor-not-allowed text-sm font-semibold text-white inline-flex items-center justify-center gap-2"
+            className="h-10 px-5 rounded-lg bg-destructive hover:bg-destructive disabled:bg-destructive/30 disabled:cursor-not-allowed text-sm font-semibold text-foreground inline-flex items-center justify-center gap-2"
           >
             {running ? (
               <>
@@ -367,7 +367,7 @@ function ConfirmDeleteModal({
             ) : (
               <>Confirm in {secondsLeft}s</>
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

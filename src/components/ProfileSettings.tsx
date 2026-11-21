@@ -119,7 +119,7 @@ export function ProfileSettings() {
   const cancel = () => setForm(initial);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-soft space-y-6">
+    <div className="form-section space-y-6">
       <div>
         <h2 className="font-semibold text-base">Personal profile</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -139,7 +139,7 @@ export function ProfileSettings() {
           const f = e.dataTransfer.files?.[0];
           if (f) onUpload(f);
         }}
-        className={`flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-dashed transition ${
+        className={`flex flex-col sm:flex-row items-center gap-4 p-4 rounded-lg border border-dashed transition ${
           dragOver ? "border-primary bg-primary/5" : "border-border bg-secondary/30"
         }`}
       >
@@ -147,10 +147,10 @@ export function ProfileSettings() {
           <img
             src={form.avatar_url}
             alt="Profile"
-            className="w-20 h-20 rounded-2xl object-cover border border-border"
+            className="w-20 h-20 rounded-lg object-cover border border-border"
           />
         ) : (
-          <div className="w-20 h-20 rounded-2xl bg-secondary grid place-items-center text-muted-foreground">
+          <div className="w-20 h-20 rounded-lg bg-secondary grid place-items-center text-muted-foreground">
             <Camera className="w-6 h-6" />
           </div>
         )}
@@ -166,7 +166,7 @@ export function ProfileSettings() {
               variant="outline"
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="rounded-xl"
+              className="rounded-lg"
             >
               {uploading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -181,7 +181,7 @@ export function ProfileSettings() {
                 size="sm"
                 variant="ghost"
                 onClick={removePhoto}
-                className="rounded-xl text-destructive hover:text-destructive"
+                className="rounded-lg text-destructive hover:text-destructive"
               >
                 <Trash2 className="w-4 h-4" /> Remove
               </Button>
@@ -208,7 +208,7 @@ export function ProfileSettings() {
           <Input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="rounded-xl h-11 mt-1"
+            className="rounded-lg h-11 mt-1"
             maxLength={80}
           />
         </div>
@@ -217,7 +217,7 @@ export function ProfileSettings() {
           <Input
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className="rounded-xl h-11 mt-1"
+            className="rounded-lg h-11 mt-1"
             placeholder="+91 …"
             maxLength={20}
           />
@@ -227,13 +227,13 @@ export function ProfileSettings() {
           <Input
             value={form.city}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
-            className="rounded-xl h-11 mt-1"
+            className="rounded-lg h-11 mt-1"
             maxLength={60}
           />
         </div>
         <div>
           <Label className="text-xs">Email</Label>
-          <Input value={user?.email ?? ""} disabled className="rounded-xl h-11 mt-1 opacity-60" />
+          <Input value={user?.email ?? ""} disabled className="rounded-lg h-11 mt-1 opacity-60" />
         </div>
       </div>
 
@@ -243,7 +243,7 @@ export function ProfileSettings() {
           rows={2}
           value={form.address}
           onChange={(e) => setForm({ ...form, address: e.target.value })}
-          className="rounded-xl mt-1"
+          className="rounded-lg mt-1"
           placeholder="House / street / area"
           maxLength={300}
         />
@@ -256,7 +256,7 @@ export function ProfileSettings() {
           maxLength={300}
           value={form.bio}
           onChange={(e) => setForm({ ...form, bio: e.target.value })}
-          className="rounded-xl mt-1"
+          className="rounded-lg mt-1"
           placeholder="A short note for professionals about you."
         />
       </div>
@@ -267,7 +267,7 @@ export function ProfileSettings() {
           variant="ghost"
           onClick={cancel}
           disabled={!dirty || saving}
-          className="rounded-xl"
+          className="rounded-lg"
         >
           Cancel
         </Button>
@@ -275,7 +275,7 @@ export function ProfileSettings() {
           type="button"
           onClick={save}
           disabled={!dirty || saving}
-          className="rounded-xl bg-gradient-primary text-primary-foreground"
+          className="rounded-lg bg-primary text-primary-foreground"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           Save changes

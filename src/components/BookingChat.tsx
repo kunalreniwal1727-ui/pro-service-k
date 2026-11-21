@@ -79,7 +79,7 @@ export function BookingChat({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md rounded-3xl p-0 overflow-hidden flex flex-col h-[85vh] sm:h-[600px]">
+      <DialogContent className="sm:max-w-md rounded-lg p-0 overflow-hidden flex flex-col h-[85vh] sm:h-[600px]">
         <DialogHeader className="px-5 py-4 border-b">
           <DialogTitle className="flex items-center gap-2 text-base">
             <MessageCircle className="w-4 h-4 text-primary" /> {title}
@@ -97,9 +97,9 @@ export function BookingChat({
             return (
               <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[78%] rounded-2xl px-3.5 py-2 text-sm shadow-soft ${
+                  className={`max-w-[78%] rounded-lg px-3.5 py-2 text-sm shadow-soft ${
                     mine
-                      ? "bg-gradient-primary text-primary-foreground rounded-br-md"
+                      ? "bg-primary text-primary-foreground rounded-br-md"
                       : "bg-card border border-border rounded-bl-md"
                   }`}
                 >
@@ -116,14 +116,14 @@ export function BookingChat({
         <div className="border-t bg-background">
           <div className="flex gap-1.5 overflow-x-auto px-3 py-2">
             {QUICK_REPLIES.map((q) => (
-              <button
+              <Button variant="ghost"
                 key={q}
                 onClick={() => send(q)}
                 disabled={sending}
                 className="text-xs whitespace-nowrap px-3 py-1.5 rounded-full bg-secondary hover:bg-secondary/70 transition"
               >
                 {q}
-              </button>
+              </Button>
             ))}
           </div>
           <form
@@ -135,9 +135,9 @@ export function BookingChat({
               onChange={(e) => setBody(e.target.value)}
               placeholder="Type a message…"
               maxLength={500}
-              className="rounded-xl"
+              className="rounded-lg"
             />
-            <Button type="submit" disabled={sending || !body.trim()} className="rounded-xl bg-gradient-primary">
+            <Button type="submit" disabled={sending || !body.trim()} className="rounded-lg bg-primary">
               <Send className="w-4 h-4" />
             </Button>
           </form>

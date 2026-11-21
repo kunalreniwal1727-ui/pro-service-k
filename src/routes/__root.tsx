@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -53,7 +55,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
@@ -61,7 +63,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
+          </Button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -79,18 +81,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "ProService — Premium home services, booked in seconds" },
-      {
-        name: "description",
-        content: "Discover trusted home-service professionals near you. Cleaning, plumbing, salon, repairs and more — booked in seconds with ProService.",
-      },
-      { property: "og:title", content: "ProService — Premium home services, booked in seconds" },
-      { property: "og:description", content: "HomeFlow Pro is a premium web app for booking home services, connecting users with trusted professionals." },
+      { title: "ProService — Home services" },
+      { name: "description", content: "Find verified professionals for your home with ProService." },
+      { property: "og:title", content: "ProService — Home services" },
+      { property: "og:description", content: "Find verified professionals for your home with ProService." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "ProService — Premium home services, booked in seconds" },
-      { name: "description", content: "HomeFlow Pro is a premium web app for booking home services, connecting users with trusted professionals." },
-      { name: "twitter:description", content: "HomeFlow Pro is a premium web app for booking home services, connecting users with trusted professionals." },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -98,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
       },
     ],
   }),
@@ -108,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-function RootShell({ children }: { children: React.ReactNode }) {
+function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
@@ -135,7 +131,7 @@ function RootComponent() {
         ) : (
           <div className="min-h-screen flex flex-col bg-background overflow-x-hidden">
             <Navbar />
-            <main className="flex-1 pt-20 pb-28 md:pb-0 w-full max-w-full overflow-x-hidden">
+            <main className="flex-1 pt-[76px] pb-0 w-full max-w-full overflow-x-hidden">
               <Outlet />
             </main>
             <Footer />

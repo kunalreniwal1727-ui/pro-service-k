@@ -1,139 +1,43 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useNotificationsQuery } from "@/lib/queries";
 import { AuthModal } from "./AuthModal";
+import { Brand } from "./Brand";
 import { Button } from "@/components/ui/button";
-import { Search, User as UserIcon, LogOut, LayoutDashboard, Sparkles, Wallet, Settings, ShieldCheck, Clock, AlertCircle } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+import { Search, UserRound, LogOut, LayoutDashboard, ShieldCheck, Clock, Bell, ArrowRight, Menu } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 
 export function Navbar() {
   const { user, profile, signOut, proStatus } = useAuth();
+  const { data: notifications = [] } = useNotificationsQuery(user?.id);
   const [authOpen, setAuthOpen] = useState(false);
-  const loc = useLocation();
-  const displayName = profile?.name || user?.email?.split("@")[0] || "";
-
-  const links: { to: string; label: string }[] = [
+  const location = useLocation();
+  const displayName = profile?.name || user?.email?.split("@")[0] || "Account";
+  const links = [
+    { to: "/", label: "Home" },
     { to: "/services", label: "Find Services" },
-    ...(proStatus === "none" || proStatus === "rejected"
-      ? [{ to: "/become-pro", label: proStatus === "rejected" ? "Reapply as Pro" : "Become a Pro" }]
-      : []),
-    { to: "/dashboard", label: "Dashboard" },
+    ...(proStatus === "none" || proStatus === "rejected" ? [{ to: "/become-pro", label: proStatus === "rejected" ? "Reapply as Pro" : "Become a Pro" }] : []),
+    { to: "/about", label: "About" },
+    { to: "/contact", label: "Contact" },
   ];
-
-  return (
-    <>
-      <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
-        <div className="glass mx-auto max-w-6xl rounded-2xl border border-border/60 shadow-soft flex items-center justify-between px-4 sm:px-6 h-14">
-          <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-            <span className="grid place-items-center w-8 h-8 rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
-              <Sparkles className="w-4 h-4" />
-            </span>
-            <span className="tracking-tight">ProService</span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1">
-            {links.map((l) => {
-              const active = loc.pathname === l.to;
-              return (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-secondary text-foreground"
-                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link
-              to="/services"
-              className="hidden sm:grid place-items-center w-9 h-9 rounded-xl hover:bg-secondary text-muted-foreground"
-              aria-label="Search"
-            >
-              <Search className="w-4 h-4" />
-            </Link>
-            {user && proStatus === "approved" && (
-              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-success/10 text-success text-[11px] font-semibold">
-                <ShieldCheck className="w-3 h-3" /> Verified Pro
-              </span>
-            )}
-            {user && (proStatus === "pending" || proStatus === "resubmit") && (
-              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-warning/15 text-warning text-[11px] font-semibold">
-                <Clock className="w-3 h-3" /> Verification Pending
-              </span>
-            )}
-            {user && proStatus === "rejected" && (
-              <span className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-destructive/10 text-destructive text-[11px] font-semibold">
-                <AlertCircle className="w-3 h-3" /> Application Rejected
-              </span>
-            )}
-            {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 pl-1 pr-3 h-9 rounded-full bg-secondary hover:bg-secondary/70 transition">
-                    {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} className="w-7 h-7 rounded-full object-cover" />
-                    ) : (
-                      <span className="grid place-items-center w-7 h-7 rounded-full bg-gradient-primary text-primary-foreground text-xs font-semibold">
-                        {displayName.charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                    <span className="hidden sm:block text-sm font-medium max-w-[100px] truncate">
-                      {displayName}
-                    </span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60 rounded-xl">
-                  <div className="px-3 py-2">
-                    <p className="text-sm font-semibold truncate">{displayName}</p>
-                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/dashboard" className="cursor-pointer">
-                      <LayoutDashboard className="w-4 h-4 mr-2" /> My Dashboard
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/dashboard" className="cursor-pointer">
-                      <Wallet className="w-4 h-4 mr-2" /> Wallet
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/dashboard" className="cursor-pointer">
-                      <Settings className="w-4 h-4 mr-2" /> Settings
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={signOut} className="cursor-pointer text-destructive focus:text-destructive">
-                    <LogOut className="w-4 h-4 mr-2" /> Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Button
-                onClick={() => setAuthOpen(true)}
-                className="rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:opacity-95 hover:shadow-float transition-all h-9 px-4"
-              >
-                <UserIcon className="w-4 h-4" /> Sign in
-              </Button>
-            )}
-          </div>
+  return <>
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
+      <div className="page-container grid h-[76px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <Link to="/" aria-label="ProService home"><Brand /></Link>
+        <nav className="hidden h-full items-center justify-center gap-6 lg:flex" aria-label="Main navigation">
+          {links.map((link) => <Link key={link.to} to={link.to} className={`flex h-full items-center border-b-2 text-xs font-semibold transition-colors ${location.pathname === link.to ? "border-primary text-primary" : "border-transparent text-foreground hover:text-primary"}`}>{link.label}</Link>)}
+        </nav>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <Button asChild variant="ghost" size="icon" className="hidden rounded-full sm:inline-flex" title="Search services"><Link to="/services" aria-label="Search services"><Search /></Link></Button>
+          {user && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="relative rounded-full" aria-label="Notifications" title="Notifications"><Bell />{notifications.some((n) => !n.read) && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive" />}</Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72"><p className="px-3 py-2 font-semibold">Notifications</p><DropdownMenuSeparator />{notifications.length ? notifications.slice(0, 4).map((n) => <DropdownMenuItem key={n.id} asChild><Link to="/dashboard" className="block"><p className="text-xs font-semibold">{n.title}</p>{n.body && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{n.body}</p>}</Link></DropdownMenuItem>) : <p className="p-4 text-xs text-muted-foreground">No notifications yet.</p>}<DropdownMenuSeparator /><DropdownMenuItem asChild><Link to="/dashboard">View dashboard <ArrowRight className="ml-auto h-4 w-4" /></Link></DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
+          {user ? <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="h-10 gap-2 rounded-full p-1" aria-label="Account menu">{profile?.avatar_url ? <img src={profile.avatar_url} alt={displayName} className="h-8 w-8 rounded-full object-cover" /> : <span className="grid h-8 w-8 place-items-center rounded-full bg-sage font-bold text-primary">{displayName.charAt(0).toUpperCase()}</span>}</Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56"><div className="min-w-0 px-3 py-2"><p className="truncate text-sm font-semibold">{displayName}</p><p className="truncate text-xs text-muted-foreground">{user.email}</p>{proStatus === "approved" && <p className="mt-2 flex items-center gap-1 text-xs text-primary"><ShieldCheck className="h-3 w-3" /> Verified Pro</p>}{(proStatus === "pending" || proStatus === "resubmit") && <p className="mt-2 flex items-center gap-1 text-xs text-warning-foreground"><Clock className="h-3 w-3" /> Verification pending</p>}</div><DropdownMenuSeparator /><DropdownMenuItem asChild><Link to="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" /> My dashboard</Link></DropdownMenuItem><DropdownMenuItem onClick={signOut} className="text-destructive"><LogOut className="mr-2 h-4 w-4" /> Sign out</DropdownMenuItem></DropdownMenuContent></DropdownMenu> : <Button onClick={() => setAuthOpen(true)} className="h-10 px-3 sm:px-5"><UserRound /> Sign in</Button>}
+          {user && <Button asChild variant="outline" className="hidden h-10 border-primary text-primary sm:inline-flex"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>}
+          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation"><Menu /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-52">{links.map((link) => <DropdownMenuItem key={link.to} asChild><Link to={link.to}>{link.label}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
         </div>
-      </header>
-      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
-    </>
-  );
+      </div>
+    </header>
+    <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
+  </>;
 }

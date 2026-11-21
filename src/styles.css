@@ -7,15 +7,15 @@
 /* ProService — premium white-theme design system */
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-3xl: 32px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -29,6 +29,8 @@
   --color-primary-glow: var(--primary-glow);
   --color-primary-deep: var(--primary-deep);
   --color-sage: var(--sage);
+  --color-overlay: var(--overlay);
+  --color-warning-foreground: var(--warning-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-secondary: var(--secondary);
@@ -57,7 +59,7 @@
 }
 
 :root {
-  --radius: 16px;
+  --radius: 8px;
 
   /* Brand */
   --background: oklch(0.9828 0.0045 134.85);        /* #F8FAF7 */
@@ -86,7 +88,9 @@
 
   --success: oklch(0.5107 0.1268 151.62);
   --success-foreground: oklch(1 0 0);
-  --warning: oklch(0.78 0.16 75);
+  --warning: oklch(0.70 0.15 78);
+  --warning-foreground: oklch(0.43 0.10 65);
+  --overlay: oklch(0.20 0.02 155 / 0.55);
 
   --destructive: oklch(0.62 0.24 25);
   --destructive-foreground: oklch(1 0 0);
@@ -211,4 +215,58 @@
   }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .scrollbar-hide { scrollbar-width: none; }
+}
+
+/* Shared layout grammar: unframed sections, compact tools, clear data hierarchy. */
+.page-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
+.page-heading { padding-block: 40px 28px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+.page-heading h1 { font-size: 32px; line-height: 1.2; }
+.page-heading p { margin-top: 8px; color: var(--muted-foreground); font-size: 14px; }
+.hero-photo { object-position: 70% center; }
+.hero-wash { background: linear-gradient(90deg, var(--surface) 0%, color-mix(in oklab, var(--surface) 96%, transparent) 22%, color-mix(in oklab, var(--surface) 74%, transparent) 44%, transparent 68%); }
+.workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; padding-block: 32px 60px; }
+.workspace-nav { border-right: 1px solid var(--border); padding-right: 20px; align-self: start; position: sticky; top: 96px; }
+.workspace-content { min-width: 0; }
+.workspace-content > div > div:first-child:has(> h1) { padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.form-section { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 24px 0; }
+.form-section > div:first-child h2 { font-size: 20px; }
+.admin-content { width: 100%; max-width: 1280px; margin-inline: auto; }
+.admin-content > div > div:first-child:has(h1) { padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.admin-content table { border-collapse: collapse; }
+.admin-content thead { background: var(--sage); }
+.admin-content td { overflow-wrap: anywhere; }
+.booking-card { border-radius: 8px; box-shadow: none; padding: 24px; }
+.booking-card > .grid { border-block: 1px solid var(--border); padding-block: 12px; }
+.booking-card > .grid > div { background: transparent; padding: 8px; }
+.booking-card .booking-action-group { border-top: 1px solid var(--border); padding-top: 16px; }
+.booking-timeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.booking-timeline > div { flex-direction: column; text-align: center; position: relative; gap: 8px; }
+.booking-timeline > div > span { font-size: 11px; }
+.booking-timeline > div:not(:last-child)::after { content: ''; position: absolute; height: 1px; width: calc(100% - 28px); background: var(--border); top: 14px; left: calc(50% + 18px); }
+.review-summary { border: 0; border-radius: 0; box-shadow: none; background: var(--sage); }
+.review-row { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 24px 0; }
+@media (max-width: 767px) {
+  .page-container { padding-inline: 16px; }
+  .page-heading { padding-block: 28px 20px; margin-bottom: 20px; }
+  .page-heading h1 { font-size: 26px; }
+  .hero-photo { object-position: 68% center; }
+  .hero-wash { background: linear-gradient(0deg, var(--surface) 0%, color-mix(in oklab, var(--surface) 98%, transparent) 43%, color-mix(in oklab, var(--surface) 62%, transparent) 66%, transparent 100%); }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px; }
+  .workspace-nav { position: static; border-right: 0; border-bottom: 1px solid var(--border); padding: 0 0 16px; }
+  .booking-card { padding: 16px; }
+  .booking-timeline { grid-template-columns: minmax(0, 1fr); }
+  .booking-timeline > div { flex-direction: row; text-align: left; }
+  .booking-timeline > div:not(:last-child)::after { display: none; }
+  .admin-content table, .admin-content tbody, .admin-content tr, .admin-content td { display: block; min-width: 0; width: 100%; }
+  .admin-content thead { display: none; }
+  .admin-content tr { border-bottom: 1px solid var(--border); padding: 12px; }
+  .admin-content td { display: grid; grid-template-columns: minmax(70px, .4fr) minmax(0, 1fr); gap: 10px; padding: 6px; text-align: left; max-width: 100%; white-space: normal; }
+  .admin-content td::before { content: attr(data-label); color: var(--muted-foreground); font-size: 11px; font-weight: 600; }
+}
+@media (max-width: 639px) {
+  .booking-action-group { flex-direction: column !important; align-items: stretch !important; }
+  .booking-action-group > *, .booking-action-button { width: 100% !important; max-width: 100% !important; min-width: 0 !important; flex: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

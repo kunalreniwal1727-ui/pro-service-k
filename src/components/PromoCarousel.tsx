@@ -121,7 +121,7 @@ export function PromoCarousel() {
         <CarouselContent className="ml-0">
           {slides.map((slide, index) => (
             <CarouselItem key={slide.title} className="pl-0">
-              <article className="relative isolate h-[440px] overflow-hidden rounded-3xl bg-muted shadow-card sm:h-[400px] lg:h-[360px]">
+              <article className="relative isolate h-[440px] overflow-hidden rounded-lg bg-muted shadow-card sm:h-[400px] lg:h-[360px]">
                 <img
                   src={slide.image.url}
                   alt={slide.imageAlt}
@@ -164,7 +164,7 @@ export function PromoCarousel() {
                     <Button
                       asChild
                       variant="secondary"
-                      className="mt-6 h-12 rounded-xl px-5 text-foreground shadow-soft"
+                      className="mt-6 h-12 rounded-lg px-5 text-foreground shadow-soft"
                     >
                       <Link to={slide.to}>
                         {slide.cta}

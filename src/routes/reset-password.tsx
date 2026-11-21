@@ -114,7 +114,7 @@ function ResetAdminPassword() {
 
   return (
     <section className="max-w-md mx-auto px-6 py-20 w-full">
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-soft">
+      <div className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-soft">
         {state === "checking" ? (
           <div className="py-8 text-center" role="status">
             <h1 className="text-xl font-semibold">Checking reset link</h1>

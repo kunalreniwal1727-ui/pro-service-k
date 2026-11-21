@@ -81,7 +81,7 @@ export function ReportModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg rounded-3xl">
+      <DialogContent className="sm:max-w-lg rounded-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-destructive" /> Report an issue
@@ -92,18 +92,18 @@ export function ReportModal({
             <Label className="text-xs">What happened?</Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
               {DISPUTE_CATEGORIES.map((c) => (
-                <button
+                <Button variant="ghost"
                   key={c.id}
                   type="button"
                   onClick={() => setCategory(c.id)}
-                  className={`text-left text-sm px-3 py-2.5 rounded-xl border transition ${
+                  className={`text-left text-sm px-3 py-2.5 rounded-lg border transition ${
                     category === c.id
                       ? "border-destructive bg-destructive/5 font-semibold"
                       : "border-border hover:bg-secondary"
                   }`}
                 >
                   {c.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -116,7 +116,7 @@ export function ReportModal({
               rows={5}
               maxLength={2000}
               placeholder="Provide as much detail as possible…"
-              className="mt-1 rounded-xl"
+              className="mt-1 rounded-lg"
             />
           </div>
 
@@ -124,7 +124,7 @@ export function ReportModal({
             <Label className="text-xs">Evidence (optional, up to 5 files)</Label>
             <div className="mt-2 grid grid-cols-5 gap-2">
               {files.map((f, i) => (
-                <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-border bg-muted">
+                <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted">
                   {f.type.startsWith("image/") ? (
                     <img src={URL.createObjectURL(f)} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -132,16 +132,16 @@ export function ReportModal({
                       {f.name}
                     </div>
                   )}
-                  <button
+                  <Button variant="ghost"
                     onClick={() => setFiles((p) => p.filter((_, x) => x !== i))}
-                    className="absolute top-1 right-1 w-5 h-5 grid place-items-center bg-black/60 text-white rounded-full"
+                    className="absolute top-1 right-1 w-5 h-5 grid place-items-center bg-overlay text-foreground rounded-full"
                   >
                     <X className="w-3 h-3" />
-                  </button>
+                  </Button>
                 </div>
               ))}
               {files.length < 5 && (
-                <label className="aspect-square rounded-xl border-2 border-dashed border-border grid place-items-center cursor-pointer hover:bg-secondary">
+                <label className="aspect-square rounded-lg border-2 border-dashed border-border grid place-items-center cursor-pointer hover:bg-secondary">
                   <Upload className="w-4 h-4 text-muted-foreground" />
                   <input type="file" accept="image/*,video/*" multiple className="hidden" onChange={onPick} />
                 </label>
@@ -152,7 +152,7 @@ export function ReportModal({
           <Button
             onClick={submit}
             disabled={busy}
-            className="w-full h-12 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            className="w-full h-12 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <AlertTriangle className="w-4 h-4" />}
             Submit report

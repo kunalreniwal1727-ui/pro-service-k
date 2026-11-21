@@ -20,7 +20,6 @@ import {
   LifeBuoy,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Footer } from "@/components/Footer";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -185,9 +184,9 @@ function BecomePro() {
     return (
       <>
         <section className="max-w-lg mx-auto px-6 py-20">
-          <div className="rounded-3xl bg-card border border-border shadow-soft p-8 text-center">
+          <div className="rounded-lg bg-card border border-border shadow-soft p-8 text-center">
             <div
-              className={`w-16 h-16 mx-auto rounded-2xl grid place-items-center mb-4 ${
+              className={`w-16 h-16 mx-auto rounded-lg grid place-items-center mb-4 ${
                 isApproved ? "bg-success/10 text-success" : "bg-warning/15 text-warning"
               }`}
             >
@@ -197,7 +196,7 @@ function BecomePro() {
               {isApproved ? "You're a verified Pro" : "Verification in progress"}
             </h1>
             {!isApproved && (
-              <span className="inline-block mt-3 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-warning/15 text-warning border border-warning/30">
+              <span className="inline-block mt-3 text-[11px] font-semibold uppercase tracking-normalr px-2.5 py-1 rounded-full bg-warning/15 text-warning border border-warning/30">
                 Pending verification
               </span>
             )}
@@ -211,13 +210,13 @@ function BecomePro() {
             <div className="flex gap-2 justify-center mt-6">
               <Link
                 to="/dashboard"
-                className="inline-flex h-11 px-5 items-center rounded-xl bg-gradient-primary text-primary-foreground font-medium"
+                className="inline-flex h-11 px-5 items-center rounded-lg bg-primary text-primary-foreground font-medium"
               >
                 Go to dashboard
               </Link>
               <a
                 href="mailto:support@proservice.app"
-                className="inline-flex h-11 px-4 items-center gap-1.5 rounded-xl border border-border text-sm font-medium hover:bg-secondary"
+                className="inline-flex h-11 px-4 items-center gap-1.5 rounded-lg border border-border text-sm font-medium hover:bg-secondary"
               >
                 <LifeBuoy className="w-4 h-4" /> Support
               </a>
@@ -227,8 +226,7 @@ function BecomePro() {
             </p>
           </div>
         </section>
-        <Footer />
-      </>
+        </>
     );
   }
 
@@ -236,21 +234,21 @@ function BecomePro() {
 
   return (
     <>
-      <section className="max-w-5xl mx-auto px-6">
-        <div className="text-center mb-10">
-          <span className="inline-block text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full">
+      <section className="page-container py-10">
+        <div className="max-w-2xl mb-10">
+          <span className="inline-block text-xs font-bold uppercase tracking-normalr text-primary bg-primary/10 px-3 py-1 rounded-full">
             For Professionals
           </span>
-          <h1 className="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight">
+          <h1 className="mt-3 text-3xl md:text-4xl font-extrabold tracking-normal">
             Grow your business with ProService
           </h1>
           <p className="text-muted-foreground mt-2 max-w-lg mx-auto">
-            Get bookings every week. Build your rating. Earn more on your terms.
+            Bring your skills to homes near you. Create your profile and submit it for verification.
           </p>
         </div>
 
         {isReapply && (
-          <div className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/10 px-5 py-4 flex gap-3">
+          <div className="mb-6 rounded-lg border border-destructive/30 bg-destructive/10 px-5 py-4 flex gap-3">
             <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-destructive">Previous application was rejected</p>
@@ -261,14 +259,14 @@ function BecomePro() {
           </div>
         )}
 
-        <div className="grid md:grid-cols-[1fr_360px] gap-8">
-          <div className="rounded-3xl bg-card border border-border shadow-soft p-6 md:p-8">
-            <div className="flex items-center gap-2 mb-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="min-w-0 border-t border-border pt-6">
+            <div className="grid grid-cols-4 gap-2 border-b border-border pb-6 mb-8">
               {STEPS.map((s, i) => (
-                <div key={s} className="flex items-center gap-2 flex-1">
+                <div key={s} className="flex min-w-0 flex-col items-start gap-2">
                   <div
                     className={`w-8 h-8 grid place-items-center rounded-full text-xs font-bold transition ${
-                      i <= step ? "bg-gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
+                      i <= step ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
                     }`}
                   >
                     {i < step ? <Check className="w-4 h-4" /> : i + 1}
@@ -294,7 +292,7 @@ function BecomePro() {
                   <Input
                     value={form.name}
                     onChange={(e) => set("name", e.target.value)}
-                    className="rounded-xl h-11 mt-1"
+                    className="rounded-lg h-11 mt-1"
                     placeholder="Jane Doe"
                     maxLength={80}
                   />
@@ -305,7 +303,7 @@ function BecomePro() {
                     <Input
                       value={form.city}
                       onChange={(e) => set("city", e.target.value)}
-                      className="rounded-xl h-11 mt-1"
+                      className="rounded-lg h-11 mt-1"
                       placeholder="Mumbai"
                       maxLength={60}
                     />
@@ -315,7 +313,7 @@ function BecomePro() {
                     <Input
                       value={form.phone}
                       onChange={(e) => set("phone", e.target.value)}
-                      className="rounded-xl h-11 mt-1"
+                      className="rounded-lg h-11 mt-1"
                       placeholder="+91 …"
                       maxLength={20}
                     />
@@ -327,7 +325,7 @@ function BecomePro() {
                     rows={2}
                     value={form.address}
                     onChange={(e) => set("address", e.target.value)}
-                    className="rounded-xl mt-1"
+                    className="rounded-lg mt-1"
                     placeholder="House / street / area"
                     maxLength={200}
                   />
@@ -341,18 +339,18 @@ function BecomePro() {
                   <Label className="text-xs">Category</Label>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {CATEGORIES.map((c) => (
-                      <button
+                      <Button variant="ghost"
                         key={c.id}
                         type="button"
                         onClick={() => set("category", c.id)}
-                        className={`px-3 h-10 rounded-xl text-sm font-medium border transition flex items-center gap-1.5 ${
+                        className={`px-3 h-10 rounded-lg text-sm font-medium border transition flex items-center gap-1.5 ${
                           form.category === c.id
                             ? "bg-foreground text-background border-foreground"
                             : "border-border hover:bg-secondary"
                         }`}
                       >
                         <span>{c.icon}</span> {c.name}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -364,7 +362,7 @@ function BecomePro() {
                       min={1}
                       value={form.experience}
                       onChange={(e) => set("experience", +e.target.value)}
-                      className="rounded-xl h-11 mt-1"
+                      className="rounded-lg h-11 mt-1"
                     />
                   </div>
                   <div>
@@ -374,7 +372,7 @@ function BecomePro() {
                       min={1}
                       value={form.rate}
                       onChange={(e) => set("rate", +e.target.value)}
-                      className="rounded-xl h-11 mt-1"
+                      className="rounded-lg h-11 mt-1"
                     />
                   </div>
                   <div>
@@ -385,7 +383,7 @@ function BecomePro() {
                       max={100}
                       value={form.working_radius_km}
                       onChange={(e) => set("working_radius_km", +e.target.value)}
-                      className="rounded-xl h-11 mt-1"
+                      className="rounded-lg h-11 mt-1"
                     />
                   </div>
                 </div>
@@ -393,7 +391,7 @@ function BecomePro() {
                   <Label className="text-xs">Highlight skills</Label>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {skillsBank.map((s) => (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         key={s}
                         onClick={() => toggleSkill(s)}
@@ -404,7 +402,7 @@ function BecomePro() {
                         }`}
                       >
                         {s}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -419,10 +417,10 @@ function BecomePro() {
                     {form.photo_url ? (
                       <img
                         src={form.photo_url}
-                        className="w-16 h-16 rounded-2xl object-cover border border-border"
+                        className="w-16 h-16 rounded-lg object-cover border border-border"
                       />
                     ) : (
-                      <div className="w-16 h-16 rounded-2xl bg-secondary grid place-items-center text-muted-foreground">
+                      <div className="w-16 h-16 rounded-lg bg-secondary grid place-items-center text-muted-foreground">
                         <Camera className="w-5 h-5" />
                       </div>
                     )}
@@ -431,7 +429,7 @@ function BecomePro() {
                       variant="outline"
                       disabled={uploading}
                       onClick={() => fileRef.current?.click()}
-                      className="rounded-xl"
+                      className="rounded-lg"
                     >
                       <Upload className="w-4 h-4" /> {uploading ? "Uploading…" : "Upload photo"}
                     </Button>
@@ -455,7 +453,7 @@ function BecomePro() {
                     value={form.bio}
                     onChange={(e) => set("bio", e.target.value)}
                     placeholder="Tell customers what makes you great…"
-                    className="rounded-xl mt-1"
+                    className="rounded-lg mt-1"
                   />
                   <p className="text-[11px] text-muted-foreground mt-1">Min 20 characters</p>
                 </div>
@@ -464,9 +462,9 @@ function BecomePro() {
 
             {step === 3 && (
               <div className="space-y-5">
-                <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent p-5">
+                <div className="rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent p-5">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/15 text-primary grid place-items-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-primary/15 text-primary grid place-items-center flex-shrink-0">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div>
@@ -490,24 +488,24 @@ function BecomePro() {
                         { id: "voter", name: "Voter ID" },
                       ] as const
                     ).map((d) => (
-                      <button
+                      <Button variant="ghost"
                         key={d.id}
                         type="button"
                         onClick={() => set("id_document_type", d.id)}
-                        className={`h-12 rounded-xl text-sm font-medium border transition ${
+                        className={`h-12 rounded-lg text-sm font-medium border transition ${
                           form.id_document_type === d.id
                             ? "bg-foreground text-background border-foreground"
                             : "border-border hover:bg-secondary"
                         }`}
                       >
                         {d.name}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
 
                 {form.id_document_path ? (
-                  <div className="rounded-2xl border border-success/30 bg-success/5 p-4">
+                  <div className="rounded-lg border border-success/30 bg-success/5 p-4">
                     <div className="flex items-start gap-3">
                       {idPreview ? (
                         <img
@@ -527,13 +525,13 @@ function BecomePro() {
                         <p className="text-xs text-muted-foreground mt-1 truncate">
                           {form.id_document_path.split("/").pop()}
                         </p>
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           onClick={removeId}
                           className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-destructive hover:underline"
                         >
                           <X className="w-3 h-3" /> Remove & re-upload
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -551,11 +549,11 @@ function BecomePro() {
                       if (f) onIdUpload(f);
                     }}
                     onClick={() => idRef.current?.click()}
-                    className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition ${
+                    className={`cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition ${
                       dragOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-secondary/50"
                     }`}
                   >
-                    <div className="w-12 h-12 mx-auto rounded-2xl bg-primary/10 text-primary grid place-items-center mb-3">
+                    <div className="w-12 h-12 mx-auto rounded-lg bg-primary/10 text-primary grid place-items-center mb-3">
                       <Upload className="w-5 h-5" />
                     </div>
                     <p className="font-medium text-sm">
@@ -590,7 +588,7 @@ function BecomePro() {
                 variant="outline"
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
                 disabled={step === 0}
-                className="rounded-xl"
+                className="rounded-lg"
               >
                 Back
               </Button>
@@ -598,7 +596,7 @@ function BecomePro() {
                 <Button
                   disabled={!valid}
                   onClick={() => setStep((s) => s + 1)}
-                  className="rounded-xl bg-gradient-primary text-primary-foreground"
+                  className="rounded-lg bg-primary text-primary-foreground"
                 >
                   Continue
                 </Button>
@@ -606,7 +604,7 @@ function BecomePro() {
                 <Button
                   disabled={!valid || submitting}
                   onClick={submit}
-                  className="rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float"
+                  className="rounded-lg bg-primary text-primary-foreground shadow-soft hover:shadow-float"
                 >
                   {submitting ? "Submitting…" : "Submit for verification"}
                 </Button>
@@ -615,14 +613,14 @@ function BecomePro() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Live preview</p>
-            <div className="rounded-3xl bg-card border border-border shadow-soft overflow-hidden hover-lift">
-              <div className="aspect-[4/3] bg-secondary">
+            <p className="text-xs font-bold uppercase tracking-normalr text-muted-foreground mb-3">Live preview</p>
+            <div className="rounded-lg bg-card border border-border shadow-soft overflow-hidden hover-lift">
+              <div className="h-40 bg-sage">
                 {form.photo_url ? (
                   <img src={form.photo_url} className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full grid place-items-center bg-gradient-soft">
-                    <div className="w-20 h-20 rounded-full bg-gradient-primary text-primary-foreground grid place-items-center text-3xl font-bold">
+                  <div className="w-full h-full grid place-items-center bg-sage">
+                    <div className="w-20 h-20 rounded-full bg-primary text-primary-foreground grid place-items-center text-3xl font-bold">
                       {(form.name || "?").charAt(0).toUpperCase()}
                     </div>
                   </div>
@@ -646,7 +644,7 @@ function BecomePro() {
                 </p>
               </div>
             </div>
-            <div className="mt-4 rounded-2xl border border-border bg-card/50 p-4 text-xs text-muted-foreground space-y-2">
+            <div className="mt-4 rounded-lg border border-border bg-card/50 p-4 text-xs text-muted-foreground space-y-2">
               <p className="flex items-center gap-2 text-foreground font-medium">
                 <ShieldCheck className="w-4 h-4 text-primary" /> Trusted verification
               </p>
@@ -655,7 +653,6 @@ function BecomePro() {
           </div>
         </div>
       </section>
-      <Footer />
     </>
   );
 }

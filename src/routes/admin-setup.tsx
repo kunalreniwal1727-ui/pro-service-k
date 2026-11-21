@@ -138,7 +138,7 @@ function AdminOwnerSetup() {
 
   return (
     <section className="max-w-md mx-auto px-6 py-20 w-full">
-      <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-soft">
+      <div className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-soft">
         {setupStatus.complete ? (
           <div className="py-6 text-center">
             <h1 className="text-xl font-semibold">Owner setup is closed</h1>
@@ -189,7 +189,7 @@ function AdminOwnerSetup() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 placeholder="• • • • • •"
-                className="h-14 text-center text-2xl tracking-[0.5em] font-bold"
+                className="h-14 text-center text-2xl tracking-normal font-bold"
               />
               <Button type="submit" className="w-full" disabled={busy || otp.length !== 6}>
                 {busy ? "Verifying…" : "Verify and continue"}

@@ -54,28 +54,25 @@ export function CustomerOtpCard({ bookingId }: { bookingId: string }) {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl p-5 border-2 ${
+      className={`relative overflow-hidden rounded-lg p-5 border-2 ${
         verified
           ? "border-success/40 bg-success/5"
           : "border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-background"
       }`}
     >
-      <div className="absolute inset-0 opacity-30 pointer-events-none">
-        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary/20 blur-3xl" />
-      </div>
       <div className="relative space-y-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className={`w-4 h-4 ${verified ? "text-success" : "text-primary"}`} />
-          <p className="text-[10px] uppercase tracking-wide font-bold">
+          <p className="text-[10px] uppercase tracking-normal font-bold">
             {verified ? "Verified" : "Service verification code"}
           </p>
         </div>
 
-        <div className="flex items-center justify-center gap-2">
+        <div className="grid grid-cols-6 gap-1.5">
           {code.split("").map((d, i) => (
             <div
               key={i}
-              className="w-10 h-12 sm:w-12 sm:h-14 rounded-xl bg-card border border-border grid place-items-center font-mono text-2xl sm:text-3xl font-extrabold text-foreground shadow-soft"
+              className="min-w-0 h-12 sm:h-14 rounded-lg bg-card border border-border grid place-items-center font-mono text-2xl sm:text-3xl font-extrabold text-foreground shadow-soft"
             >
               {d}
             </div>
@@ -91,7 +88,7 @@ export function CustomerOtpCard({ bookingId }: { bookingId: string }) {
             <p className="text-[11px] text-center text-muted-foreground">
               Share this code with your professional <span className="font-semibold">only after they arrive</span>.
             </p>
-            <Button onClick={copy} variant="outline" size="sm" className="w-full rounded-xl">
+            <Button onClick={copy} variant="outline" size="sm" className="w-full rounded-lg">
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? "Copied" : "Copy code"}
             </Button>
@@ -144,7 +141,7 @@ export function ProOtpModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm rounded-3xl">
+      <DialogContent className="sm:max-w-sm rounded-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-primary" /> Enter customer OTP
@@ -171,7 +168,7 @@ export function ProOtpModal({
         <Button
           onClick={verify}
           disabled={busy || code.length !== 6}
-          className="w-full h-11 rounded-xl bg-gradient-primary"
+          className="w-full h-11 rounded-lg bg-primary"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
           Verify & start service

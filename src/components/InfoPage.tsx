@@ -165,7 +165,7 @@ export function InfoPage({ page }: { page: InfoPageKey }) {
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 text-primary">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent">
+              <span className="grid h-11 w-11 place-items-center rounded-lg bg-accent">
                 <HeroIcon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-xs font-semibold uppercase text-primary">{content.eyebrow}</span>

@@ -24,15 +24,15 @@ import { useServerFn } from "@tanstack/react-start";
 import { createRemainingCheckout, markRemainingCash, confirmCashReceived } from "@/lib/payments.functions";
 
 const STATUS_TONE: Record<BookingStatus, string> = {
-  pending: "bg-amber-500/15 text-amber-600 border-amber-500/30",
-  accepted: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
+  pending: "bg-warning/15 text-warning-foreground border-warning/30",
+  accepted: "bg-success/15 text-success border-success/30",
   rejected: "bg-destructive/15 text-destructive border-destructive/30",
   confirmed: "bg-primary/15 text-primary border-primary/30",
-  on_the_way: "bg-blue-500/15 text-blue-600 border-blue-500/30",
-  arriving: "bg-indigo-500/15 text-indigo-600 border-indigo-500/30",
-  reached: "bg-violet-500/15 text-violet-600 border-violet-500/30",
-  started: "bg-fuchsia-500/15 text-fuchsia-600 border-fuchsia-500/30",
-  in_progress: "bg-fuchsia-500/15 text-fuchsia-600 border-fuchsia-500/30",
+  on_the_way: "bg-primary/15 text-primary border-primary/30",
+  arriving: "bg-primary/15 text-primary border-primary/30",
+  reached: "bg-primary/15 text-primary border-primary/30",
+  started: "bg-primary/15 text-primary border-primary/30",
+  in_progress: "bg-primary/15 text-primary border-primary/30",
   completed: "bg-success/15 text-success border-success/30",
   cancelled: "bg-muted text-muted-foreground border-border",
 };
@@ -48,7 +48,7 @@ const PRO_PROGRESSION: Array<{ from: BookingStatus[]; next: BookingStatus; label
 function StatusBadge({ status }: { status: BookingStatus }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wide px-2 py-1 rounded-full border ${STATUS_TONE[status]}`}
+      className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-normal px-2 py-1 rounded-full border ${STATUS_TONE[status]}`}
     >
       {(status === "on_the_way" || status === "arriving" || status === "started" || status === "in_progress") && (
         <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
@@ -59,8 +59,8 @@ function StatusBadge({ status }: { status: BookingStatus }) {
 }
 
 const bookingActionGroupClass = "booking-action-group flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap";
-const bookingActionButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:flex-1 sm:basis-auto h-auto min-h-11 rounded-xl px-3 py-2 text-xs sm:text-sm !whitespace-normal text-center leading-tight";
-const bookingIconButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:w-11 sm:flex-none h-11 rounded-xl px-3 sm:px-0";
+const bookingActionButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:flex-1 sm:basis-auto h-auto min-h-11 rounded-lg px-3 py-2 text-xs sm:text-sm !whitespace-normal text-center leading-tight";
+const bookingIconButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:w-11 sm:flex-none h-11 rounded-lg px-3 sm:px-0";
 
 // ─────────────────────────────────────────────────────────────────
 // PRO INCOMING BOOKING CARD
@@ -102,9 +102,9 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   const nextStep = PRO_PROGRESSION.find((s) => s.from.includes(booking.status));
 
   return (
-    <div className="booking-card rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-soft hover:shadow-float transition-all space-y-4 w-full max-w-full overflow-hidden animate-[fade-up_0.3s_ease-out]">
+    <div className="booking-card rounded-lg border border-border bg-card p-3 sm:p-5 shadow-soft hover:shadow-float transition-all space-y-4 w-full max-w-full overflow-hidden animate-[fade-up_0.3s_ease-out]">
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold shrink-0">
+        <div className="w-12 h-12 rounded-lg bg-primary text-primary-foreground grid place-items-center font-bold shrink-0">
           {customerName.charAt(0).toUpperCase()}
         </div>
         <div className="flex-1 min-w-0">
@@ -123,20 +123,20 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
       </div>
 
       <div className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl bg-secondary/60 p-3">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Estimated payout</p>
+        <div className="rounded-lg bg-secondary/60 p-3">
+          <p className="text-[10px] uppercase tracking-normal text-muted-foreground font-semibold">Estimated payout</p>
           <p className="text-lg font-extrabold text-success flex items-center gap-0.5 mt-1">
             <IndianRupee className="w-4 h-4" />
             {earnings.toLocaleString()}
           </p>
         </div>
-        <div className="rounded-xl bg-secondary/60 p-3">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Booking ID</p>
+        <div className="rounded-lg bg-secondary/60 p-3">
+          <p className="text-[10px] uppercase tracking-normal text-muted-foreground font-semibold">Booking ID</p>
           <p className="text-xs font-mono mt-1 truncate">#{booking.id.slice(0, 8)}</p>
         </div>
       </div>
 
-      <div className="rounded-xl bg-muted/40 p-3 space-y-2 text-sm">
+      <div className="rounded-lg bg-muted/40 p-3 space-y-2 text-sm">
         <div className="flex items-start gap-2">
           <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
           <p className="leading-snug">{booking.address}</p>
@@ -155,7 +155,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
           <Button
             onClick={() => setStatus("accepted")}
             disabled={busy}
-            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground shadow-soft`}
+            className={`${bookingActionButtonClass} bg-primary text-primary-foreground shadow-soft`}
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             Accept
@@ -176,12 +176,12 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
           <Button
             onClick={() => nextStep.requiresOtp ? setOtpOpen(true) : setStatus(nextStep.next)}
             disabled={busy}
-            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
+            className={`${bookingActionButtonClass} bg-primary text-primary-foreground`}
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <nextStep.Icon className="w-4 h-4" />}
             {nextStep.label}
           </Button>
-          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingIconButtonClass}>
+          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingIconButtonClass} aria-label="Chat with customer" title="Chat with customer">
             <MessageSquare className="w-4 h-4" />
           </Button>
           {customerPhone && (
@@ -221,12 +221,12 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
       )}
 
       <div className="flex justify-end">
-        <button
+        <Button variant="ghost"
           onClick={() => setReportOpen(true)}
           className="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-1"
         >
           <AlertTriangle className="w-3 h-3" /> Report customer
-        </button>
+        </Button>
       </div>
       <ReportModal
         open={reportOpen}
@@ -237,7 +237,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
 
       {/* Reject reason dialog */}
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl">
+        <DialogContent className="sm:max-w-md rounded-lg">
           <DialogHeader>
             <DialogTitle>Why are you rejecting?</DialogTitle>
           </DialogHeader>
@@ -245,7 +245,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
             {["Busy", "Out of service area", "Not available", "Other"].map((r) => (
               <label
                 key={r}
-                className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
+                className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${
                   reason === r ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"
                 }`}
               >
@@ -267,7 +267,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
                   value={customNote}
                   onChange={(e) => setCustomNote(e.target.value)}
                   rows={3}
-                  className="rounded-xl mt-1"
+                  className="rounded-lg mt-1"
                   maxLength={200}
                 />
               </div>
@@ -277,14 +277,14 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
                 onClick={submitReject}
                 disabled={busy}
                 variant="outline"
-                className="flex-1 h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10"
+                className="flex-1 h-11 rounded-lg border-destructive/40 text-destructive hover:bg-destructive/10"
               >
                 Confirm reject
               </Button>
               <Button
                 onClick={() => setRejectOpen(false)}
                 variant="ghost"
-                className="flex-1 h-11 rounded-xl"
+                className="flex-1 h-11 rounded-lg"
               >
                 Cancel
               </Button>
@@ -343,16 +343,16 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
   return (
     <div
-      className={`booking-card rounded-2xl border bg-card p-3 sm:p-5 shadow-soft w-full max-w-full overflow-hidden hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
+      className={`booking-card rounded-lg border bg-card p-3 sm:p-5 shadow-soft w-full max-w-full overflow-hidden hover:shadow-float transition-all space-y-4 animate-[fade-up_0.3s_ease-out] ${
         isActive ? "border-primary/40 ring-1 ring-primary/20" : "border-border"
       }`}
     >
       {/* Header */}
       <div className="flex items-start gap-4">
         {pro?.photo_url ? (
-          <img src={pro.photo_url} alt={pro.name} className="w-14 h-14 rounded-2xl object-cover shrink-0" />
+          <img src={pro.photo_url} alt={pro.name} className="w-14 h-14 rounded-lg object-cover shrink-0" />
         ) : (
-          <div className="w-14 h-14 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold text-lg shrink-0">
+          <div className="w-14 h-14 rounded-lg bg-primary text-primary-foreground grid place-items-center font-bold text-lg shrink-0">
             {(pro?.name ?? "?").charAt(0).toUpperCase()}
           </div>
         )}
@@ -367,7 +367,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
                 <span>{booking.category}</span>
                 {pro?.rating ? (
                   <span className="flex items-center gap-0.5">
-                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> {pro.rating}
+                    <Star className="w-3 h-3 fill-warning text-warning-foreground" /> {pro.rating}
                   </span>
                 ) : null}
               </p>
@@ -379,9 +379,9 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
       {/* Live timeline */}
       {isActive && (
-        <div className="rounded-xl bg-gradient-to-br from-primary/5 to-primary/0 border border-primary/20 p-4">
-          <p className="text-[10px] uppercase tracking-wide font-bold text-primary mb-3">Live status</p>
-          <div className="space-y-2.5">
+        <div className="border-y border-border py-4">
+          <p className="text-[10px] uppercase tracking-normal font-bold text-primary mb-3">Live status</p>
+          <div className="booking-timeline">
             {TIMELINE.slice(0, 5).map((s, i) => {
               const done = currentIndex >= i;
               const active = currentIndex === i;
@@ -390,7 +390,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
                   <div
                     className={`w-7 h-7 rounded-full grid place-items-center text-[10px] font-bold transition ${
                       done
-                        ? "bg-gradient-primary text-primary-foreground shadow-soft"
+                        ? "bg-primary text-primary-foreground shadow-soft"
                         : "bg-muted text-muted-foreground"
                     } ${active ? "ring-2 ring-primary/40 animate-pulse" : ""}`}
                   >
@@ -412,13 +412,13 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
 
       {showOtp && <CustomerOtpCard bookingId={booking.id} />}
       <div className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl bg-secondary/60 p-3">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">When</p>
+        <div className="rounded-lg bg-secondary/60 p-3">
+          <p className="text-[10px] uppercase tracking-normal text-muted-foreground font-semibold">When</p>
           <p className="text-sm font-semibold mt-1">{booking.date}</p>
           <p className="text-xs text-muted-foreground">{booking.time}</p>
         </div>
-        <div className="rounded-xl bg-secondary/60 p-3">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">Total</p>
+        <div className="rounded-lg bg-secondary/60 p-3">
+          <p className="text-[10px] uppercase tracking-normal text-muted-foreground font-semibold">Total</p>
           <p className="text-lg font-extrabold text-primary flex items-center gap-0.5 mt-1">
             <IndianRupee className="w-4 h-4" />
             {Number(booking.price).toLocaleString()}
@@ -426,19 +426,19 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         </div>
       </div>
 
-      <div className="rounded-xl bg-muted/40 p-3 flex items-start gap-2 text-sm">
+      <div className="rounded-lg bg-muted/40 p-3 flex items-start gap-2 text-sm">
         <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
         <p className="leading-snug">{booking.address}</p>
       </div>
 
       {/* Status messages */}
       {booking.status === "pending" && (
-        <p className="text-xs text-amber-600 text-center py-1 italic">
+        <p className="text-xs text-warning-foreground text-center py-1 italic">
           Waiting for {pro?.name ?? "professional"} to accept your booking…
         </p>
       )}
       {booking.status === "rejected" && (
-        <div className="rounded-xl bg-destructive/10 border border-destructive/30 p-3 text-sm">
+        <div className="rounded-lg bg-destructive/10 border border-destructive/30 p-3 text-sm">
           <p className="font-semibold text-destructive">Booking declined</p>
           {booking.rejection_reason && (
             <p className="text-xs text-muted-foreground mt-1">Reason: {booking.rejection_reason}</p>
@@ -476,13 +476,13 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         {booking.status === "completed" && !existingReview && (
           <Button
             onClick={() => setReviewOpen(true)}
-            className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
+            className={`${bookingActionButtonClass} bg-primary text-primary-foreground`}
           >
             <Star className="w-4 h-4" /> Leave review
           </Button>
         )}
         {booking.status === "completed" && existingReview && (
-          <span className="grid w-full max-w-full min-w-0 flex-none place-items-center rounded-xl bg-success/10 px-3 py-3 text-center text-xs font-bold text-success sm:h-11 sm:flex-1 sm:basis-auto">
+          <span className="grid w-full max-w-full min-w-0 flex-none place-items-center rounded-lg bg-success/10 px-3 py-3 text-center text-xs font-bold text-success sm:h-11 sm:flex-1 sm:basis-auto">
             ✓ Review submitted
           </span>
         )}
@@ -502,7 +502,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[11px] rounded-xl bg-muted/40 px-3 py-2">
+      <div className="flex items-center justify-between text-[11px] rounded-lg bg-muted/40 px-3 py-2">
         <span className="text-muted-foreground">Payment</span>
         <span className="font-bold text-foreground">{PAYMENT_STATUS_LABELS[booking.payment_status] ?? booking.payment_status}</span>
       </div>
@@ -591,28 +591,28 @@ function PayRemainingButton({ booking }: { booking: Booking }) {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className={`${bookingActionButtonClass} bg-gradient-primary text-primary-foreground`}
+        className={`${bookingActionButtonClass} bg-primary text-primary-foreground`}
       >
         <CreditCard className="w-4 h-4" /> Pay remaining ₹{Number(booking.remaining_amount).toLocaleString()}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl">
+        <DialogContent className="sm:max-w-md rounded-lg">
           <DialogHeader>
             <DialogTitle>Pay remaining balance</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="rounded-2xl bg-secondary p-4 space-y-1 text-sm">
+            <div className="rounded-lg bg-secondary p-4 space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span>₹{Number(booking.price).toLocaleString()}</span></div>
               <div className="flex justify-between font-bold border-t border-border pt-2"><span>Due now</span><span className="text-primary">₹{Number(booking.remaining_amount).toLocaleString()}</span></div>
             </div>
-            <Button onClick={onlinePay} disabled={busy} className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground">
+            <Button onClick={onlinePay} disabled={busy} className="w-full h-12 rounded-lg bg-primary text-primary-foreground">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} Pay online
             </Button>
-            <Button onClick={cashPay} disabled={busy} variant="outline" className="w-full h-12 rounded-xl">
+            <Button onClick={cashPay} disabled={busy} variant="outline" className="w-full h-12 rounded-lg">
               <Wallet className="w-4 h-4" /> Pay cash to professional
             </Button>
             <p className="text-[11px] text-muted-foreground text-center flex items-center justify-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-success" /> Secure · 100% refundable on dispute
+              <ShieldCheck className="w-3 h-3 text-success" /> Booking payment
             </p>
           </div>
         </DialogContent>
@@ -638,11 +638,11 @@ export function ProPaymentSummary({ booking }: { booking: Booking }) {
     }
   };
   return (
-    <div className="rounded-xl bg-muted/40 p-3 space-y-2 text-xs">
+    <div className="rounded-lg bg-muted/40 p-3 space-y-2 text-xs">
       <div className="flex justify-between"><span className="text-muted-foreground">Final amount</span><span className="font-semibold">₹{Number(booking.remaining_amount).toLocaleString()}</span></div>
       <div className="flex justify-between"><span className="text-muted-foreground">Payment</span><span className="font-semibold">{PAYMENT_STATUS_LABELS[booking.payment_status]}</span></div>
       {booking.status === "completed" && booking.remaining_method === "cash" && !booking.pro_confirmed_payment && (
-        <Button onClick={onConfirm} disabled={busy} className="w-full h-10 rounded-xl bg-gradient-primary text-primary-foreground mt-2">
+        <Button onClick={onConfirm} disabled={busy} className="w-full h-10 rounded-lg bg-primary text-primary-foreground mt-2">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />} Confirm cash received
         </Button>
       )}

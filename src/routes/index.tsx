@@ -1,13 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { Search, Shield, Zap, Sparkles, ArrowRight, Check, MapPin } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Search, ShieldCheck, Zap, ArrowRight, CalendarCheck, MessageCircle, UserRoundCheck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, type Professional } from "@/lib/types";
 import { ProCard, ProCardSkeleton, EmptyPros } from "@/components/ProCard";
 import { BookingModal } from "@/components/BookingModal";
 import { ProDetailModal } from "@/components/ProDetailModal";
 import { AuthModal } from "@/components/AuthModal";
-import { Footer } from "@/components/Footer";
+import heroAsset from "@/assets/home-services-hero.webp.asset.json";
+import { ServiceCategories } from "@/components/ServiceCategories";
 import { PromoCarousel } from "@/components/PromoCarousel";
 import { useProfessionalsQuery } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
@@ -17,9 +18,9 @@ export const Route = createFileRoute("/")({
   component: Home,
   head: () => ({
     meta: [
-      { title: "Trusted Home Services at Your Doorstep | ProService" },
+      { title: "Your Home, In Good Hands | ProService" },
       { name: "description", content: "Find and book trusted home-service professionals for cleaning, plumbing, salon, repairs, and more." },
-      { property: "og:title", content: "Trusted Home Services at Your Doorstep | ProService" },
+      { property: "og:title", content: "Your Home, In Good Hands | ProService" },
       { property: "og:description", content: "Find and book trusted home-service professionals for cleaning, plumbing, salon, repairs, and more." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -36,6 +37,8 @@ function Home() {
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPro, setPendingPro] = useState<Professional | null>(null);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [city, setCity] = useState("");
   const navigate = useNavigate();
 
   const requestBook = (p: Professional) => {
@@ -59,103 +62,44 @@ function Home() {
 
   const top = [...pros].slice(0, 6);
 
-  const submitSearch = (e: React.FormEvent) => {
+  const submitSearch = (e: FormEvent) => {
     e.preventDefault();
-    navigate({ to: "/services", search: { q: query } as never });
+    navigate({ to: "/services", search: { q: query, cat: category || undefined, city: city || undefined } });
   };
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero pointer-events-none" />
-        <div className="absolute -top-32 -left-24 w-96 h-96 bg-primary/20 blur-3xl animate-blob pointer-events-none" />
-        <div className="absolute top-20 -right-32 w-[28rem] h-[28rem] bg-accent/20 blur-3xl animate-blob pointer-events-none" style={{ animationDelay: "3s" }} />
-
-        <div className="relative max-w-4xl mx-auto px-6 pt-16 pb-20 md:pt-28 md:pb-32 text-center">
-          <span className="inline-flex items-center gap-2 text-xs font-semibold bg-white/80 backdrop-blur border border-border shadow-soft rounded-full px-3 py-1.5 animate-[fade-up_0.5s_ease-out]">
-            <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-            Verified pros · Background-checked · Insured
-          </span>
-
-          <h1 className="mt-6 text-4xl sm:text-6xl md:text-7xl font-extrabold leading-[1.02] tracking-tight animate-[fade-up_0.6s_ease-out]">
-            Trusted <span className="text-gradient">Home Services</span>
-            <br className="hidden sm:block" /> at Your Doorstep.
-          </h1>
-
-          <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-xl mx-auto animate-[fade-up_0.7s_ease-out]">
-            Cleaning, plumbing, salon, repairs and more — from verified pros near you.
-          </p>
-
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 shadow-soft animate-[fade-up_0.75s_ease-out]">
-            <span className="grid place-items-center w-6 h-6 rounded-full bg-gradient-primary text-primary-foreground">
-              <Zap className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-sm font-semibold tracking-tight">
-              Professional Service Within 30 Minutes 🚀
-            </span>
+      <section className="relative isolate overflow-hidden border-b border-border bg-surface">
+        <img src={heroAsset.url} alt="A home-care professional at work in a bright apartment" className="hero-photo absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+        <div className="hero-wash absolute inset-0" />
+        <div className="page-container relative pb-10 pt-44 sm:pb-14 sm:pt-32 md:py-16 lg:py-20">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 px-3 py-2 text-xs font-semibold"><ShieldCheck className="h-4 w-4 text-primary" /> Home care, with confidence</span>
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl lg:text-6xl">Your Home,<br /><span className="text-primary">In Good Hands.</span></h1>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-foreground sm:text-base">Find verified professionals for cleaning, repairs, and the everyday care your home deserves.</p>
           </div>
-
-          <form onSubmit={submitSearch}
-            className="mt-10 mx-auto max-w-3xl bg-card rounded-3xl shadow-float border border-border p-2 md:p-2.5 flex flex-col md:flex-row items-stretch md:items-center gap-2 animate-[fade-up_0.85s_ease-out]">
-            <div className="flex items-center gap-3 flex-1 px-4 md:px-5 py-2">
-              <Search className="w-5 h-5 text-muted-foreground shrink-0" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="bg-transparent flex-1 py-3 text-base outline-none placeholder:text-muted-foreground"
-                placeholder="Search cleaning, AC repair, salon, plumbing..."
-              />
-            </div>
-            <Button type="submit" className="h-14 px-8 rounded-2xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-glow transition-all text-base font-semibold">
-              <Search className="w-5 h-5" /> Search
-            </Button>
+          <form onSubmit={submitSearch} className="mt-7 grid max-w-2xl grid-cols-2 gap-2 rounded-lg border border-border bg-surface p-2 shadow-card md:grid-cols-[140px_140px_minmax(0,1fr)_auto] md:gap-0">
+            <select aria-label="Service category" value={category} onChange={(e) => setCategory(e.target.value)} className="min-w-0 bg-transparent px-2 py-3 text-xs font-semibold outline-none md:border-r md:border-border"><option value="">All services</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+            <div className="flex min-w-0 items-center gap-1 px-2 md:border-r md:border-border"><MapPin className="h-4 w-4 shrink-0 text-primary" /><input aria-label="Your city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Your city" className="w-full min-w-0 bg-transparent py-3 text-xs outline-none" /></div>
+            <input aria-label="Search services" value={query} onChange={(e) => setQuery(e.target.value)} className="min-w-0 bg-transparent px-3 py-3 text-xs outline-none" placeholder="Search for services…" />
+            <Button type="submit" className="h-11 rounded-lg px-5"><Search className="h-4 w-4" /> Search</Button>
           </form>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 animate-[fade-up_0.95s_ease-out]">
-            <span className="text-xs font-semibold text-muted-foreground mr-1">Popular:</span>
-            {["Cleaning", "AC Repair", "Electrician", "Salon", "Plumbing"].map((tag) => (
-              <button key={tag} onClick={() => navigate({ to: "/services", search: { q: tag } as never })}
-                className="px-4 py-2 rounded-full text-sm font-medium bg-card border border-border hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all shadow-soft">
-                {tag}
-              </button>
-            ))}
-          </div>
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-[11px] font-medium sm:text-xs">{[{ Icon: ShieldCheck, label: "Verified professionals" }, { Icon: CalendarCheck, label: "Easy booking" }, { Icon: MessageCircle, label: "Booking updates" }].map(({ Icon, label }) => <span key={label} className="flex items-center gap-2"><Icon className="h-4 w-4 text-primary" />{label}</span>)}</div>
         </div>
       </section>
+      <ServiceCategories />
 
-      <PromoCarousel />
-
-      <section className="max-w-6xl mx-auto px-6 mt-4">
-        <div className="flex items-end justify-between mb-6">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-bold">Popular categories</h2>
-            <p className="text-muted-foreground text-sm mt-1">Tap a category to explore pros</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-8 gap-3">
-          {CATEGORIES.map((c) => (
-            <Link key={c.id} to="/services" search={{ cat: c.id } as never}
-              className="group flex flex-col items-center gap-2 p-3 rounded-2xl bg-card border border-border hover-lift">
-              <span className="grid place-items-center w-12 h-12 rounded-2xl text-2xl group-hover:scale-110 transition-transform" style={{ background: c.color }}>
-                {c.icon}
-              </span>
-              <span className="text-xs font-medium text-center">{c.name}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="max-w-6xl mx-auto px-6 mt-20">
+      <section className="page-container py-8">
         <div className="flex items-end justify-between mb-6">
           <div>
             <h2 className="text-2xl md:text-3xl font-bold">Top professionals</h2>
-            <p className="text-muted-foreground text-sm mt-1">Hand-picked, background-verified pros</p>
+            <p className="text-muted-foreground text-sm mt-1">Skilled. Verified. Ready to help.</p>
           </div>
           <Link to="/services" className="text-sm font-medium text-primary hover:underline hidden sm:inline-flex items-center gap-1">
             View all <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, i) => <ProCardSkeleton key={i} />)
           ) : top.length === 0 ? (
@@ -172,54 +116,17 @@ function Home() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-6 mt-24">
-        <div className="text-center max-w-xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold">Booked in 3 simple steps</h2>
-          <p className="text-muted-foreground mt-2">Designed to feel as easy as ordering food.</p>
-        </div>
-        <div className="mt-10 grid md:grid-cols-3 gap-5">
-          {[
-            { Icon: Search, title: "Discover", desc: "Browse top-rated pros near you, filtered to your needs." },
-            { Icon: Zap, title: "Book instantly", desc: "Pick a slot, set your address — done in seconds." },
-            { Icon: Sparkles, title: "Relax & enjoy", desc: "Verified pros arrive on time. Pay only when you're happy." },
-          ].map((s, i) => (
-            <div key={s.title} className="rounded-3xl bg-card border border-border shadow-soft p-6 hover-lift">
-              <div className="flex items-center gap-3">
-                <span className="grid place-items-center w-11 h-11 rounded-2xl bg-gradient-primary text-primary-foreground">
-                  <s.Icon className="w-5 h-5" />
-                </span>
-                <span className="text-xs font-bold text-muted-foreground">STEP 0{i + 1}</span>
-              </div>
-              <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
-            </div>
-          ))}
+      <PromoCarousel />
+      <section className="mt-12 border-y border-border bg-sage">
+        <div className="page-container grid gap-10 py-12 lg:grid-cols-[1fr_2fr]">
+          <div><span className="text-xs font-bold text-primary">A SIMPLER EVERYDAY</span><h2 className="mt-3 text-3xl font-bold">Home care,<br />without the hassle.</h2><Button asChild variant="link" className="mt-5 px-0"><Link to="/services">Find a service <ArrowRight /></Link></Button></div>
+          <div className="grid gap-7 sm:grid-cols-3">{[{ Icon: Search, title: "Find your pro", desc: "Compare profiles, skills, and real customer reviews." }, { Icon: CalendarCheck, title: "Choose your time", desc: "Share your address and send a booking request." }, { Icon: UserRoundCheck, title: "You’re in good hands", desc: "Follow updates and verify arrival with your service code." }].map(({ Icon, title, desc }, i) => <div key={title}><div className="flex items-center justify-between border-b border-primary/20 pb-4"><Icon className="h-6 w-6 text-primary" /><span className="text-xs font-bold text-primary">0{i + 1}</span></div><h3 className="mt-4 font-bold">{title}</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{desc}</p></div>)}</div>
         </div>
       </section>
-
-      <section className="max-w-6xl mx-auto px-6 mt-24">
-        <div className="rounded-[2rem] overflow-hidden bg-gradient-primary text-primary-foreground p-10 md:p-14 grid md:grid-cols-2 gap-8 items-center shadow-float relative">
-          <div className="absolute -top-10 -right-10 w-72 h-72 bg-white/10 rounded-full blur-3xl" />
-          <div className="relative">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold bg-white/15 rounded-full px-3 py-1.5">
-              <Shield className="w-3 h-3" /> Trust & Safety
-            </span>
-            <h2 className="mt-4 text-3xl md:text-4xl font-extrabold">Verified pros. Guaranteed work.</h2>
-            <p className="mt-3 text-white/85 max-w-md">
-              Every professional is background-checked. Every booking is insured. If you're not happy, we make it right.
-            </p>
-          </div>
-          <div className="relative grid grid-cols-2 gap-3">
-            {["Background-checked", "Insurance covered", "On-time guarantee", "Money-back promise"].map((t) => (
-              <div key={t} className="flex items-center gap-2 bg-white/10 backdrop-blur rounded-xl p-3">
-                <Check className="w-4 h-4" /> <span className="text-sm font-medium">{t}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section className="page-container grid gap-7 py-14 md:grid-cols-2 md:items-center">
+        <div><ShieldCheck className="h-7 w-7 text-primary" /><h2 className="mt-4 text-3xl font-bold">Trust starts with transparency.</h2><p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">Identity review, real customer feedback, and clear booking updates — so you can choose with confidence.</p></div>
+        <div className="grid gap-4 sm:grid-cols-2">{["Identity verification", "Verified service reviews", "OTP at service start", "Booking-specific reports"].map((t) => <div key={t} className="flex items-center gap-3 border-b border-border py-4 text-sm font-semibold"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" />{t}</div>)}<Button asChild variant="link" className="justify-start px-0"><Link to="/trust">Our approach to safety <ArrowRight /></Link></Button></div>
       </section>
-
-      <Footer />
 
       <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
       <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} />

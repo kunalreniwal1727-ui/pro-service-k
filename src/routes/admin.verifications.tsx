@@ -195,51 +195,51 @@ function VerificationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Professional verifications</h1>
-          <p className="text-sm text-white/50 mt-1">Review identity submissions and update requests.</p>
+          <h1 className="text-2xl font-bold tracking-normal">Professional verifications</h1>
+          <p className="text-sm text-muted-foreground mt-1">Review identity submissions and update requests.</p>
         </div>
-        <div className="flex gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/[0.06]">
-          <button
+        <div className="flex gap-1 p-1 rounded-lg bg-secondary border border-border">
+          <Button variant="ghost"
             onClick={() => setTab("submissions")}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${tab === "submissions" ? "bg-white/[0.08] text-white" : "text-white/50 hover:text-white"}`}
-          >New submissions</button>
-          <button
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${tab === "submissions" ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >New submissions</Button>
+          <Button variant="ghost"
             onClick={() => setTab("updates")}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${tab === "updates" ? "bg-white/[0.08] text-white" : "text-white/50 hover:text-white"}`}
-          >Update requests{requests?.length ? ` (${requests.length})` : ""}</button>
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${tab === "updates" ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >Update requests{requests?.length ? ` (${requests.length})` : ""}</Button>
         </div>
       </div>
 
       {tab === "submissions" && (
       <div className="flex justify-end">
-        <div className="flex gap-1 p-1 rounded-lg bg-white/[0.04] border border-white/[0.06]">
+        <div className="flex gap-1 p-1 rounded-lg bg-secondary border border-border">
           {(["pending", "approved", "rejected", "resubmit"] as const).map((s) => (
-            <button
+            <Button variant="ghost"
               key={s}
               onClick={() => setFilter(s)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition ${
-                filter === s ? "bg-white/[0.08] text-white" : "text-white/50 hover:text-white"
+                filter === s ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {s}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
       )}
 
       {tab === "submissions" && (
-      <div className="rounded-2xl border border-white/[0.06] bg-[#101019] overflow-hidden">
+      <div className="rounded-lg border border-border bg-surface overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-white/40 text-sm">Loading…</div>
+          <div className="p-12 text-center text-muted-foreground text-sm">Loading…</div>
         ) : !pros?.length ? (
           <div className="p-12 text-center">
-            <ShieldCheck className="w-10 h-10 text-white/20 mx-auto mb-3" />
-            <p className="text-white/50 text-sm">No {filter} verifications.</p>
+            <ShieldCheck className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground text-sm">No {filter} verifications.</p>
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="text-left text-[11px] uppercase tracking-wider text-white/40 border-b border-white/[0.06]">
+            <thead className="text-left text-[11px] uppercase tracking-normalr text-muted-foreground border-b border-border">
               <tr>
                 <th className="px-5 py-3">Name</th>
                 <th className="px-5 py-3">Category</th>
@@ -250,13 +250,13 @@ function VerificationsPage() {
             </thead>
             <tbody>
               {pros.map((p) => (
-                <tr key={p.id} className="border-b border-white/[0.04] hover:bg-white/[0.02] transition">
-                  <td className="px-5 py-4 font-medium">{p.name}</td>
-                  <td className="px-5 py-4 text-white/70 capitalize">{p.category}</td>
-                  <td className="px-5 py-4 text-white/70">{p.city}</td>
-                  <td className="px-5 py-4 text-white/50 text-xs">{new Date(p.created_at).toLocaleDateString()}</td>
-                  <td className="px-5 py-4 text-right">
-                    <button onClick={() => openPro(p)} className="text-xs px-3 py-1.5 rounded-md bg-violet-500/15 text-violet-200 hover:bg-violet-500/25 border border-violet-500/20 transition">Review</button>
+                <tr key={p.id} className="border-b border-border hover:bg-secondary transition">
+                  <td data-label="Name" className="px-5 py-4 font-medium">{p.name}</td>
+                  <td data-label="Category" className="px-5 py-4 text-muted-foreground capitalize">{p.category}</td>
+                  <td data-label="City" className="px-5 py-4 text-muted-foreground">{p.city}</td>
+                  <td data-label="Submitted" className="px-5 py-4 text-muted-foreground text-xs">{new Date(p.created_at).toLocaleDateString()}</td>
+                  <td data-label="Action" className="px-5 py-4 text-right">
+                    <Button variant="ghost" onClick={() => openPro(p)} className="text-xs px-3 py-1.5 rounded-md bg-primary/15 text-primary hover:bg-primary/25 border border-primary/20 transition">Review</Button>
                   </td>
                 </tr>
               ))}
@@ -267,17 +267,17 @@ function VerificationsPage() {
       )}
 
       {tab === "updates" && (
-      <div className="rounded-2xl border border-white/[0.06] bg-[#101019] overflow-hidden">
+      <div className="rounded-lg border border-border bg-surface overflow-hidden">
         {loadingReqs ? (
-          <div className="p-12 text-center text-white/40 text-sm">Loading…</div>
+          <div className="p-12 text-center text-muted-foreground text-sm">Loading…</div>
         ) : !requests?.length ? (
           <div className="p-12 text-center">
-            <ShieldCheck className="w-10 h-10 text-white/20 mx-auto mb-3" />
-            <p className="text-white/50 text-sm">No pending verification update requests.</p>
+            <ShieldCheck className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground text-sm">No pending verification update requests.</p>
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="text-left text-[11px] uppercase tracking-wider text-white/40 border-b border-white/[0.06]">
+            <thead className="text-left text-[11px] uppercase tracking-normalr text-muted-foreground border-b border-border">
               <tr>
                 <th className="px-5 py-3">Professional</th>
                 <th className="px-5 py-3">New ID type</th>
@@ -288,13 +288,13 @@ function VerificationsPage() {
             </thead>
             <tbody>
               {requests.map((r) => (
-                <tr key={r.id} className="border-b border-white/[0.04] hover:bg-white/[0.02] transition">
-                  <td className="px-5 py-4 font-medium">{r.professionals?.name ?? "—"}</td>
-                  <td className="px-5 py-4 text-white/70 capitalize">{r.id_document_type}</td>
-                  <td className="px-5 py-4 text-white/70">{r.professionals?.city ?? "—"}</td>
-                  <td className="px-5 py-4 text-white/50 text-xs">{new Date(r.created_at).toLocaleDateString()}</td>
-                  <td className="px-5 py-4 text-right">
-                    <button onClick={() => openReq(r)} className="text-xs px-3 py-1.5 rounded-md bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 border border-emerald-500/20 transition">Review update</button>
+                <tr key={r.id} className="border-b border-border hover:bg-secondary transition">
+                  <td data-label="Professional" className="px-5 py-4 font-medium">{r.professionals?.name ?? "—"}</td>
+                  <td data-label="New ID type" className="px-5 py-4 text-muted-foreground capitalize">{r.id_document_type}</td>
+                  <td data-label="City" className="px-5 py-4 text-muted-foreground">{r.professionals?.city ?? "—"}</td>
+                  <td data-label="Requested" className="px-5 py-4 text-muted-foreground text-xs">{new Date(r.created_at).toLocaleDateString()}</td>
+                  <td data-label="Action" className="px-5 py-4 text-right">
+                    <Button variant="ghost" onClick={() => openReq(r)} className="text-xs px-3 py-1.5 rounded-md bg-success/15 text-success hover:bg-success/25 border border-success/20 transition">Review update</Button>
                   </td>
                 </tr>
               ))}
@@ -305,9 +305,9 @@ function VerificationsPage() {
       )}
 
       <Dialog open={!!selectedReq} onOpenChange={(o) => !o && setSelectedReq(null)}>
-        <DialogContent className="max-w-2xl bg-[#101019] border-white/10 text-white">
+        <DialogContent className="max-w-2xl bg-surface border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-white">Verification update — {selectedReq?.professionals?.name}</DialogTitle>
+            <DialogTitle className="text-foreground">Verification update — {selectedReq?.professionals?.name}</DialogTitle>
           </DialogHeader>
           {selectedReq && (
             <div className="space-y-4">
@@ -316,27 +316,27 @@ function VerificationsPage() {
                 <Field label="Requested" value={new Date(selectedReq.created_at).toLocaleString()} />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-wider text-white/40 mb-2">New document</p>
+                <p className="text-xs uppercase tracking-normalr text-muted-foreground mb-2">New document</p>
                 {reqSignedUrl ? (
                   <a href={reqSignedUrl} target="_blank" rel="noreferrer" className="block">
-                    <img src={reqSignedUrl} alt="New ID" className="w-full max-h-72 object-contain rounded-lg border border-white/10 bg-black" />
+                    <img src={reqSignedUrl} alt="New ID" className="w-full max-h-72 object-contain rounded-lg border border-border bg-overlay" />
                   </a>
                 ) : (
-                  <div className="rounded-lg border border-white/10 bg-black/30 p-6 text-center text-white/40 text-sm flex items-center justify-center gap-2">
+                  <div className="rounded-lg border border-border bg-overlay p-6 text-center text-muted-foreground text-sm flex items-center justify-center gap-2">
                     <FileImage className="w-4 h-4" /> Loading document…
                   </div>
                 )}
               </div>
               <div className="space-y-2">
-                <label className="text-xs uppercase tracking-wider text-white/40">Internal admin notes (on approve)</label>
-                <Textarea value={reqNotes} onChange={(e) => setReqNotes(e.target.value)} rows={2} className="bg-black/30 border-white/10 text-white" />
+                <label className="text-xs uppercase tracking-normalr text-muted-foreground">Internal admin notes (on approve)</label>
+                <Textarea value={reqNotes} onChange={(e) => setReqNotes(e.target.value)} rows={2} className="bg-overlay border-border text-foreground" />
               </div>
               <div className="space-y-2">
-                <label className="text-xs uppercase tracking-wider text-white/40">Reason (shown to user on reject)</label>
-                <Textarea value={reqReason} onChange={(e) => setReqReason(e.target.value)} rows={2} className="bg-black/30 border-white/10 text-white" />
+                <label className="text-xs uppercase tracking-normalr text-muted-foreground">Reason (shown to user on reject)</label>
+                <Textarea value={reqReason} onChange={(e) => setReqReason(e.target.value)} rows={2} className="bg-overlay border-border text-foreground" />
               </div>
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-white/[0.06]">
-                <Button onClick={() => decideReqMut.mutate({ id: selectedReq.id, action: "approve", notes: reqNotes, reason: "" })} disabled={decideReqMut.isPending} className="bg-emerald-500 hover:bg-emerald-600 text-white">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
+                <Button onClick={() => decideReqMut.mutate({ id: selectedReq.id, action: "approve", notes: reqNotes, reason: "" })} disabled={decideReqMut.isPending} className="bg-success hover:bg-success text-foreground">
                   <CheckCircle2 className="w-4 h-4 mr-1.5" /> Approve update
                 </Button>
                 <Button onClick={() => decideReqMut.mutate({ id: selectedReq.id, action: "reject", notes: "", reason: reqReason })} disabled={decideReqMut.isPending} variant="destructive">
@@ -349,9 +349,9 @@ function VerificationsPage() {
       </Dialog>
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent className="max-w-2xl bg-[#101019] border-white/10 text-white">
+        <DialogContent className="max-w-2xl bg-surface border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-white">{selected?.name}</DialogTitle>
+            <DialogTitle className="text-foreground">{selected?.name}</DialogTitle>
           </DialogHeader>
           {selected && (
             <div className="space-y-4">
@@ -367,7 +367,7 @@ function VerificationsPage() {
               </div>
 
               <div>
-                <p className="text-xs uppercase tracking-wider text-white/40 mb-2">
+                <p className="text-xs uppercase tracking-normalr text-muted-foreground mb-2">
                   Government ID ({selected.id_document_type ?? "not uploaded"})
                 </p>
                 {signedUrl ? (
@@ -375,11 +375,11 @@ function VerificationsPage() {
                     <img
                       src={signedUrl}
                       alt="Government ID"
-                      className="w-full max-h-72 object-contain rounded-lg border border-white/10 bg-black"
+                      className="w-full max-h-72 object-contain rounded-lg border border-border bg-overlay"
                     />
                   </a>
                 ) : (
-                  <div className="rounded-lg border border-white/10 bg-black/30 p-6 text-center text-white/40 text-sm flex items-center justify-center gap-2">
+                  <div className="rounded-lg border border-border bg-overlay p-6 text-center text-muted-foreground text-sm flex items-center justify-center gap-2">
                     <FileImage className="w-4 h-4" />
                     {selected.id_document_url ? "Loading document…" : "No document uploaded"}
                   </div>
@@ -387,30 +387,30 @@ function VerificationsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs uppercase tracking-wider text-white/40">
+                <label className="text-xs uppercase tracking-normalr text-muted-foreground">
                   Internal admin notes
                 </label>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  className="bg-black/30 border-white/10 text-white"
+                  className="bg-overlay border-border text-foreground"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs uppercase tracking-wider text-white/40">
+                <label className="text-xs uppercase tracking-normalr text-muted-foreground">
                   Reason (shown to user on reject / resubmit)
                 </label>
                 <Textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   rows={2}
-                  className="bg-black/30 border-white/10 text-white"
+                  className="bg-overlay border-border text-foreground"
                 />
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-white/[0.06]">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                 <Button
                   onClick={() =>
                     updateMut.mutate({
@@ -421,7 +421,7 @@ function VerificationsPage() {
                     })
                   }
                   disabled={updateMut.isPending}
-                  className="bg-emerald-500 hover:bg-emerald-600 text-white"
+                  className="bg-success hover:bg-success text-foreground"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-1.5" />
                   Approve
@@ -438,7 +438,7 @@ function VerificationsPage() {
                   }
                   disabled={updateMut.isPending}
                   variant="secondary"
-                  className="bg-amber-500/15 hover:bg-amber-500/25 text-amber-100 border border-amber-500/20"
+                  className="bg-warning/15 hover:bg-warning/25 text-warning-foreground border border-warning/20"
                 >
                   <RotateCcw className="w-4 h-4 mr-1.5" />
                   Request re-upload
@@ -471,7 +471,7 @@ function VerificationsPage() {
 function Field({ label, value, className = "" }: { label: string; value: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-[10px] uppercase tracking-wider text-white/40">{label}</p>
+      <p className="text-[10px] uppercase tracking-normalr text-muted-foreground">{label}</p>
       <p className="text-sm mt-0.5">{value}</p>
     </div>
   );

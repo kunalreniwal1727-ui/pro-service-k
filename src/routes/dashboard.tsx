@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
@@ -12,7 +13,6 @@ import { verifyCheckoutSession } from "@/lib/payments.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package } from "lucide-react";
-import { Footer } from "@/components/Footer";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
 import { AuthModal } from "@/components/AuthModal";
 import { MyDisputesList } from "@/components/MyDisputesList";
@@ -123,12 +123,12 @@ function Dashboard() {
 
   return (
     <>
-      <section className="max-w-6xl mx-auto px-3 sm:px-6 w-full overflow-x-hidden">
-        <div className="grid md:grid-cols-[220px_1fr] gap-4 md:gap-6">
-          <aside className="md:sticky md:top-24 md:self-start">
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-soft">
+      <section className="page-container">
+        <div className="workspace">
+          <aside className="workspace-nav">
+            <div className="min-w-0">
               <div className="flex items-center gap-3 pb-4 mb-3 border-b border-border">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold">
+                <div className="w-10 h-10 rounded-lg bg-primary text-primary-foreground grid place-items-center font-bold">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -139,12 +139,12 @@ function Dashboard() {
                   )}
                 </div>
               </div>
-              <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible scrollbar-hide">
+              <nav className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-1">
                 {TABS.map(({ id, label, Icon }) => (
-                  <button
+                  <Button variant="ghost"
                     key={id}
                     onClick={() => setTab(id)}
-                    className={`shrink-0 flex items-center gap-2 px-3 h-10 rounded-xl text-sm font-medium transition ${
+                    className={`min-w-0 justify-start gap-2 px-2 h-10 text-xs font-medium transition ${
                       tab === id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary"
                     }`}
                   >
@@ -159,53 +159,53 @@ function Dashboard() {
                         {notifs.filter((n) => !n.read).length}
                       </span>
                     )}
-                  </button>
+                  </Button>
                 ))}
               </nav>
             </div>
           </aside>
 
-          <div className="min-w-0">
+          <div className="workspace-content">
             {tab === "overview" && (
               <div className="space-y-6 animate-[fade-up_0.3s_ease-out]">
                 <div>
-                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                    Welcome back, {displayName.split(" ")[0]} 👋
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-normal">
+                    Welcome back, {displayName.split(" ")[0]}
                   </h1>
-                  <p className="text-muted-foreground text-sm mt-1">Here's your live activity.</p>
+                  <p className="text-muted-foreground text-sm mt-1">Your home, your bookings, your next step.</p>
                 </div>
 
                 {isApprovedPro && (
-                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     {[
-                      { label: "Pending requests", value: proStats.pendingCount, Icon: Inbox, tone: "text-amber-600", bg: "bg-amber-500/10" },
+                      { label: "Pending requests", value: proStats.pendingCount, Icon: Inbox, tone: "text-warning-foreground", bg: "bg-warning/10" },
                       { label: "Active jobs", value: proStats.activeCount, Icon: Briefcase, tone: "text-primary", bg: "bg-primary/10" },
                       { label: "Completed jobs", value: proStats.completedCount, Icon: TrendingUp, tone: "text-success", bg: "bg-success/10" },
                       { label: "Pro earnings", value: `₹${proStats.proEarnings.toLocaleString()}`, Icon: IndianRupee, tone: "text-success", bg: "bg-success/10" },
                     ].map((s) => (
-                      <div key={s.label} className="rounded-2xl border border-border bg-card p-4 shadow-soft hover-lift">
-                        <div className={`w-9 h-9 grid place-items-center rounded-xl ${s.bg} ${s.tone}`}>
+                      <div key={s.label} className="min-w-0 hover-lift">
+                        <div className={`w-9 h-9 grid place-items-center rounded-lg ${s.bg} ${s.tone}`}>
                           <s.Icon className="w-4 h-4" />
                         </div>
-                        <p className="mt-3 text-2xl font-extrabold">{s.value}</p>
+                        <p className="mt-3 break-words text-xl font-extrabold">{s.value}</p>
                         <p className="text-xs text-muted-foreground">{s.label}</p>
                       </div>
                     ))}
                   </div>
                 )}
 
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   {[
                     { label: "Total spent", value: `₹${stats.earnings.toLocaleString()}`, Icon: IndianRupee, tone: "text-success", bg: "bg-success/10" },
                     { label: "Upcoming", value: stats.upcoming, Icon: Calendar, tone: "text-primary", bg: "bg-primary/10" },
                     { label: "Completed", value: stats.completed, Icon: Briefcase, tone: "text-foreground", bg: "bg-secondary" },
-                    { label: "Total bookings", value: stats.total, Icon: TrendingUp, tone: "text-accent", bg: "bg-accent/10" },
+                    { label: "Total bookings", value: stats.total, Icon: TrendingUp, tone: "text-primary", bg: "bg-accent/10" },
                   ].map((s) => (
-                    <div key={s.label} className="rounded-2xl border border-border bg-card p-4 shadow-soft hover-lift">
-                      <div className={`w-9 h-9 grid place-items-center rounded-xl ${s.bg} ${s.tone}`}>
+                    <div key={s.label} className="min-w-0 hover-lift">
+                      <div className={`w-9 h-9 grid place-items-center rounded-lg ${s.bg} ${s.tone}`}>
                         <s.Icon className="w-4 h-4" />
                       </div>
-                      <p className="mt-3 text-2xl font-extrabold">{s.value}</p>
+                      <p className="mt-3 break-words text-xl font-extrabold">{s.value}</p>
                       <p className="text-xs text-muted-foreground">{s.label}</p>
                     </div>
                   ))}
@@ -236,10 +236,10 @@ function Dashboard() {
                 </div>
                 {proLoading ? (
                   <div className="space-y-3">
-                    {[1, 2].map((i) => <div key={i} className="h-48 rounded-2xl bg-muted animate-pulse" />)}
+                    {[1, 2].map((i) => <div key={i} className="h-48 rounded-lg bg-muted animate-pulse" />)}
                   </div>
                 ) : proBookings.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+                  <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
                     <Inbox className="w-8 h-8 mx-auto text-muted-foreground" />
                     <p className="mt-3 font-medium">No bookings yet</p>
                     <p className="text-sm text-muted-foreground">New customer requests will appear here in real time.</p>
@@ -257,10 +257,10 @@ function Dashboard() {
                 <h1 className="text-2xl font-extrabold mb-4">My Bookings</h1>
                 {isLoading ? (
                   <div className="space-y-3">
-                    {[1, 2, 3].map((i) => <div key={i} className="h-48 rounded-2xl bg-muted animate-pulse" />)}
+                    {[1, 2, 3].map((i) => <div key={i} className="h-48 rounded-lg bg-muted animate-pulse" />)}
                   </div>
                 ) : bookings.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+                  <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
                     <Calendar className="w-8 h-8 mx-auto text-muted-foreground" />
                     <p className="mt-3 font-medium">No bookings yet</p>
                     <p className="text-sm text-muted-foreground">Book a service to get started.</p>
@@ -277,7 +277,7 @@ function Dashboard() {
               <div className="animate-[fade-up_0.3s_ease-out]">
                 <h1 className="text-2xl font-extrabold mb-4">Notifications</h1>
                 {notifs.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+                  <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
                     <Bell className="w-8 h-8 mx-auto text-muted-foreground" />
                     <p className="mt-3 font-medium">No notifications yet</p>
                     <p className="text-sm text-muted-foreground">You'll be notified about your bookings here.</p>
@@ -285,7 +285,7 @@ function Dashboard() {
                 ) : (
                   <div className="space-y-2">
                     {notifs.map((n) => (
-                      <div key={n.id} className={`rounded-2xl border bg-card p-4 ${!n.read ? "border-primary/40" : "border-border"}`}>
+                      <div key={n.id} className={`rounded-lg border bg-card p-4 ${!n.read ? "border-primary/40" : "border-border"}`}>
                         <p className="font-semibold text-sm">{n.title}</p>
                         {n.body && <p className="text-xs text-muted-foreground mt-1">{n.body}</p>}
                         <p className="text-[10px] text-muted-foreground mt-2">{new Date(n.created_at).toLocaleString()}</p>
@@ -299,13 +299,13 @@ function Dashboard() {
             {tab === "earnings" && (
               <div className="animate-[fade-up_0.3s_ease-out]">
                 <h1 className="text-2xl font-extrabold mb-4">Earnings & Wallet</h1>
-                <div className="rounded-2xl border border-border bg-gradient-primary text-primary-foreground p-8 shadow-float">
+                <div className="rounded-lg border border-border bg-primary text-primary-foreground p-8 shadow-float">
                   <p className="text-sm opacity-80">Total spent</p>
                   <p className="text-5xl font-extrabold mt-2">₹{stats.earnings.toLocaleString()}</p>
                   <p className="text-sm opacity-80 mt-2">Across {stats.completed} completed bookings</p>
                 </div>
                 {isApprovedPro && (
-                  <div className="rounded-2xl border border-border bg-card p-6 mt-4 shadow-soft">
+                  <div className="rounded-lg border border-border bg-card p-6 mt-4 shadow-soft">
                     <p className="text-sm text-muted-foreground">Professional earnings</p>
                     <p className="text-3xl font-extrabold mt-1 text-success">₹{proStats.proEarnings.toLocaleString()}</p>
                     <p className="text-xs text-muted-foreground mt-1">Across {proStats.completedCount} completed jobs</p>
@@ -341,7 +341,6 @@ function Dashboard() {
           </div>
         </div>
       </section>
-      <Footer />
     </>
   );
 }
@@ -350,31 +349,31 @@ function GuestDashboardCTA() {
   const [authOpen, setAuthOpen] = useState(false);
   return (
     <>
-      <section className="max-w-2xl mx-auto px-6 py-24">
-        <div className="relative rounded-3xl overflow-hidden border border-border/60 shadow-float">
-          <div className="absolute inset-0 bg-gradient-primary opacity-10" />
-          <div className="absolute -top-24 -right-24 w-72 h-72 bg-primary/30 blur-3xl" />
-          <div className="relative backdrop-blur-xl bg-card/70 p-10 text-center">
+      <section className="page-container py-20">
+        <div className="mx-auto max-w-lg">
+          
+          
+          <div className="text-center">
             <span className="inline-flex items-center gap-2 text-xs font-semibold bg-primary/10 text-primary rounded-full px-3 py-1.5">
               <LayoutDashboard className="w-3.5 h-3.5" /> Members only
             </span>
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight">Sign in to access your dashboard</h1>
+            <h1 className="mt-5 text-3xl font-extrabold tracking-normal">Sign in to access your dashboard</h1>
             <p className="mt-2 text-muted-foreground">
               Track bookings, chat with pros, manage your wallet, and see real-time updates — all in one place.
             </p>
             <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-              <button
+              <Button variant="ghost"
                 onClick={() => setAuthOpen(true)}
-                className="h-11 px-6 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float transition-all font-semibold"
+                className="h-11 px-6 rounded-lg bg-primary text-primary-foreground shadow-soft hover:shadow-float transition-all font-semibold"
               >
                 Login
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={() => setAuthOpen(true)}
-                className="h-11 px-6 rounded-xl border border-border bg-background hover:bg-secondary font-semibold"
+                className="h-11 px-6 rounded-lg border border-border bg-background hover:bg-secondary font-semibold"
               >
                 Create account
-              </button>
+              </Button>
             </div>
             <p className="mt-6 text-xs text-muted-foreground">
               You can still browse professionals and prices freely without an account.
@@ -383,7 +382,6 @@ function GuestDashboardCTA() {
         </div>
       </section>
       <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
-      <Footer />
     </>
   );
 }

@@ -29,10 +29,10 @@ export const Route = createFileRoute("/admin/disputes")({
 });
 
 const STATUS_TONE: Record<DisputeStatus, string> = {
-  open: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  under_review: "bg-blue-500/15 text-blue-300 border-blue-500/30",
-  resolved: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  rejected: "bg-white/10 text-white/60 border-white/10",
+  open: "bg-warning/15 text-warning-foreground border-warning/30",
+  under_review: "bg-primary/15 text-primary border-primary/30",
+  resolved: "bg-success/15 text-success border-success/30",
+  rejected: "bg-secondary text-muted-foreground border-border",
 };
 
 const STATUS_ICON = {
@@ -82,20 +82,20 @@ function AdminDisputes() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Reports & Disputes</h1>
-        <p className="text-sm text-white/50 mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Review and resolve trust & safety reports from the community.
         </p>
       </div>
 
       <div className="flex gap-2 flex-wrap">
         {(["all", "open", "under_review", "resolved", "rejected"] as const).map((s) => (
-          <button
+          <Button variant="ghost"
             key={s}
             onClick={() => setFilter(s)}
             className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
               filter === s
-                ? "bg-violet-500 text-white border-violet-500"
-                : "border-white/10 bg-white/5 hover:bg-white/10 text-white/70"
+                ? "bg-primary text-foreground border-primary"
+                : "border-border bg-secondary hover:bg-secondary text-muted-foreground"
             }`}
           >
             {s === "all" ? "All" : DISPUTE_STATUS_LABELS[s]}
@@ -104,14 +104,14 @@ function AdminDisputes() {
                 ({disputes.filter((d) => d.status === s).length})
               </span>
             )}
-          </button>
+          </Button>
         ))}
       </div>
 
       {isLoading ? (
-        <div className="h-40 rounded-2xl bg-white/5 animate-pulse" />
+        <div className="h-40 rounded-lg bg-secondary animate-pulse" />
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-12 text-center text-white/60">
+        <div className="rounded-lg border border-border bg-secondary p-12 text-center text-muted-foreground">
           No disputes match this filter.
         </div>
       ) : (
@@ -150,22 +150,22 @@ function DisputeRow({
   };
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#101019] p-5">
+    <div className="rounded-lg border border-border bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-white">{cat}</span>
+            <span className="font-bold text-foreground">{cat}</span>
             <span
-              className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wide px-2 py-0.5 rounded-full border ${STATUS_TONE[dispute.status]}`}
+              className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-normal px-2 py-0.5 rounded-full border ${STATUS_TONE[dispute.status]}`}
             >
               <Icon className="w-3 h-3" />
               {DISPUTE_STATUS_LABELS[dispute.status]}
             </span>
-            <span className="text-[10px] uppercase font-bold text-white/50">
+            <span className="text-[10px] uppercase font-bold text-muted-foreground">
               {dispute.priority}
             </span>
           </div>
-          <p className="text-[11px] text-white/40 mt-1">
+          <p className="text-[11px] text-muted-foreground mt-1">
             #{dispute.id.slice(0, 8)} · {new Date(dispute.created_at).toLocaleString()}
           </p>
         </div>
@@ -173,39 +173,39 @@ function DisputeRow({
           size="sm"
           variant="outline"
           onClick={() => setOpen((o) => !o)}
-          className="bg-white/5 border-white/10 text-white hover:bg-white/10"
+          className="bg-secondary border-border text-foreground hover:bg-secondary"
         >
           {open ? "Close" : "Manage"}
         </Button>
       </div>
 
-      <p className="text-sm text-white/80 mt-3 leading-snug">{dispute.description}</p>
+      <p className="text-sm text-muted-foreground mt-3 leading-snug">{dispute.description}</p>
 
       {dispute.evidence_urls.length > 0 && (
-        <p className="text-[11px] text-white/50 mt-2">
+        <p className="text-[11px] text-muted-foreground mt-2">
           {dispute.evidence_urls.length} evidence file(s) attached
         </p>
       )}
 
       {open && (
-        <div className="mt-4 pt-4 border-t border-white/10 space-y-3">
+        <div className="mt-4 pt-4 border-t border-border space-y-3">
           <div>
-            <Label className="text-xs text-white/60">Investigation notes (visible to user)</Label>
+            <Label className="text-xs text-muted-foreground">Investigation notes (visible to user)</Label>
             <Textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="mt-1 bg-white/5 border-white/10 text-white rounded-xl"
+              className="mt-1 bg-secondary border-border text-foreground rounded-lg"
             />
           </div>
           <div>
-            <Label className="text-xs text-white/60">Resolution</Label>
+            <Label className="text-xs text-muted-foreground">Resolution</Label>
             <Textarea
               value={resolution}
               onChange={(e) => setResolution(e.target.value)}
               rows={2}
               placeholder="e.g. Refund issued, professional warned…"
-              className="mt-1 bg-white/5 border-white/10 text-white rounded-xl"
+              className="mt-1 bg-secondary border-border text-foreground rounded-lg"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -213,7 +213,7 @@ function DisputeRow({
               size="sm"
               onClick={() => act("under_review")}
               disabled={busy}
-              className="bg-blue-500 hover:bg-blue-600 text-white"
+              className="bg-primary hover:bg-primary text-foreground"
             >
               Mark under review
             </Button>
@@ -221,7 +221,7 @@ function DisputeRow({
               size="sm"
               onClick={() => act("resolved")}
               disabled={busy}
-              className="bg-emerald-500 hover:bg-emerald-600 text-white"
+              className="bg-success hover:bg-success text-foreground"
             >
               {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : null} Resolve
             </Button>
@@ -230,7 +230,7 @@ function DisputeRow({
               onClick={() => act("rejected")}
               disabled={busy}
               variant="outline"
-              className="bg-white/5 border-white/10 text-white/80 hover:bg-white/10"
+              className="bg-secondary border-border text-muted-foreground hover:bg-secondary"
             >
               Reject
             </Button>

@@ -20,34 +20,23 @@ export function ProDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 overflow-hidden rounded-3xl">
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 overflow-hidden rounded-lg">
         <div className="overflow-y-auto max-h-[90vh]">
-          <div className="relative h-44 bg-gradient-primary">
-            {pro.photo_url && (
-              <img
-                src={pro.photo_url}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover opacity-40"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
-          </div>
-
-          <div className="px-6 -mt-16 relative">
-            <div className="flex items-end gap-4">
+          <div className="px-5 pt-8 sm:px-7">
+            <div className="flex items-start gap-4">
               {pro.photo_url ? (
                 <img
                   src={pro.photo_url}
                   alt={pro.name}
-                  className="w-24 h-24 rounded-3xl object-cover border-4 border-card shadow-float"
+                  className="w-20 h-24 rounded-lg object-cover shrink-0"
                 />
               ) : (
-                <div className="w-24 h-24 rounded-3xl bg-gradient-primary text-primary-foreground grid place-items-center text-3xl font-bold border-4 border-card shadow-float">
+                <div className="w-20 h-24 rounded-lg bg-primary text-primary-foreground grid place-items-center text-3xl font-bold shrink-0">
                   {pro.name.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="pb-1 flex-1 min-w-0">
-                <h2 className="text-2xl font-bold leading-tight truncate">{pro.name}</h2>
+                <h2 className="text-xl font-bold leading-tight break-words">{pro.name}</h2>
                 <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground flex-wrap">
                   <span className="inline-flex items-center gap-1">
                     {cat?.icon} {cat?.name}
@@ -62,10 +51,10 @@ export function ProDetailModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 mt-5">
-              <div className="rounded-2xl border border-border bg-card p-3 text-center">
+            <div className="grid grid-cols-3 gap-0 mt-6 divide-x divide-border">
+              <div className="border-y border-border py-4 text-center">
                 <div className="flex items-center justify-center gap-1">
-                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                  <Star className="w-3.5 h-3.5 fill-warning text-warning-foreground" />
                   <span className="font-bold">
                     {pro.rating > 0 ? pro.rating.toFixed(1) : "New"}
                   </span>
@@ -74,11 +63,11 @@ export function ProDetailModal({
                   {pro.reviews_count} review{pro.reviews_count === 1 ? "" : "s"}
                 </p>
               </div>
-              <div className="rounded-2xl border border-border bg-card p-3 text-center">
+              <div className="border-y border-border py-4 text-center">
                 <p className="font-bold">{pro.experience}+ yrs</p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">Experience</p>
               </div>
-              <div className="rounded-2xl border border-border bg-card p-3 text-center">
+              <div className="border-y border-border py-4 text-center">
                 <p className="font-bold">₹{pro.rate}</p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">Per hour</p>
               </div>
@@ -102,7 +91,7 @@ export function ProDetailModal({
             )}
 
             <div className="mt-7">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-3">
+              <h3 className="text-sm font-bold uppercase tracking-normal text-muted-foreground mb-3">
                 Customer reviews
               </h3>
               <ReviewsList professionalId={pro.id} />
@@ -115,7 +104,7 @@ export function ProDetailModal({
             {pro.phone && (
               <a
                 href={`tel:${pro.phone}`}
-                className="h-12 px-4 rounded-xl border border-border grid place-items-center hover:bg-secondary transition"
+                className="h-12 px-4 rounded-lg border border-border grid place-items-center hover:bg-secondary transition"
               >
                 <Phone className="w-4 h-4" />
               </a>
@@ -126,7 +115,7 @@ export function ProDetailModal({
                 onBook(pro);
               }}
               disabled={!pro.available}
-              className="flex-1 h-12 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
+              className="flex-1 h-12 rounded-lg bg-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
             >
               <Calendar className="w-4 h-4" />
               {pro.available ? "Book this professional" : "Currently unavailable"}

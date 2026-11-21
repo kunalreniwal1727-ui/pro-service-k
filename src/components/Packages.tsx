@@ -10,9 +10,9 @@ import { Plus, Save, Trash2, Crown, Sparkles, Package, Loader2 } from "lucide-re
 import { toast } from "sonner";
 
 const TIERS: { id: PackageTier; label: string; Icon: typeof Package; tone: string }[] = [
-  { id: "basic", label: "Basic", Icon: Package, tone: "from-slate-500/10 to-slate-500/0" },
+  { id: "basic", label: "Basic", Icon: Package, tone: "from-muted/10 to-muted/0" },
   { id: "standard", label: "Standard", Icon: Sparkles, tone: "from-primary/15 to-primary/0" },
-  { id: "premium", label: "Premium", Icon: Crown, tone: "from-amber-500/15 to-amber-500/0" },
+  { id: "premium", label: "Premium", Icon: Crown, tone: "from-warning/15 to-warning/0" },
 ];
 
 export function usePackages(professionalId: string | undefined) {
@@ -35,7 +35,7 @@ export function PackageManager({ professionalId }: { professionalId: string }) {
   const qc = useQueryClient();
   const { data: packages = [], isLoading } = usePackages(professionalId);
 
-  if (isLoading) return <div className="h-40 rounded-2xl bg-muted animate-pulse" />;
+  if (isLoading) return <div className="h-40 rounded-lg bg-muted animate-pulse" />;
 
   return (
     <div className="space-y-4">
@@ -121,10 +121,10 @@ function PackageEditor({
 
   const Icon = tier.Icon;
   return (
-    <div className={`rounded-2xl border border-border bg-gradient-to-br ${tier.tone} p-5 space-y-3 shadow-soft`}>
+    <div className={`rounded-lg border border-border bg-gradient-to-br ${tier.tone} p-5 space-y-3 shadow-soft`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="grid place-items-center w-8 h-8 rounded-xl bg-card border border-border">
+          <span className="grid place-items-center w-8 h-8 rounded-lg bg-card border border-border">
             <Icon className="w-4 h-4" />
           </span>
           <p className="font-bold">{tier.label}</p>
@@ -138,7 +138,7 @@ function PackageEditor({
 
       <div>
         <Label className="text-xs">Package name</Label>
-        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className="h-10 rounded-xl mt-1" />
+        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className="h-10 rounded-lg mt-1" />
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -149,7 +149,7 @@ function PackageEditor({
             min={0}
             value={price}
             onChange={(e) => setPrice(+e.target.value)}
-            className="h-10 rounded-xl mt-1"
+            className="h-10 rounded-lg mt-1"
           />
         </div>
         <div>
@@ -159,7 +159,7 @@ function PackageEditor({
             min={15}
             value={duration}
             onChange={(e) => setDuration(+e.target.value)}
-            className="h-10 rounded-xl mt-1"
+            className="h-10 rounded-lg mt-1"
           />
         </div>
       </div>
@@ -171,7 +171,7 @@ function PackageEditor({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={300}
-          className="rounded-xl mt-1"
+          className="rounded-lg mt-1"
         />
       </div>
 
@@ -182,17 +182,17 @@ function PackageEditor({
           value={includes}
           onChange={(e) => setIncludes(e.target.value)}
           placeholder={"1 Room\nBathroom\nKitchen"}
-          className="rounded-xl mt-1 font-mono text-xs"
+          className="rounded-lg mt-1 font-mono text-xs"
         />
       </div>
 
       <div className="flex gap-2">
-        <Button onClick={save} disabled={busy} className="flex-1 h-10 rounded-xl bg-gradient-primary text-primary-foreground">
+        <Button onClick={save} disabled={busy} className="flex-1 h-10 rounded-lg bg-primary text-primary-foreground">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : pkg ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {pkg ? "Save" : "Create"}
         </Button>
         {pkg && (
-          <Button onClick={remove} variant="outline" className="h-10 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10">
+          <Button onClick={remove} variant="outline" className="h-10 rounded-lg border-destructive/40 text-destructive hover:bg-destructive/10">
             <Trash2 className="w-4 h-4" />
           </Button>
         )}
@@ -219,11 +219,11 @@ export function PackageCards({
         const selected = selectedId === p.id;
         const recommended = p.tier === "standard";
         return (
-          <button
+          <Button variant="ghost"
             key={p.id}
             type="button"
             onClick={() => onSelect(p)}
-            className={`text-left rounded-2xl border p-4 transition-all relative ${
+            className={`text-left rounded-lg border p-4 transition-all relative ${
               selected
                 ? "border-primary bg-primary/5 shadow-float scale-[1.02]"
                 : "border-border bg-card hover:border-primary/40 hover:-translate-y-0.5 shadow-soft"
@@ -236,7 +236,7 @@ export function PackageCards({
             )}
             <div className="flex items-center gap-2">
               <Icon className="w-4 h-4 text-primary" />
-              <span className="text-xs font-bold uppercase tracking-wide">{tier.label}</span>
+              <span className="text-xs font-bold uppercase tracking-normal">{tier.label}</span>
             </div>
             <p className="font-bold mt-1 truncate">{p.name}</p>
             <p className="text-2xl font-extrabold text-primary mt-2">
@@ -252,7 +252,7 @@ export function PackageCards({
                 ))}
               </ul>
             )}
-          </button>
+          </Button>
         );
       })}
     </div>

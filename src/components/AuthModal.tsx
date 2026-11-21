@@ -145,28 +145,28 @@ export function AuthModal({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset(); }}>
-      <DialogContent className="sm:max-w-md rounded-3xl p-0 overflow-hidden border-border">
-        <div className="bg-gradient-primary text-primary-foreground p-6 text-center relative">
+      <DialogContent className="sm:max-w-md rounded-lg p-0 overflow-hidden border-border">
+        <div className="bg-sage text-foreground px-7 py-8 text-left relative">
           {mode === "otp" && (
-            <button
+            <Button variant="ghost"
               onClick={() => setMode("signup")}
-              className="absolute left-4 top-4 w-8 h-8 grid place-items-center bg-white/15 rounded-full hover:bg-white/25"
+              className="absolute left-4 top-4 w-8 h-8 grid place-items-center bg-secondary rounded-full hover:bg-secondary"
             >
               <ArrowLeft className="w-4 h-4" />
-            </button>
+            </Button>
           )}
-          <div className="mx-auto w-12 h-12 grid place-items-center bg-white/15 rounded-2xl mb-3">
+          <div className="w-11 h-11 grid place-items-center bg-surface text-primary rounded-lg mb-4">
             {mode === "otp" || mode === "forgot" ? <CheckCircle2 className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
           </div>
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-white">
+            <DialogTitle className="text-2xl font-bold text-foreground">
               {mode === "forgot"
                 ? "Reset Admin password"
                 : mode === "login"
                   ? adminOnly ? "Admin sign in" : "Welcome back"
                   : mode === "signup" ? "Join ProService" : "Verify your email"}
             </DialogTitle>
-            <DialogDescription className="text-white/80">
+            <DialogDescription className="text-muted-foreground">
               {mode === "forgot"
                 ? "A secure reset link will be sent to the existing Admin email."
                 : mode === "login"
@@ -178,7 +178,7 @@ export function AuthModal({
           </DialogHeader>
         </div>
 
-        <div className="p-6">
+        <div className="p-7">
           {mode === "forgot" ? (
             <form onSubmit={handleAdminPasswordReset} className="space-y-4">
               <p className="text-sm text-muted-foreground text-center">
@@ -187,7 +187,7 @@ export function AuthModal({
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+                className="w-full h-11 rounded-lg bg-primary text-primary-foreground"
               >
                 {loading ? "Sending…" : "Send reset link"}
               </Button>
@@ -207,13 +207,13 @@ export function AuthModal({
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 placeholder="• • • • • •"
                 inputMode="numeric"
-                className="rounded-xl h-14 text-center text-2xl tracking-[0.5em] font-bold"
+                className="rounded-lg h-14 text-center text-2xl tracking-normal font-bold"
                 autoFocus
               />
               <Button
                 type="submit"
                 disabled={loading || otp.length !== 6}
-                className="w-full h-11 rounded-xl bg-gradient-primary text-primary-foreground"
+                className="w-full h-11 rounded-lg bg-primary text-primary-foreground"
               >
                 {loading ? "Verifying…" : "Verify & continue"}
               </Button>
@@ -221,9 +221,9 @@ export function AuthModal({
                 {secondsLeft > 0 ? (
                   <>Resend code in <span className="font-semibold text-foreground">{secondsLeft}s</span></>
                 ) : (
-                  <button type="button" onClick={handleResend} className="text-primary font-medium">
+                  <Button variant="ghost" type="button" onClick={handleResend} className="text-primary font-medium">
                     Resend code
-                  </button>
+                  </Button>
                 )}
               </div>
             </form>
@@ -231,42 +231,42 @@ export function AuthModal({
             <form onSubmit={mode === "signup" ? handleSignup : handleLogin} className="space-y-3">
               {mode === "signup" && (
                 <div>
-                  <Label className="text-xs">Full name</Label>
+                  <Label htmlFor="auth-name" className="text-xs">Full name</Label>
                   <Input
-                    value={name}
+                    id="auth-name" value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Jane Doe"
-                    className="rounded-xl h-11 mt-1"
+                    className="rounded-lg h-11 mt-1"
                   />
                 </div>
               )}
               <div>
-                <Label className="text-xs">Email</Label>
+                <Label htmlFor="auth-email" className="text-xs">Email</Label>
                 <Input
-                  type="email"
+                  id="auth-email" type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@email.com"
-                  className="rounded-xl h-11 mt-1"
+                  className="rounded-lg h-11 mt-1"
                 />
               </div>
               <div>
-                <Label className="text-xs">Password</Label>
+                <Label htmlFor="auth-password" className="text-xs">Password</Label>
                 <div className="relative mt-1">
                   <Input
-                    type={showPw ? "text" : "password"}
+                    id="auth-password" type={showPw ? "text" : "password"}
                     value={pw}
                     onChange={(e) => setPw(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="rounded-xl h-11 pr-10"
+                    className="rounded-lg h-11 pr-10"
                   />
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => setShowPw((s) => !s)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    aria-label={showPw ? "Hide password" : "Show password"} size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
                   >
                     {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -297,7 +297,7 @@ export function AuthModal({
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-xl bg-gradient-primary text-primary-foreground hover:opacity-95 shadow-soft"
+                className="w-full h-11 rounded-lg bg-primary text-primary-foreground hover:opacity-95 shadow-soft"
               >
                 {loading ? "Please wait…" : mode === "login" ? "Sign in" : "Send verification code"}
               </Button>
@@ -315,12 +315,12 @@ export function AuthModal({
           {mode !== "otp" && mode !== "forgot" && !adminOnly && (
             <p className="text-center text-sm text-muted-foreground mt-4">
               {mode === "login" ? "New here?" : "Already have an account?"}{" "}
-              <button
+              <Button variant="ghost"
                 className="text-primary font-medium"
                 onClick={() => setMode(mode === "login" ? "signup" : "login")}
               >
                 {mode === "login" ? "Create account" : "Sign in"}
-              </button>
+              </Button>
             </p>
           )}
         </div>

@@ -76,19 +76,19 @@ export function ReviewModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg rounded-3xl">
+      <DialogContent className="sm:max-w-lg rounded-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-primary" /> Verified review
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-5">
-          <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 p-4 text-center">
+          <div className="rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 p-4 text-center">
             <p className="text-xs text-muted-foreground">How was your service with</p>
             <p className="font-bold mt-1">{booking.professional?.name ?? "your pro"}?</p>
             <div className="flex justify-center gap-1 mt-3">
               {[1, 2, 3, 4, 5].map((n) => (
-                <button
+                <Button variant="ghost"
                   key={n}
                   type="button"
                   onMouseEnter={() => setHover(n)}
@@ -99,11 +99,11 @@ export function ReviewModal({
                   <Star
                     className={`w-9 h-9 ${
                       (hover || rating) >= n
-                        ? "fill-amber-500 text-amber-500"
+                        ? "fill-warning text-warning-foreground"
                         : "text-muted-foreground/40"
                     }`}
                   />
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -114,7 +114,7 @@ export function ReviewModal({
               {REVIEW_TAGS.map((t) => {
                 const on = tags.includes(t);
                 return (
-                  <button
+                  <Button variant="ghost"
                     key={t}
                     type="button"
                     onClick={() => toggleTag(t)}
@@ -125,7 +125,7 @@ export function ReviewModal({
                     }`}
                   >
                     {t}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -139,7 +139,7 @@ export function ReviewModal({
               placeholder="Share details to help others…"
               rows={4}
               maxLength={1000}
-              className="mt-1 rounded-xl"
+              className="mt-1 rounded-lg"
             />
           </div>
 
@@ -147,18 +147,18 @@ export function ReviewModal({
             <Label className="text-xs">Add photos (optional, up to 4)</Label>
             <div className="mt-2 grid grid-cols-4 gap-2">
               {files.map((f, i) => (
-                <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-border">
+                <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-border">
                   <img src={URL.createObjectURL(f)} alt="" className="w-full h-full object-cover" />
-                  <button
+                  <Button variant="ghost"
                     onClick={() => setFiles((p) => p.filter((_, x) => x !== i))}
-                    className="absolute top-1 right-1 w-6 h-6 grid place-items-center bg-black/60 text-white rounded-full"
+                    className="absolute top-1 right-1 w-6 h-6 grid place-items-center bg-overlay text-foreground rounded-full"
                   >
                     <X className="w-3 h-3" />
-                  </button>
+                  </Button>
                 </div>
               ))}
               {files.length < 4 && (
-                <label className="aspect-square rounded-xl border-2 border-dashed border-border grid place-items-center cursor-pointer hover:bg-secondary">
+                <label className="aspect-square rounded-lg border-2 border-dashed border-border grid place-items-center cursor-pointer hover:bg-secondary">
                   <Upload className="w-4 h-4 text-muted-foreground" />
                   <input type="file" accept="image/*" multiple className="hidden" onChange={onPick} />
                 </label>
@@ -169,7 +169,7 @@ export function ReviewModal({
           <Button
             onClick={submit}
             disabled={busy}
-            className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground"
+            className="w-full h-12 rounded-lg bg-primary text-primary-foreground"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
             Submit verified review

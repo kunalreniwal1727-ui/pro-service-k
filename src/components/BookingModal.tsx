@@ -85,16 +85,16 @@ export function BookingModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg rounded-3xl p-0 overflow-hidden">
-        <div className="p-6 bg-gradient-soft border-b border-border">
+      <DialogContent className="sm:max-w-lg rounded-lg p-0 overflow-hidden">
+        <div className="p-6 bg-sage border-b border-border">
           <DialogHeader>
             <DialogTitle className="text-xl">Book a service</DialogTitle>
           </DialogHeader>
           <div className="mt-3 flex items-center gap-3">
             {pro.photo_url ? (
-              <img src={pro.photo_url} alt={pro.name} className="w-12 h-12 rounded-2xl object-cover" />
+              <img src={pro.photo_url} alt={pro.name} className="w-12 h-12 rounded-lg object-cover" />
             ) : (
-              <div className="w-12 h-12 rounded-2xl bg-gradient-primary text-primary-foreground grid place-items-center font-bold">
+              <div className="w-12 h-12 rounded-lg bg-primary text-primary-foreground grid place-items-center font-bold">
                 {pro.name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -114,7 +114,7 @@ export function BookingModal({
               <div className="mt-2">
                 <PackageCards packages={packages} selectedId={pkg?.id} onSelect={setPkg} />
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setPkg(null)}
                 className={`mt-2 text-[11px] underline ${
@@ -122,7 +122,7 @@ export function BookingModal({
                 }`}
               >
                 Or pay hourly →
-              </button>
+              </Button>
             </div>
           )}
 
@@ -131,14 +131,14 @@ export function BookingModal({
               <Label className="text-xs flex items-center gap-1">
                 <Calendar className="w-3 h-3" /> Date
               </Label>
-              <Input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl h-11 mt-1" />
+              <Input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg h-11 mt-1" />
             </div>
             {!pkg && (
               <div>
                 <Label className="text-xs flex items-center gap-1">
                   <Clock className="w-3 h-3" /> Hours
                 </Label>
-                <Input type="number" min={1} max={8} value={hours} onChange={(e) => setHours(Math.max(1, +e.target.value))} className="rounded-xl h-11 mt-1" />
+                <Input type="number" min={1} max={8} value={hours} onChange={(e) => setHours(Math.max(1, +e.target.value))} className="rounded-lg h-11 mt-1" />
               </div>
             )}
           </div>
@@ -147,18 +147,18 @@ export function BookingModal({
             <Label className="text-xs">Time slot</Label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-1">
               {TIMES.map((t) => (
-                <button
+                <Button variant="ghost"
                   key={t}
                   type="button"
                   onClick={() => setTime(t)}
-                  className={`py-2 text-sm rounded-xl border transition ${
+                  className={`py-2 text-sm rounded-lg border transition ${
                     time === t
                       ? "bg-primary text-primary-foreground border-primary shadow-soft"
                       : "border-border hover:border-primary/40 hover:bg-secondary"
                   }`}
                 >
                   {t}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -167,15 +167,15 @@ export function BookingModal({
             <Label className="text-xs flex items-center gap-1">
               <MapPin className="w-3 h-3" /> Address
             </Label>
-            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, area, city" className="rounded-xl h-11 mt-1" maxLength={300} />
+            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, area, city" className="rounded-lg h-11 mt-1" maxLength={300} />
           </div>
 
           <div>
             <Label className="text-xs">Notes (optional)</Label>
-            <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any specific instructions?" className="rounded-xl mt-1" maxLength={500} />
+            <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any specific instructions?" className="rounded-lg mt-1" maxLength={500} />
           </div>
 
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent p-4 space-y-2">
+          <div className="rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Service</span>
               <span>₹{totalCost.toLocaleString()}</span>
@@ -195,7 +195,7 @@ export function BookingModal({
           <Button
             onClick={confirm}
             disabled={submitting}
-            className="w-full h-12 rounded-xl bg-gradient-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
+            className="w-full h-12 rounded-lg bg-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             {submitting ? "Requesting booking…" : "Book service"}

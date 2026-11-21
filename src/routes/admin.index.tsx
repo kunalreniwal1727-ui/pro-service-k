@@ -49,19 +49,19 @@ function AdminDashboard() {
   });
 
   const stats = [
-    { label: "Total users", value: data?.users ?? 0, icon: Users, accent: "from-violet-500/20 to-violet-500/0" },
-    { label: "Verified pros", value: data?.pros ?? 0, icon: ShieldCheck, accent: "from-emerald-500/20 to-emerald-500/0" },
-    { label: "Pending verifications", value: data?.pending ?? 0, icon: Clock, accent: "from-amber-500/20 to-amber-500/0" },
-    { label: "Total bookings", value: data?.bookings ?? 0, icon: CalendarDays, accent: "from-sky-500/20 to-sky-500/0" },
-    { label: "Platform revenue", value: `₹${(data?.revenue ?? 0).toLocaleString("en-IN")}`, icon: IndianRupee, accent: "from-fuchsia-500/20 to-fuchsia-500/0" },
-    { label: "Active growth", value: data?.users ? `+${data.users}` : "—", icon: TrendingUp, accent: "from-cyan-500/20 to-cyan-500/0" },
+    { label: "Total users", value: data?.users ?? 0, icon: Users, accent: "from-primary/20 to-primary/0" },
+    { label: "Verified pros", value: data?.pros ?? 0, icon: ShieldCheck, accent: "from-success/20 to-success/0" },
+    { label: "Pending verifications", value: data?.pending ?? 0, icon: Clock, accent: "from-warning/20 to-warning/0" },
+    { label: "Total bookings", value: data?.bookings ?? 0, icon: CalendarDays, accent: "from-primary/20 to-primary/0" },
+    { label: "Platform revenue", value: `₹${(data?.revenue ?? 0).toLocaleString("en-IN")}`, icon: IndianRupee, accent: "from-primary/20 to-primary/0" },
+    { label: "Active growth", value: data?.users ? `+${data.users}` : "—", icon: TrendingUp, accent: "from-primary/20 to-primary/0" },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Platform overview</h1>
-        <p className="text-sm text-white/50 mt-1">Live data from your marketplace.</p>
+        <h1 className="text-2xl font-bold tracking-normal">Platform overview</h1>
+        <p className="text-sm text-muted-foreground mt-1">Live data from your marketplace.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,19 +70,19 @@ function AdminDashboard() {
           return (
             <div
               key={s.label}
-              className={`relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br ${s.accent} bg-[#101019] p-5`}
+              className={`relative overflow-hidden rounded-lg border border-border bg-gradient-to-br ${s.accent} bg-surface p-5`}
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-white/50 font-medium">
+                  <p className="text-xs uppercase tracking-normalr text-muted-foreground font-medium">
                     {s.label}
                   </p>
                   <p className="text-3xl font-bold mt-2">
-                    {isLoading ? <span className="text-white/20">—</span> : s.value}
+                    {isLoading ? <span className="text-muted-foreground">—</span> : s.value}
                   </p>
                 </div>
-                <span className="grid place-items-center w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08]">
-                  <Icon className="w-4 h-4 text-white/80" />
+                <span className="grid place-items-center w-9 h-9 rounded-lg bg-secondary border border-border">
+                  <Icon className="w-4 h-4 text-muted-foreground" />
                 </span>
               </div>
             </div>
@@ -91,9 +91,9 @@ function AdminDashboard() {
       </div>
 
       {data?.pending ? (
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] p-5 flex items-center gap-3">
-          <Clock className="w-5 h-5 text-amber-400" />
-          <p className="text-sm text-amber-100/90">
+        <div className="rounded-lg border border-warning/20 bg-warning/[0.04] p-5 flex items-center gap-3">
+          <Clock className="w-5 h-5 text-warning-foreground" />
+          <p className="text-sm text-warning-foreground">
             <strong>{data.pending}</strong> professional{data.pending === 1 ? "" : "s"} awaiting your verification.
           </p>
         </div>
