@@ -87,6 +87,8 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
     if (error) return toast.error(error.message);
     toast.success(`Booking ${BOOKING_STATUS_LABELS[next]}`);
     qc.invalidateQueries({ queryKey: ["bookings"] });
+    qc.invalidateQueries({ queryKey: ["rewards"] });
+    qc.invalidateQueries({ queryKey: ["reward-history"] });
     onChange?.();
   };
 
@@ -338,6 +340,8 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
     if (error) return toast.error(error.message);
     toast.success("Booking cancelled");
     qc.invalidateQueries({ queryKey: ["bookings"] });
+    qc.invalidateQueries({ queryKey: ["rewards"] });
+    qc.invalidateQueries({ queryKey: ["reward-history"] });
     onChange?.();
   };
 
@@ -430,6 +434,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
         <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
         <p className="leading-snug">{booking.address}</p>
       </div>
+      {Number(booking.reward_discount ?? 0) > 0 && <p className="text-xs font-semibold text-primary">Reward discount applied: ₹{Number(booking.reward_discount).toLocaleString()}</p>}
 
       {/* Status messages */}
       {booking.status === "pending" && (
@@ -539,9 +544,13 @@ export function useBookingRealtime(userId: string | undefined) {
       .channel(`bookings-${userId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => {
         qc.invalidateQueries({ queryKey: ["bookings"] });
+        qc.invalidateQueries({ queryKey: ["rewards"] });
+        qc.invalidateQueries({ queryKey: ["reward-history"] });
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, (payload) => {
         qc.invalidateQueries({ queryKey: ["notifications"] });
+        qc.invalidateQueries({ queryKey: ["rewards"] });
+        qc.invalidateQueries({ queryKey: ["reward-history"] });
         const n = payload.new as { title: string; body: string | null };
         toast(n.title, { description: n.body ?? undefined });
       })

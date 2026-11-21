@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Add persistent, transaction-safe rewards earning, redemption, cancellation restoration, expiry, and fraud safeguards.
+- [x] Integrate customer rewards into dashboard and booking price breakdown without advance payments.
+- [x] Add secured Admin configuration, campaigns, account controls, and audited adjustments.
+- [x] Verify 20 rewards rules and nine existing privacy checks; exercise a discounted booking through professional acceptance, OTP, completion, and a persisted customer wallet on mobile.
+- [ ] Verify owner-authorized configuration changes, audited adjustments, and campaigns end-to-end — requires the existing owner to sign in; current account lacks owner privileges and session minting is unavailable. No extra Admin was created.
+
 - [x] Fix the six selected scan findings: private profiles, public review/package scope, and public file listings; nine live privacy tests pass and guest reviews/photos plus signed-in account access are verified. Public reviewer name/photo projection is intentional, with no private contact fields.
 - [x] Check the latest reported undefined `isOpen` error: `src/pages/Index.tsx` is absent, and the active homepage uses explicitly initialized state; the preview build passes.
 
@@ -8,7 +14,7 @@
 - [x] Add verified one-time owner setup with a persisted completion lock.
 - [x] Add authenticated email and password changes in Admin Settings.
 - [ ] Configure the new owner email and complete setup — waiting for confirmation of a valid address.
-- [ ] Verify setup is closed after use and existing marketplace records remain untouched.
+- [ ] Verify setup is closed after use and existing marketplace records remain untouched — blocked by pending owner setup above.
 - [x] Confirm the reported entry file and `navItems` prop are absent; the current build passes.
 - [x] Verify current `src/lib/utils.ts` has no React or `navItems` reference; the reported error is stale for this source.
 - [x] Confirm the reported `src/pages/NotFound.tsx` is absent; the active not-found route uses no `useState`, and the preview build passes.
@@ -17,10 +23,10 @@
 - [x] Confirm the reported `src/main.tsx` TypeScript error is not from this project’s active entry structure.
 - [x] Confirm the reported `src/App.tsx` TypeScript error is not from this project; that file is absent.
 - [x] Confirm `src/pages/Index.tsx` is absent and the current TypeScript check passes; the reported error is stale for this project.
-- [ ] Rebuild the full ProService interface from the uploaded visual reference, not just recolor existing layouts; preserve data and functionality and generate no new images.
-- [ ] Redesign shared navigation, discovery, booking, dashboards, professional onboarding, authentication, and owner portal for desktop and mobile.
-- [ ] Review the requested informational pages without inventing support details or refund-policy claims.
-- [ ] Verify the redesigned screens, responsive layouts, and existing interactions without changing backend behavior.
+- [x] Rebuild the full ProService interface from the uploaded visual reference, not just recolor existing layouts; preserve data and functionality and generate no new images.
+- [x] Redesign shared navigation, discovery, booking, dashboards, professional onboarding, authentication, and owner portal for desktop and mobile.
+- [x] Review the requested informational pages without inventing support details or refund-policy claims.
+- [ ] Verify remaining owner-only redesigned interactions — requires the owner account sign-in; public and customer flows have been verified.
 - [x] Confirm the latest `src/main.tsx` and `src/pages/NotFound.tsx` diagnostics reference absent files; the active route is `src/routes/index.tsx` and the current TypeScript check passes.
 - [x] Verify the newly reported src/pages/Index.tsx theme prop error is not present in the active TanStack route source.
 - [x] Correct only the homepage hero photo crop responsively; preserve the current text, layout, colors, navigation, and all other sections.

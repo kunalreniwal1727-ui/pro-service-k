@@ -61,6 +61,12 @@ export type Database = {
           remaining_amount: number
           remaining_method: string | null
           remaining_paid_at: string | null
+          reward_blocked: boolean
+          reward_discount: number
+          reward_option_id: string | null
+          reward_refunded_amount: number
+          reward_request_id: string | null
+          service_value: number
           status: Database["public"]["Enums"]["booking_status"]
           stripe_payment_intent: string | null
           stripe_remaining_session_id: string | null
@@ -89,6 +95,12 @@ export type Database = {
           remaining_amount?: number
           remaining_method?: string | null
           remaining_paid_at?: string | null
+          reward_blocked?: boolean
+          reward_discount?: number
+          reward_option_id?: string | null
+          reward_refunded_amount?: number
+          reward_request_id?: string | null
+          service_value?: number
           status?: Database["public"]["Enums"]["booking_status"]
           stripe_payment_intent?: string | null
           stripe_remaining_session_id?: string | null
@@ -117,6 +129,12 @@ export type Database = {
           remaining_amount?: number
           remaining_method?: string | null
           remaining_paid_at?: string | null
+          reward_blocked?: boolean
+          reward_discount?: number
+          reward_option_id?: string | null
+          reward_refunded_amount?: number
+          reward_request_id?: string | null
+          service_value?: number
           status?: Database["public"]["Enums"]["booking_status"]
           stripe_payment_intent?: string | null
           stripe_remaining_session_id?: string | null
@@ -486,6 +504,272 @@ export type Database = {
           },
         ]
       }
+      reward_accounts: {
+        Row: {
+          balance: number
+          debt_points: number
+          lifetime_earned: number
+          redeemed: number
+          suspended: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          debt_points?: number
+          lifetime_earned?: number
+          redeemed?: number
+          suspended?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          debt_points?: number
+          lifetime_earned?: number
+          redeemed?: number
+          suspended?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reward_allocations: {
+        Row: {
+          booking_id: string | null
+          id: string
+          points: number
+          transaction_id: string
+        }
+        Insert: {
+          booking_id?: string | null
+          id?: string
+          points: number
+          transaction_id: string
+        }
+        Update: {
+          booking_id?: string | null
+          id?: string
+          points?: number
+          transaction_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_allocations_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_allocations_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "reward_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          reason: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          reason: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          reason?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      reward_campaigns: {
+        Row: {
+          active: boolean
+          created_at: string
+          ends_at: string
+          every_n: number
+          id: string
+          kind: string
+          max_per_customer: number
+          name: string
+          points: number
+          starts_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          ends_at: string
+          every_n?: number
+          id?: string
+          kind: string
+          max_per_customer?: number
+          name: string
+          points: number
+          starts_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          ends_at?: string
+          every_n?: number
+          id?: string
+          kind?: string
+          max_per_customer?: number
+          name?: string
+          points?: number
+          starts_at?: string
+        }
+        Relationships: []
+      }
+      reward_config: {
+        Row: {
+          enabled: boolean
+          expiry_days: number
+          id: boolean
+          options: Json
+          points_per_unit: number
+          restore_on_cancel: boolean
+          unit_value: number
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          expiry_days?: number
+          id?: boolean
+          options?: Json
+          points_per_unit?: number
+          restore_on_cancel?: boolean
+          unit_value?: number
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          expiry_days?: number
+          id?: boolean
+          options?: Json
+          points_per_unit?: number
+          restore_on_cancel?: boolean
+          unit_value?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reward_redemptions: {
+        Row: {
+          booking_id: string
+          created_at: string
+          discount: number
+          option_id: string
+          points: number
+          restore_on_cancel: boolean
+          status: string
+          user_id: string
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          discount: number
+          option_id: string
+          points: number
+          restore_on_cancel: boolean
+          status?: string
+          user_id: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          discount?: number
+          option_id?: string
+          points?: number
+          restore_on_cancel?: boolean
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_redemptions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_transactions: {
+        Row: {
+          actor_id: string | null
+          booking_id: string | null
+          campaign_id: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: string
+          points: number
+          reason: string
+          remaining_points: number
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          booking_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind: string
+          points: number
+          reason: string
+          remaining_points?: number
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          booking_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          points?: number
+          reason?: string
+          remaining_points?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_transactions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_transactions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "reward_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_packages: {
         Row: {
           addons: string[]
@@ -694,6 +978,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_rewards: { Args: { _action: string; _input?: Json }; Returns: Json }
       approve_verification_request: {
         Args: { _id: string; _notes?: string }
         Returns: Json
@@ -702,6 +987,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: undefined
       }
+      create_reward_booking: { Args: { _input: Json }; Returns: Json }
       get_booking_customer_contacts: {
         Args: { _professional_id: string }
         Returns: {
@@ -711,6 +997,7 @@ export type Database = {
           phone: string
         }[]
       }
+      get_my_rewards: { Args: never; Returns: Json }
       get_review_authors: {
         Args: { _professional_id: string }
         Returns: {
@@ -718,6 +1005,10 @@ export type Database = {
           id: string
           name: string
         }[]
+      }
+      get_reward_history: {
+        Args: { _offset?: number; _user_id?: string }
+        Returns: Json
       }
       has_role: {
         Args: {
@@ -731,6 +1022,24 @@ export type Database = {
         Returns: boolean
       }
       is_platform_owner: { Args: { _user_id: string }; Returns: boolean }
+      loyalty_consume: {
+        Args: { _booking: string; _points: number; _user: string }
+        Returns: undefined
+      }
+      loyalty_credit: {
+        Args: {
+          _actor?: string
+          _booking: string
+          _campaign: string
+          _kind: string
+          _points: number
+          _reason: string
+          _user: string
+        }
+        Returns: undefined
+      }
+      loyalty_expire: { Args: { _user: string }; Returns: undefined }
+      loyalty_settings: { Args: never; Returns: Json }
       mark_remaining_paid: {
         Args: { _booking_id: string; _method: string }
         Returns: undefined

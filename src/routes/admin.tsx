@@ -19,6 +19,7 @@ import {
   LogOut,
   Sparkles,
   AlertTriangle,
+  Gift,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +45,7 @@ const NAV: NavItem[] = [
   { to: "/admin/bookings", label: "Bookings", icon: CalendarDays },
   { to: "/admin/disputes", label: "Disputes", icon: AlertTriangle },
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
+  { to: "/admin/rewards", label: "Loyalty & Rewards", icon: Gift },
   { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
@@ -202,6 +204,7 @@ function AdminLayout() {
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-x-hidden min-w-0">
+          <nav aria-label="Admin pages" className="mb-5 flex flex-wrap gap-2 md:hidden">{NAV.map(item => <Button key={item.to} asChild variant="outline" size="sm"><Link to={item.to}><item.icon className="h-4 w-4" />{item.label}</Link></Button>)}</nav>
           <Outlet />
         </main>
       </div>

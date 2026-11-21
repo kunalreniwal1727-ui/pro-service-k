@@ -22,6 +22,20 @@
       "when": 1795249689689,
       "tag": "0002_restrict_marketplace_data_exposure",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795276170891,
+      "tag": "0003_loyalty_rewards_engine",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795276554150,
+      "tag": "0004_rewards_history_and_reversal_safety",
+      "breakpoints": true
     }
   ]
 }

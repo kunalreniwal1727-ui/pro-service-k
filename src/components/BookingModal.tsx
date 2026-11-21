@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Calendar, CheckCircle2, Clock, MapPin, Loader2 } from "lucide-react";
 import { usePackages, PackageCards } from "./Packages";
+import { RewardPicker } from "./RewardsWallet";
+import { rewardIsAvailable, useRewards } from "@/lib/rewards";
+import { useQueryClient } from "@tanstack/react-query";
 
 const TIMES = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
 
@@ -36,11 +39,23 @@ export function BookingModal({
   const [pkg, setPkg] = useState<ServicePackage | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const { data: packages = [] } = usePackages(pro?.id);
+  const [rewardId, setRewardId] = useState("");
+  const requestId = useRef<string | null>(null);
+  const qc = useQueryClient();
+  const { data: rewards } = useRewards(user?.id, open);
+  useEffect(() => {
+    setPkg(null);
+    setRewardId("");
+    requestId.current = null;
+  }, [pro?.id, open]);
 
   if (!pro) return null;
   const totalCost = Math.max(0, Math.round(pkg ? Number(pkg.price) : pro.rate * hours));
   const duration = pkg ? pkg.duration_minutes : hours * 60;
   const platformFee = Math.round(totalCost * 0.05);
+  const option = rewards?.config.options.find(o => o.id === rewardId);
+  const chosenReward = option && rewards?.config.enabled && !rewards.account.suspended && rewards.account.debt_points === 0 && rewardIsAvailable(option, rewards.account.balance, totalCost) ? option : null;
+  const discount = chosenReward?.discount ?? 0;
 
   const confirm = async () => {
     if (!user) {
@@ -51,33 +66,20 @@ export function BookingModal({
     }
     if (!address.trim()) return toast.error("Please enter your address");
     setSubmitting(true);
-    const { data: inserted, error } = await supabase.from("bookings").insert({
-      customer_id: user.id,
-      professional_id: pro.id,
-      category: pro.category,
-      date,
-      time,
-      address: address.trim(),
-      notes: notes.trim() || null,
-      price: totalCost,
-      token_amount: 0,
-      remaining_amount: totalCost,
-      platform_fee: platformFee,
-      payment_status: "unpaid",
-      status: "pending",
-      package_id: pkg?.id ?? null,
-      duration_minutes: duration,
-    }).select("id").single();
+    requestId.current ??= crypto.randomUUID();
+    const { data: inserted, error } = await supabase.rpc("create_reward_booking", { _input: {
+      request_id: requestId.current, professional_id: pro.id, date, time,
+      address: address.trim(), notes: notes.trim() || null,
+      package_id: pkg?.id ?? null, duration_minutes: duration,
+      option_id: chosenReward?.id ?? null,
+    } });
     setSubmitting(false);
     if (error || !inserted) {
       return toast.error(error?.message ?? "Could not create booking");
     }
-    await supabase.from("notifications").insert({
-      user_id: user.id,
-      type: "booking_created",
-      title: "Booking requested",
-      body: `Your booking with ${pro.name} is pending confirmation.`,
-    });
+    qc.invalidateQueries({ queryKey: ["rewards"] });
+    qc.invalidateQueries({ queryKey: ["bookings"] });
+    if (discount > 0) toast.success(`Reward applied successfully. You saved ₹${discount} on this booking.`);
     toast.success("Booking requested! The professional will confirm shortly.");
     onOpenChange(false);
     onBooked?.();
@@ -175,7 +177,8 @@ export function BookingModal({
             <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any specific instructions?" className="rounded-lg mt-1" maxLength={500} />
           </div>
 
-          <div className="rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent p-4 space-y-2">
+          <RewardPicker value={chosenReward?.id ?? ""} onChange={setRewardId} bookingValue={totalCost} enabled={open} />
+          <div className="rounded-lg border border-primary/20 bg-sage p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Service</span>
               <span>₹{totalCost.toLocaleString()}</span>
@@ -184,9 +187,10 @@ export function BookingModal({
               <span>Platform fee (incl.)</span>
               <span>₹{platformFee}</span>
             </div>
+            {discount > 0 && <div className="flex justify-between gap-3 text-sm text-primary"><span>Reward discount ({chosenReward?.points} pts)</span><span>−₹{discount}</span></div>}
             <div className="border-t border-border pt-2 flex justify-between font-bold text-primary">
               <span>Pay after service</span>
-              <span className="text-lg">₹{totalCost.toLocaleString()}</span>
+              <span className="text-lg">₹{(totalCost - discount).toLocaleString()}</span>
             </div>
           </div>
         </div>

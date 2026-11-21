@@ -82,6 +82,7 @@ export interface Booking {
   pro_confirmed_payment: boolean;
   stripe_session_id: string | null;
   rejection_reason: string | null;
+  reward_discount?: number;
   created_at: string;
   professional?: Professional;
   customer?: Pick<Profile, "id" | "name" | "avatar_url" | "phone">;

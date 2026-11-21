@@ -12,13 +12,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { verifyCheckoutSession } from "@/lib/payments.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package } from "lucide-react";
+import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package, Gift, ArrowRight } from "lucide-react";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
 import { AuthModal } from "@/components/AuthModal";
 import { MyDisputesList } from "@/components/MyDisputesList";
 import { PackageManager } from "@/components/Packages";
 import { ProfileSettings } from "@/components/ProfileSettings";
 import { ProEditor } from "@/components/ProEditor";
+import { RewardsWallet } from "@/components/RewardsWallet";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
@@ -83,6 +84,7 @@ function Dashboard() {
     const proTab = { id: "incoming", label: "Incoming Jobs", Icon: Inbox } as const;
     const packagesTab = { id: "packages", label: "My Packages", Icon: Package } as const;
     const tail = [
+      { id: "rewards", label: "Your Rewards", Icon: Gift },
       { id: "notifications", label: "Notifications", Icon: Bell },
       { id: "disputes", label: "Reports", Icon: ShieldAlert },
       { id: "earnings", label: "Earnings", Icon: TrendingUp },
@@ -221,6 +223,7 @@ function Dashboard() {
                     </div>
                   </div>
                 )}
+                <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border bg-sage p-4"><div className="flex items-center gap-3"><Gift className="h-6 w-6 text-primary" /><h2 className="font-bold">Your Rewards</h2></div><Button variant="outline" onClick={() => setTab("rewards")}>View rewards <ArrowRight className="h-4 w-4" /></Button></div>
               </div>
             )}
 
@@ -251,6 +254,7 @@ function Dashboard() {
                 )}
               </div>
             )}
+            {tab === "rewards" && <RewardsWallet />}
 
             {tab === "jobs" && (
               <div className="animate-[fade-up_0.3s_ease-out]">
