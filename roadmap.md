@@ -19,3 +19,5 @@
 - [ ] Review the requested informational pages without inventing support details or refund-policy claims.
 - [ ] Verify the redesigned screens, responsive layouts, and existing interactions without changing backend behavior.
 - [x] Confirm the latest `src/main.tsx` and `src/pages/NotFound.tsx` diagnostics reference absent files; the active route is `src/routes/index.tsx` and the current TypeScript check passes.
+- [x] Verify the newly reported src/pages/Index.tsx theme prop error is not present in the active TanStack route source.
+- [x] Correct only the homepage hero photo crop responsively; preserve the current text, layout, colors, navigation, and all other sections.

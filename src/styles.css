@@ -222,7 +222,7 @@
 .page-heading { padding-block: 40px 28px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
 .page-heading h1 { font-size: 32px; line-height: 1.2; }
 .page-heading p { margin-top: 8px; color: var(--muted-foreground); font-size: 14px; }
-.hero-photo { object-position: 70% center; }
+.hero-photo { object-position: 72% 5%; }
 .hero-wash { background: linear-gradient(90deg, var(--surface) 0%, color-mix(in oklab, var(--surface) 96%, transparent) 22%, color-mix(in oklab, var(--surface) 74%, transparent) 44%, transparent 68%); }
 .workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; padding-block: 32px 60px; }
 .workspace-nav { border-right: 1px solid var(--border); padding-right: 20px; align-self: start; position: sticky; top: 96px; }
@@ -249,7 +249,7 @@
   .page-container { padding-inline: 16px; }
   .page-heading { padding-block: 28px 20px; margin-bottom: 20px; }
   .page-heading h1 { font-size: 26px; }
-  .hero-photo { object-position: 68% center; }
+  .hero-photo { object-position: 68% 50%; }
   .hero-wash { background: linear-gradient(0deg, var(--surface) 0%, color-mix(in oklab, var(--surface) 98%, transparent) 43%, color-mix(in oklab, var(--surface) 62%, transparent) 66%, transparent 100%); }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px; }
   .workspace-nav { position: static; border-right: 0; border-bottom: 1px solid var(--border); padding: 0 0 16px; }
