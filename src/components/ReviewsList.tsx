@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { type Review, type Profile } from "@/lib/types";
+import { type Review } from "@/lib/types";
 import { Star, ShieldCheck, Camera, X, ArrowUpDown, Award } from "lucide-react";
 
 type SortKey = "recent" | "highest" | "lowest" | "photos";
@@ -12,18 +12,21 @@ export function useProReviews(professionalId: string | undefined) {
     queryKey: ["reviews", professionalId],
     enabled: !!professionalId,
     queryFn: async () => {
+      if (!professionalId) return [];
       const { data, error } = await supabase
         .from("reviews")
         .select("*")
-        .eq("professional_id", professionalId!)
+        .eq("professional_id", professionalId)
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
       const list = (data ?? []) as Review[];
-      const ids = Array.from(new Set(list.map((r) => r.customer_id)));
-      if (ids.length === 0) return list;
-      const { data: profs } = await supabase.from("profiles").select("*").in("id", ids);
-      const map = new Map<string, Profile>((profs ?? []).map((p) => [p.id, p as Profile]));
+      if (list.length === 0) return list;
+      const { data: profs, error: authorError } = await supabase.rpc("get_review_authors", {
+        _professional_id: professionalId,
+      });
+      if (authorError) throw authorError;
+      const map = new Map((profs ?? []).map((p) => [p.id, p]));
       return list.map((r) => ({ ...r, customer: map.get(r.customer_id) })) as Review[];
     },
   });

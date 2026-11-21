@@ -2,3 +2,4 @@
 - Keep the homepage promotional carousel in a focused component, using existing Embla primitives and CDN asset pointers, so slide behavior and image delivery stay isolated.
 - Use shared Brand, ServiceCategories, and semantic layout classes for public and account shells so the reference-driven redesign remains consistent without changing workflow handlers.
 - Render the public footer only in the root shell to prevent duplicate footers on content pages.
+- Keep private profiles owner/admin-only; use narrowly scoped database functions for public reviewer identity and assigned booking contacts so browsing cannot expose email, phone, or address data.

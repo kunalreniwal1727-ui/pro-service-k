@@ -84,7 +84,7 @@ export interface Booking {
   rejection_reason: string | null;
   created_at: string;
   professional?: Professional;
-  customer?: Profile;
+  customer?: Pick<Profile, "id" | "name" | "avatar_url" | "phone">;
 }
 
 export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
@@ -162,7 +162,7 @@ export interface Review {
   photos: string[];
   tags: string[];
   created_at: string;
-  customer?: Profile;
+  customer?: Pick<Profile, "id" | "name" | "avatar_url">;
 }
 
 export const REVIEW_TAGS = [

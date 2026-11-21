@@ -23,10 +23,11 @@ export function useMyBookingsQuery(userId: string | undefined) {
     queryKey: ["bookings", "customer", userId],
     enabled: !!userId,
     queryFn: async () => {
+      if (!userId) return [];
       const { data, error } = await supabase
         .from("bookings")
         .select("*, professional:professionals(*)")
-        .eq("customer_id", userId!)
+        .eq("customer_id", userId)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Booking[];
@@ -39,16 +40,19 @@ export function useProBookingsQuery(professionalId: string | undefined) {
     queryKey: ["bookings", "pro", professionalId],
     enabled: !!professionalId,
     queryFn: async () => {
+      if (!professionalId) return [];
       const { data, error } = await supabase
         .from("bookings")
         .select("*, professional:professionals(*)")
-        .eq("professional_id", professionalId!)
+        .eq("professional_id", professionalId)
         .order("created_at", { ascending: false });
       if (error) throw error;
       const list = (data ?? []) as Booking[];
-      const customerIds = Array.from(new Set(list.map((b) => b.customer_id)));
-      if (customerIds.length === 0) return list;
-      const { data: profs } = await supabase.from("profiles").select("*").in("id", customerIds);
+      if (list.length === 0) return list;
+      const { data: profs, error: contactError } = await supabase.rpc("get_booking_customer_contacts", {
+        _professional_id: professionalId,
+      });
+      if (contactError) throw contactError;
       const map = new Map((profs ?? []).map((p) => [p.id, p]));
       return list.map((b) => ({ ...b, customer: map.get(b.customer_id) ?? undefined })) as Booking[];
     },
@@ -60,10 +64,11 @@ export function useMyProRecord(userId: string | undefined) {
     queryKey: ["my-pro-record", userId],
     enabled: !!userId,
     queryFn: async () => {
+      if (!userId) return null;
       const { data, error } = await supabase
         .from("professionals")
         .select("id, verification_status, name")
-        .eq("user_id", userId!)
+        .eq("user_id", userId)
         .maybeSingle();
       if (error) throw error;
       return data as { id: string; verification_status: string; name: string } | null;

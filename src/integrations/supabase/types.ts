@@ -702,6 +702,23 @@ export type Database = {
         Args: { _user_id: string }
         Returns: undefined
       }
+      get_booking_customer_contacts: {
+        Args: { _professional_id: string }
+        Returns: {
+          avatar_url: string
+          id: string
+          name: string
+          phone: string
+        }[]
+      }
+      get_review_authors: {
+        Args: { _professional_id: string }
+        Returns: {
+          avatar_url: string
+          id: string
+          name: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

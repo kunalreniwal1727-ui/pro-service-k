@@ -15,6 +15,13 @@
       "when": 1795200591066,
       "tag": "0001_atomic_admin_owner_setup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795249689689,
+      "tag": "0002_restrict_marketplace_data_exposure",
+      "breakpoints": true
     }
   ]
 }

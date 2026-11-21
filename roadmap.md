@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Fix the six selected scan findings: private profiles, public review/package scope, and public file listings; nine live privacy tests pass and guest reviews/photos plus signed-in account access are verified. Public reviewer name/photo projection is intentional, with no private contact fields.
+- [x] Check the latest reported undefined `isOpen` error: `src/pages/Index.tsx` is absent, and the active homepage uses explicitly initialized state; the preview build passes.
+
 - [x] Inspect the existing Admin login and credential recovery flow.
 - [x] Remove the obsolete hardcoded owner-email dependency without weakening role checks.
 - [x] Add verified one-time owner setup with a persisted completion lock.
