@@ -68,6 +68,7 @@ export function ReportModal({
     const requestKey = requestId.current ?? crypto.randomUUID();
     requestId.current = requestKey;
     const uploadedPaths: string[] = [];
+    let submissionAttempted = false;
     try {
       for (const file of files) {
         const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
@@ -78,6 +79,7 @@ export function ReportModal({
         if (error) throw error;
         uploadedPaths.push(path);
       }
+      submissionAttempted = true;
       const result = await submitBookingSupportCase({
         requestId: requestKey,
         bookingId,
@@ -92,7 +94,8 @@ export function ReportModal({
       void queryClient.invalidateQueries({ queryKey: ["disputes"] });
       void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     } catch (error) {
-      if (uploadedPaths.length > 0) {
+      // A timed-out request may already have committed the case and attached these files.
+      if (!submissionAttempted && uploadedPaths.length > 0) {
         await supabase.storage.from("dispute-evidence").remove(uploadedPaths);
       }
       toast.error(error instanceof Error ? error.message : "Your support case couldn’t be submitted. Please try again.");
