@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Check the reported `src/lib/utils.ts(3,14)` diagnostic against the active helper; it only exports `cn` and does not contain a React component requiring `children`.
+- [ ] Implement real nearby discovery, consent-based location sharing, Quick Service, and private pre-booking/booking chat while preserving existing bookings, rewards, favorites, support, and status tracking.
+- [ ] Keep map-provider, Quick Service expiry, and custom chat-rate-limit behavior open until the user answers the pending choices.
+
 - [x] Implement Booking Protection, persistent service history, accurate receipts, customer support cases, Admin case handling, configurable eligibility, and role-scoped evidence/updates; the preview build passes, and tests or fake-account flows were not run per request.
 - [x] Check the reported `src/main.tsx(4,11)` diagnostic against the active source; the legacy entry file is absent, so no unrelated code was changed.
 - [x] Check the latest `src/pages/Index.tsx(5,5)` diagnostic; that legacy file is absent, so the active TanStack homepage was left unchanged.
