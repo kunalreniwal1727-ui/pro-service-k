@@ -43,7 +43,7 @@ const NAV: NavItem[] = [
   { to: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/bookings", label: "Bookings", icon: CalendarDays },
-  { to: "/admin/disputes", label: "Disputes", icon: AlertTriangle },
+  { to: "/admin/disputes", label: "Booking Support", icon: AlertTriangle },
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
   { to: "/admin/rewards", label: "Loyalty & Rewards", icon: Gift },
   { to: "/admin/settings", label: "Settings", icon: Settings },

@@ -109,7 +109,7 @@ function Services() {
   return (
     <>
       <section className="page-container pb-12">
-        <div className="page-heading"><p className="mb-2 text-xs font-bold text-primary">HOME SERVICES</p><h1>Find your next helping hand.</h1><p>{professionalsError ? "Professionals couldn’t be loaded." : isLoading ? "Loading professionals…" : `${filtered.length} professional${filtered.length !== 1 ? "s" : ""} found`}</p></div>
+        <div className="page-heading"><p className="mb-2 text-xs font-bold text-primary">HOME SERVICES</p><h1>Find your next helping hand.</h1><p>{professionalsError ? "Professionals couldn’t be loaded." : isLoading ? "Loading professionals…" : `${filtered.length} professional${filtered.length !== 1 ? "s" : ""} found`}</p><p className="text-xs">Verified professionals · Service history · Support for platform bookings</p></div>
         <div className="grid gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
           <aside className="min-w-0 lg:border-r lg:border-border lg:pr-6">
             <div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 text-sm font-bold"><SlidersHorizontal className="h-4 w-4 text-primary" />Filters</h2><Button variant="link" className="h-auto p-0 text-xs" onClick={() => { setQ(""); setCat(undefined); setCity(""); setAvailable(false); setSort("rating"); }}>Reset</Button></div>

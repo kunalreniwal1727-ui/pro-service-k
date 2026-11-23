@@ -112,7 +112,7 @@ const pages: Record<InfoPageKey, PageContent> = {
     eyebrow: "Trust & safety",
     title: "Clear steps. Accountable service.",
     description:
-      "ProService includes identity review, booking updates, and reporting tools to support safer service interactions.",
+      "ProService keeps platform booking records together and provides a place to report and follow booking-related issues.",
     Icon: ShieldCheck,
     items: [
       {
@@ -129,6 +129,16 @@ const pages: Record<InfoPageKey, PageContent> = {
         title: "Report a concern",
         body: "Customers and professionals can submit a report with supporting details for admin review.",
         Icon: HeartHandshake,
+      },
+      {
+        title: "Service history",
+        body: "Completed services appear in the customer dashboard. Completion dates are shown only when recorded.",
+        Icon: CalendarCheck2,
+      },
+      {
+        title: "Protection eligibility",
+        body: "Eligible confirmed or completed bookings can show the configured support period. This is not insurance, a warranty, or a guaranteed refund.",
+        Icon: ShieldCheck,
       },
     ],
     action: { label: "Browse services", to: "/services" },

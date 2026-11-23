@@ -80,6 +80,10 @@ export function ProDetailModal({
               </div>
             </div>
 
+            <p className="mt-4 flex items-center gap-2 border-y border-border py-3 text-xs text-muted-foreground">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> Booking records and support are available for services requested through ProService.
+            </p>
+
             {pro.bio && (
               <p className="text-sm text-foreground/85 leading-relaxed mt-5">{pro.bio}</p>
             )}

@@ -13,15 +13,16 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { AdminSupport } from "@/components/AdminSupport";
 
 export const Route = createFileRoute("/admin/disputes")({
-  component: AdminDisputes,
+  component: AdminSupport,
   head: () => ({
     meta: [
-      { title: "Dispute Management | ProService Admin" },
-      { name: "description", content: "Review customer reports and manage dispute resolutions in the ProService owner portal." },
-      { property: "og:title", content: "Dispute Management | ProService Admin" },
-      { property: "og:description", content: "Review customer reports and manage dispute resolutions in the ProService owner portal." },
+      { title: "Booking Support | ProService Admin" },
+      { name: "description", content: "Review booking support cases, customer updates, and protection settings in the ProService owner portal." },
+      { property: "og:title", content: "Booking Support | ProService Admin" },
+      { property: "og:description", content: "Review booking support cases, customer updates, and protection settings in the ProService owner portal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -31,14 +32,18 @@ export const Route = createFileRoute("/admin/disputes")({
 const STATUS_TONE: Record<DisputeStatus, string> = {
   open: "bg-warning/15 text-warning-foreground border-warning/30",
   under_review: "bg-primary/15 text-primary border-primary/30",
+  awaiting_customer_response: "bg-warning/15 text-warning-foreground border-warning/30",
   resolved: "bg-success/15 text-success border-success/30",
+  closed: "bg-muted text-muted-foreground border-border",
   rejected: "bg-secondary text-muted-foreground border-border",
 };
 
 const STATUS_ICON = {
   open: AlertTriangle,
   under_review: Clock,
+  awaiting_customer_response: Clock,
   resolved: ShieldCheck,
+  closed: XCircle,
   rejected: XCircle,
 } as const;
 

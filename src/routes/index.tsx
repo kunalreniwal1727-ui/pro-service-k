@@ -146,8 +146,8 @@ function Home() {
         </div>
       </section>
       <section className="page-container grid gap-7 py-14 md:grid-cols-2 md:items-center">
-        <div><ShieldCheck className="h-7 w-7 text-primary" /><h2 className="mt-4 text-3xl font-bold">Trust starts with transparency.</h2><p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">Identity review, real customer feedback, and clear booking updates — so you can choose with confidence.</p></div>
-        <div className="grid gap-4 sm:grid-cols-2">{["Identity verification", "Verified service reviews", "OTP at service start", "Booking-specific reports"].map((t) => <div key={t} className="flex items-center gap-3 border-b border-border py-4 text-sm font-semibold"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" />{t}</div>)}<Button asChild variant="link" className="justify-start px-0"><Link to="/trust">Our approach to safety <ArrowRight /></Link></Button></div>
+        <div><ShieldCheck className="h-7 w-7 text-primary" /><h2 className="mt-4 text-3xl font-bold">Why book through ProService?</h2><p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">Verified professionals, organized service history, transparent booking prices, and support for services requested through the platform.</p></div>
+        <div className="grid gap-4 sm:grid-cols-2">{["Identity verification", "Verified service reviews", "Service history available", "Booking support available"].map((t) => <div key={t} className="flex items-center gap-3 border-b border-border py-4 text-sm font-semibold"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" />{t}</div>)}<Button asChild variant="link" className="justify-start px-0"><Link to="/trust">Our approach to safety <ArrowRight /></Link></Button></div>
       </section>
 
       <BookingModal

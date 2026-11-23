@@ -99,12 +99,16 @@ export interface Booking {
   pro_confirmed_payment: boolean;
   stripe_session_id: string | null;
   rejection_reason: string | null;
+  completed_at: string | null;
+  service_value: number;
   package_id?: string | null;
   duration_minutes?: number | null;
   reward_discount?: number;
   created_at: string;
   professional?: Professional;
   customer?: Pick<Profile, "id" | "name" | "avatar_url" | "phone">;
+  protection_eligible?: boolean;
+  protection_window_ends_at?: string | null;
 }
 
 export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
@@ -208,7 +212,7 @@ export interface ServicePackage {
   is_active: boolean;
 }
 
-export type DisputeStatus = "open" | "under_review" | "resolved" | "rejected";
+export type DisputeStatus = "open" | "under_review" | "awaiting_customer_response" | "resolved" | "closed" | "rejected";
 export type DisputePriority = "low" | "medium" | "high" | "urgent";
 export type DisputeCategory =
   | "no_show"
@@ -218,24 +222,30 @@ export type DisputeCategory =
   | "abuse"
   | "payment_issue"
   | "spam_fraud"
+  | "incorrect_service"
+  | "booking_problem"
   | "other";
 
 export const DISPUTE_CATEGORIES: { id: DisputeCategory; label: string }[] = [
   { id: "no_show", label: "Professional did not arrive" },
-  { id: "poor_quality", label: "Poor service quality" },
-  { id: "fake_behavior", label: "Fake behavior" },
-  { id: "wrong_pricing", label: "Wrong pricing" },
-  { id: "abuse", label: "Abuse or misconduct" },
+  { id: "poor_quality", label: "Service quality issue" },
+  { id: "incorrect_service", label: "Incorrect service delivered" },
+  { id: "fake_behavior", label: "Professional behavior concern" },
+  { id: "wrong_pricing", label: "Pricing dispute" },
+  { id: "abuse", label: "Safety or conduct concern" },
+  { id: "booking_problem", label: "Booking-related problem" },
   { id: "payment_issue", label: "Payment issue" },
   { id: "spam_fraud", label: "Spam / fraud" },
   { id: "other", label: "Other" },
 ];
 
 export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, string> = {
-  open: "Open",
+  open: "Submitted",
   under_review: "Under Review",
+  awaiting_customer_response: "Awaiting Customer Response",
   resolved: "Resolved",
-  rejected: "Rejected",
+  closed: "Closed",
+  rejected: "Closed",
 };
 
 export interface Dispute {

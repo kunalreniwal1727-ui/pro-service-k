@@ -59,6 +59,16 @@ function StatusBadge({ status }: { status: BookingStatus }) {
   );
 }
 
+function ProtectedBookingBanner({ booking }: { booking: Booking }) {
+  if (!booking.protection_eligible) return null;
+  return (
+    <div className="flex items-start gap-2 border-y border-primary/20 bg-sage px-3 py-2 text-xs text-primary">
+      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+      <span><strong>ProService Protected Booking</strong><br /><span className="font-normal">Platform support access only; not insurance or a guaranteed refund.</span></span>
+    </div>
+  );
+}
+
 const bookingActionGroupClass = "booking-action-group flex w-full max-w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap";
 const bookingActionButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:flex-1 sm:basis-auto h-auto min-h-11 rounded-lg px-3 py-2 text-xs sm:text-sm !whitespace-normal text-center leading-tight";
 const bookingIconButtonClass = "booking-action-button w-full max-w-full min-w-0 flex-none sm:w-11 sm:flex-none h-11 rounded-lg px-3 sm:px-0";
@@ -124,6 +134,8 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
           </div>
         </div>
       </div>
+
+      <ProtectedBookingBanner booking={booking} />
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-lg bg-secondary/60 p-3">
@@ -404,6 +416,8 @@ export function CustomerBookingCard({
           </div>
         </div>
       </div>
+
+      <ProtectedBookingBanner booking={booking} />
 
       {/* Live timeline */}
       {isActive && (

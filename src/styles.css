@@ -273,3 +273,22 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+@media print {
+  body * { visibility: hidden !important; }
+  .service-receipt-print,
+  .service-receipt-print * { visibility: visible !important; }
+  .service-receipt-print {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    border: 0 !important;
+    background: var(--surface) !important;
+    color: var(--foreground) !important;
+    box-shadow: none !important;
+  }
+}

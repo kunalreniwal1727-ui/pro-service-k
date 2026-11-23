@@ -12,7 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { verifyCheckoutSession } from "@/lib/payments.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package, Gift, ArrowRight, Heart } from "lucide-react";
+import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package, Gift, ArrowRight, Heart, History } from "lucide-react";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
 import { AuthModal } from "@/components/AuthModal";
 import { BookingModal } from "@/components/BookingModal";
@@ -22,6 +22,7 @@ import { ProfileSettings } from "@/components/ProfileSettings";
 import { ProEditor } from "@/components/ProEditor";
 import { RewardsWallet } from "@/components/RewardsWallet";
 import { CustomerRetention } from "@/components/CustomerRetention";
+import { ServiceHistory } from "@/components/ServiceHistory";
 import { ProfessionalRetentionStats } from "@/components/ProfessionalRetentionStats";
 import { useFavoriteIds, useMyRepeatProfessionals, useToggleFavorite } from "@/lib/favorites";
 import type { Booking, ProfessionalSummary, RebookingDefaults } from "@/lib/types";
@@ -92,6 +93,7 @@ function Dashboard() {
     const base = [
       { id: "overview", label: "Overview", Icon: LayoutDashboard },
       { id: "jobs", label: "My Bookings", Icon: Briefcase },
+      { id: "history", label: "Service History", Icon: History },
       { id: "favorites", label: "Favorites", Icon: Heart },
     ] as const;
     const proTab = { id: "incoming", label: "Incoming Jobs", Icon: Inbox } as const;
@@ -99,7 +101,7 @@ function Dashboard() {
     const tail = [
       { id: "rewards", label: "Your Rewards", Icon: Gift },
       { id: "notifications", label: "Notifications", Icon: Bell },
-      { id: "disputes", label: "Reports", Icon: ShieldAlert },
+      { id: "disputes", label: "Booking Support", Icon: ShieldAlert },
       { id: "earnings", label: "Earnings", Icon: TrendingUp },
       { id: "settings", label: "Settings", Icon: Settings },
     ] as const;
@@ -330,6 +332,7 @@ function Dashboard() {
             )}
             {tab === "rewards" && <RewardsWallet />}
             {tab === "favorites" && <CustomerRetention mode="all" />}
+            {tab === "history" && <ServiceHistory />}
 
             {tab === "jobs" && (
               <div className="animate-[fade-up_0.3s_ease-out]">
@@ -400,7 +403,7 @@ function Dashboard() {
 
             {tab === "disputes" && (
               <div className="animate-[fade-up_0.3s_ease-out]">
-                <h1 className="text-2xl font-extrabold mb-4">My Reports & Disputes</h1>
+                <h1 className="text-2xl font-extrabold mb-4">My Booking Support</h1>
                 <MyDisputesList userId={user.id} />
               </div>
             )}

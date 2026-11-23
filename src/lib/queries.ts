@@ -3,6 +3,23 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Professional, Booking, Notification } from "./types";
 
+async function attachBookingProtection(bookings: Booking[]) {
+  if (bookings.length === 0) return bookings;
+  const { data, error } = await supabase.rpc("get_my_booking_protection", {
+    _booking_ids: bookings.map((booking) => booking.id),
+  });
+  if (error) throw error;
+  const states = new Map((data ?? []).map((item) => [item.booking_id, item]));
+  return bookings.map((booking) => {
+    const state = states.get(booking.id);
+    return {
+      ...booking,
+      protection_eligible: state?.eligible ?? false,
+      protection_window_ends_at: state?.window_ends_at ?? null,
+    };
+  });
+}
+
 export function useProfessionalsQuery() {
   return useQuery({
     queryKey: ["professionals"],
@@ -30,7 +47,7 @@ export function useMyBookingsQuery(userId: string | undefined) {
         .eq("customer_id", userId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Booking[];
+      return attachBookingProtection((data ?? []) as Booking[]);
     },
   });
 }
@@ -54,7 +71,7 @@ export function useProBookingsQuery(professionalId: string | undefined) {
       });
       if (contactError) throw contactError;
       const map = new Map((profs ?? []).map((p) => [p.id, p]));
-      return list.map((b) => ({ ...b, customer: map.get(b.customer_id) ?? undefined })) as Booking[];
+      return attachBookingProtection(list.map((b) => ({ ...b, customer: map.get(b.customer_id) ?? undefined })) as Booking[]);
     },
   });
 }

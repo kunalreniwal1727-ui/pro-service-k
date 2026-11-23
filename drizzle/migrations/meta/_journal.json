@@ -50,6 +50,13 @@
       "when": 1795452163838,
       "tag": "0006_enforce_suspended_professional_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795453766184,
+      "tag": "0007_booking_protection_history_and_support",
+      "breakpoints": true
     }
   ]
 }

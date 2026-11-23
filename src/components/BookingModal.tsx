@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +9,7 @@ import { type ProfessionalSummary, type RebookingDefaults, type ServicePackage }
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Calendar, CheckCircle2, Clock, MapPin, Loader2 } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, MapPin, Loader2, ShieldCheck } from "lucide-react";
 import { usePackages, PackageCards } from "./Packages";
 import { RewardPicker } from "./RewardsWallet";
 import { rewardIsAvailable, useRewards } from "@/lib/rewards";
@@ -40,6 +41,7 @@ export function BookingModal({
   const [hours, setHours] = useState(Math.min(8, Math.max(1, Math.ceil((initialBooking?.durationMinutes ?? 120) / 60))));
   const [pkg, setPkg] = useState<ServicePackage | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submittedBookingId, setSubmittedBookingId] = useState<string | null>(null);
   const { data: packages = [], isLoading: packagesLoading, isError: packagesError, refetch: refetchPackages } = usePackages(pro?.id);
   const [rewardId, setRewardId] = useState("");
   const requestId = useRef<string | null>(null);
@@ -54,6 +56,7 @@ export function BookingModal({
     setHours(Math.min(8, Math.max(1, Math.ceil((initialBooking?.durationMinutes ?? 120) / 60))));
     setPkg(null);
     setRewardId("");
+    setSubmittedBookingId(null);
     requestId.current = null;
   }, [pro?.id, open, initialBooking?.bookingId, today]);
   useEffect(() => {
@@ -100,17 +103,44 @@ export function BookingModal({
     if (error || !inserted) {
       return toast.error(error?.message ?? "Could not create booking");
     }
+    if (typeof inserted !== "object" || inserted === null || Array.isArray(inserted)) {
+      return toast.error("The booking request was created, but its reference couldn’t be loaded.");
+    }
+    const insertedId = inserted["id"];
+    if (typeof insertedId !== "string") {
+      return toast.error("The booking request was created, but its reference couldn’t be loaded.");
+    }
     qc.invalidateQueries({ queryKey: ["rewards"] });
     qc.invalidateQueries({ queryKey: ["bookings"] });
     if (discount > 0) toast.success(`Reward applied successfully. You saved ₹${discount} on this booking.`);
-    toast.success("Booking requested! The professional will confirm shortly.");
-    onOpenChange(false);
+    setSubmittedBookingId(insertedId);
+    toast.success("Booking request sent.");
     onBooked?.();
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg rounded-lg p-0 overflow-hidden">
+        {submittedBookingId ? (
+          <div className="space-y-5 p-6">
+            <DialogHeader>
+              <DialogTitle className="text-xl">Booking request sent</DialogTitle>
+            </DialogHeader>
+            <div className="flex items-start gap-3 border-y border-border py-5">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <div>
+                <p className="font-semibold">Your booking record is saved.</p>
+                <p className="mt-1 text-sm text-muted-foreground">The professional will confirm the request. Updates and booking support are available from your dashboard.</p>
+              </div>
+            </div>
+            <p className="break-all font-mono text-xs text-muted-foreground">Booking reference · {submittedBookingId}</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" onClick={() => onOpenChange(false)}>Done</Button>
+              <Button asChild><Link to="/dashboard">View dashboard</Link></Button>
+            </div>
+          </div>
+        ) : (
+          <>
         <div className="p-6 bg-sage border-b border-border">
           <DialogHeader>
             <DialogTitle className="text-xl">Book a service</DialogTitle>
@@ -243,6 +273,8 @@ export function BookingModal({
             {submitting ? "Requesting booking…" : "Book service"}
           </Button>
         </div>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

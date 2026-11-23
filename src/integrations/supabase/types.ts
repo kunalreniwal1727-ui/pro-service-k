@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_events: {
+        Row: {
+          actor_id: string | null
+          booking_id: string
+          created_at: string
+          details: Json
+          event_type: string
+          id: string
+          new_status: string | null
+          previous_status: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          booking_id: string
+          created_at?: string
+          details?: Json
+          event_type: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          booking_id?: string
+          created_at?: string
+          details?: Json
+          event_type?: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_events_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_otps: {
         Row: {
           attempts: number
@@ -41,10 +82,71 @@ export type Database = {
         }
         Relationships: []
       }
+      booking_protection_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          id: string
+          new_settings: Json
+          previous_settings: Json
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          id?: string
+          new_settings: Json
+          previous_settings: Json
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          id?: string
+          new_settings?: Json
+          previous_settings?: Json
+        }
+        Relationships: []
+      }
+      booking_protection_settings: {
+        Row: {
+          eligible_categories: string[]
+          enabled: boolean
+          id: boolean
+          issue_categories: string[]
+          resolution_options: string[]
+          support_window_days: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          eligible_categories?: string[]
+          enabled?: boolean
+          id?: boolean
+          issue_categories?: string[]
+          resolution_options?: string[]
+          support_window_days?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          eligible_categories?: string[]
+          enabled?: boolean
+          id?: boolean
+          issue_categories?: string[]
+          resolution_options?: string[]
+          support_window_days?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           address: string
           category: string
+          completed_at: string | null
           created_at: string
           customer_id: string
           date: string
@@ -79,6 +181,7 @@ export type Database = {
         Insert: {
           address: string
           category: string
+          completed_at?: string | null
           created_at?: string
           customer_id: string
           date: string
@@ -113,6 +216,7 @@ export type Database = {
         Update: {
           address?: string
           category?: string
+          completed_at?: string | null
           created_at?: string
           customer_id?: string
           date?: string
@@ -166,6 +270,7 @@ export type Database = {
           action: string
           actor_id: string
           created_at: string
+          customer_visible: boolean
           dispute_id: string
           id: string
           note: string | null
@@ -174,6 +279,7 @@ export type Database = {
           action: string
           actor_id: string
           created_at?: string
+          customer_visible?: boolean
           dispute_id: string
           id?: string
           note?: string | null
@@ -182,6 +288,7 @@ export type Database = {
           action?: string
           actor_id?: string
           created_at?: string
+          customer_visible?: boolean
           dispute_id?: string
           id?: string
           note?: string | null
@@ -211,6 +318,7 @@ export type Database = {
           resolution: string | null
           resolved_at: string | null
           status: Database["public"]["Enums"]["dispute_status"]
+          submission_key: string | null
           updated_at: string
         }
         Insert: {
@@ -227,6 +335,7 @@ export type Database = {
           resolution?: string | null
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["dispute_status"]
+          submission_key?: string | null
           updated_at?: string
         }
         Update: {
@@ -243,6 +352,7 @@ export type Database = {
           resolution?: string | null
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["dispute_status"]
+          submission_key?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1011,11 +1121,23 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_manage_support_case: {
+        Args: {
+          _case_id: string
+          _customer_update: string
+          _internal_note: string
+          _priority: Database["public"]["Enums"]["dispute_priority"]
+          _resolution: string
+          _status: Database["public"]["Enums"]["dispute_status"]
+        }
+        Returns: Json
+      }
       admin_rewards: { Args: { _action: string; _input?: Json }; Returns: Json }
       approve_verification_request: {
         Args: { _id: string; _notes?: string }
         Returns: Json
       }
+      booking_protection_config: { Args: never; Returns: Json }
       complete_admin_owner_setup: {
         Args: { _user_id: string }
         Returns: undefined
@@ -1028,6 +1150,15 @@ export type Database = {
           id: string
           name: string
           phone: string
+        }[]
+      }
+      get_booking_protection_settings: { Args: never; Returns: Json }
+      get_my_booking_protection: {
+        Args: { _booking_ids: string[] }
+        Returns: {
+          booking_id: string
+          eligible: boolean
+          window_ends_at: string
         }[]
       }
       get_my_favorite_professionals: {
@@ -1135,6 +1266,24 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: Json
       }
+      reply_booking_support_case: {
+        Args: { _case_id: string; _message: string }
+        Returns: Json
+      }
+      save_booking_protection_settings: {
+        Args: { _input: Json }
+        Returns: Json
+      }
+      submit_booking_support_case: {
+        Args: {
+          _booking_id: string
+          _category: Database["public"]["Enums"]["dispute_category"]
+          _description: string
+          _evidence_paths: string[]
+          _request_id: string
+        }
+        Returns: Json
+      }
       verify_booking_otp: {
         Args: { _booking_id: string; _code: string }
         Returns: Json
@@ -1163,8 +1312,16 @@ export type Database = {
         | "payment_issue"
         | "spam_fraud"
         | "other"
+        | "incorrect_service"
+        | "booking_problem"
       dispute_priority: "low" | "medium" | "high" | "urgent"
-      dispute_status: "open" | "under_review" | "resolved" | "rejected"
+      dispute_status:
+        | "open"
+        | "under_review"
+        | "resolved"
+        | "rejected"
+        | "awaiting_customer_response"
+        | "closed"
       id_doc_type: "aadhaar" | "voter"
       notification_type:
         | "booking_created"
@@ -1332,9 +1489,18 @@ export const Constants = {
         "payment_issue",
         "spam_fraud",
         "other",
+        "incorrect_service",
+        "booking_problem",
       ],
       dispute_priority: ["low", "medium", "high", "urgent"],
-      dispute_status: ["open", "under_review", "resolved", "rejected"],
+      dispute_status: [
+        "open",
+        "under_review",
+        "resolved",
+        "rejected",
+        "awaiting_customer_response",
+        "closed",
+      ],
       id_doc_type: ["aadhaar", "voter"],
       notification_type: [
         "booking_created",
