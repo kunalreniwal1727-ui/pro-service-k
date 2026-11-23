@@ -36,6 +36,13 @@
       "when": 1795276554150,
       "tag": "0004_rewards_history_and_reversal_safety",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795450447985,
+      "tag": "0005_customer_favorites_and_rebooking",
+      "breakpoints": true
     }
   ]
 }

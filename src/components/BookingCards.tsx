@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,7 +9,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2, XCircle, Clock, MapPin, Phone, Navigation, PlayCircle,
-  Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound,
+  Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound, Heart, Repeat2,
   AlertTriangle, CreditCard, Wallet,
 } from "lucide-react";
 import {
@@ -303,11 +304,32 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
 // ─────────────────────────────────────────────────────────────────
 const TIMELINE: BookingStatus[] = ["accepted", "on_the_way", "arriving", "reached", "started", "completed"];
 
-export function CustomerBookingCard({ booking, onChange }: { booking: Booking; onChange?: () => void }) {
+export function CustomerBookingCard({
+  booking,
+  onChange,
+  isFavorite = false,
+  favoriteBusy = false,
+  favoriteLoading = false,
+  canBookAgain = false,
+  bookAgainLoading = false,
+  onToggleFavorite,
+  onBookAgain,
+}: {
+  booking: Booking;
+  onChange?: () => void;
+  isFavorite?: boolean;
+  favoriteBusy?: boolean;
+  favoriteLoading?: boolean;
+  canBookAgain?: boolean;
+  bookAgainLoading?: boolean;
+  onToggleFavorite?: () => void;
+  onBookAgain?: () => void;
+}) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [viewReviewOpen, setViewReviewOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [meId, setMeId] = useState<string>("");
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setMeId(data.user?.id ?? "")); }, []);
@@ -322,7 +344,7 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
     queryFn: async () => {
       const { data } = await supabase
         .from("reviews")
-        .select("id")
+        .select("id, rating, comment, tags, photos, created_at")
         .eq("booking_id", booking.id)
         .maybeSingle();
       return data;
@@ -486,10 +508,41 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
             <Star className="w-4 h-4" /> Leave review
           </Button>
         )}
+        {booking.status === "completed" && onToggleFavorite && (
+          <Button
+            onClick={onToggleFavorite}
+            disabled={favoriteBusy || favoriteLoading}
+            aria-label={isFavorite ? `Remove ${pro?.name ?? "professional"} from Favorites` : `Save ${pro?.name ?? "professional"} to Favorites`}
+            aria-pressed={isFavorite}
+            variant={isFavorite ? "secondary" : "outline"}
+            className={bookingActionButtonClass}
+          >
+            <Heart className={isFavorite ? "fill-destructive text-destructive" : ""} />
+            {isFavorite ? "Favorite" : "Add to Favorites"}
+          </Button>
+        )}
+        {booking.status === "completed" && onBookAgain && (
+          <Button
+            onClick={onBookAgain}
+            disabled={bookAgainLoading || !canBookAgain}
+            className={bookingActionButtonClass}
+          >
+            <Repeat2 className="w-4 h-4" /> Book again
+          </Button>
+        )}
         {booking.status === "completed" && existingReview && (
-          <span className="grid w-full max-w-full min-w-0 flex-none place-items-center rounded-lg bg-success/10 px-3 py-3 text-center text-xs font-bold text-success sm:h-11 sm:flex-1 sm:basis-auto">
-            ✓ Review submitted
-          </span>
+          <Button
+            onClick={() => setViewReviewOpen(true)}
+            variant="outline"
+            className={bookingActionButtonClass}
+          >
+            <Star className="w-4 h-4" /> View review
+          </Button>
+        )}
+        {booking.status === "completed" && !bookAgainLoading && !canBookAgain && (
+          <Button asChild variant="outline" className={bookingActionButtonClass}>
+            <Link to="/services" search={{ cat: booking.category }}>View similar professionals</Link>
+          </Button>
         )}
         {booking.status === "completed" && booking.payment_status !== "fully_paid" && Number(booking.remaining_amount) > 0 && (
           <PayRemainingButton booking={booking} />
@@ -513,6 +566,34 @@ export function CustomerBookingCard({ booking, onChange }: { booking: Booking; o
       </div>
 
       <ReviewModal open={reviewOpen} onOpenChange={setReviewOpen} booking={booking} />
+      <Dialog open={viewReviewOpen} onOpenChange={setViewReviewOpen}>
+        <DialogContent className="sm:max-w-lg rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Your review of {pro?.name ?? "this professional"}</DialogTitle>
+          </DialogHeader>
+          {existingReview && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-1" aria-label={`${existingReview.rating} out of 5 stars`}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star key={star} className={`h-5 w-5 ${star <= existingReview.rating ? "fill-warning text-warning-foreground" : "text-muted-foreground/30"}`} />
+                ))}
+                <span className="ml-2 text-xs text-muted-foreground">{new Date(existingReview.created_at).toLocaleDateString()}</span>
+              </div>
+              {existingReview.comment && <p className="whitespace-pre-wrap text-sm leading-relaxed">{existingReview.comment}</p>}
+              {existingReview.tags.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {existingReview.tags.map((tag) => <span key={tag} className="border border-border bg-secondary px-2 py-1 text-xs">{tag}</span>)}
+                </div>
+              )}
+              {existingReview.photos.length > 0 && (
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {existingReview.photos.map((photo, index) => <img key={`${photo}-${index}`} src={photo} alt={`Photo from your review ${index + 1}`} className="aspect-square w-full object-cover" />)}
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
       <ReportModal
         open={reportOpen}
         onOpenChange={setReportOpen}

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { CATEGORIES, type Professional } from "@/lib/types";
+import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
 import { ProCard, ProCardSkeleton, EmptyPros } from "@/components/ProCard";
 import { BookingModal } from "@/components/BookingModal";
 import { ProDetailModal } from "@/components/ProDetailModal";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useProfessionalsQuery } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
+import { useFavoriteIds, useToggleFavorite } from "@/lib/favorites";
 
 type ServicesSearch = { q?: string; cat?: string; city?: string };
 
@@ -37,13 +38,14 @@ function Services() {
   const search = Route.useSearch();
   const { user } = useAuth();
   const { data: pros = [], isLoading } = useProfessionalsQuery();
-  const [favs, setFavs] = useState<string[]>([]);
-  const [booking, setBooking] = useState<Professional | null>(null);
-  const [detail, setDetail] = useState<Professional | null>(null);
+  const favoriteIds = useFavoriteIds(user?.id);
+  const favoriteMutation = useToggleFavorite(user?.id);
+  const [booking, setBooking] = useState<ProfessionalSummary | null>(null);
+  const [detail, setDetail] = useState<ProfessionalSummary | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
-  const [pendingPro, setPendingPro] = useState<Professional | null>(null);
+  const [pendingPro, setPendingPro] = useState<ProfessionalSummary | null>(null);
 
-  const requestBook = (p: Professional) => {
+  const requestBook = (p: ProfessionalSummary) => {
     if (!user) {
       setPendingPro(p);
       setAuthOpen(true);
@@ -59,7 +61,8 @@ function Services() {
       toast.message("Sign in to save favorites");
       return;
     }
-    setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+    if (favoriteIds.isLoading) return;
+    favoriteMutation.mutate({ professionalId: id, shouldFavorite: !favoriteIds.data?.includes(id) });
   };
 
   const [q, setQ] = useState(search.q ?? "");
@@ -116,7 +119,8 @@ function Services() {
               <ProCard
                 key={p.id}
                 pro={p}
-                isFav={favs.includes(p.id)}
+                isFav={favoriteIds.data?.includes(p.id) ?? false}
+                isFavBusy={Boolean(user && (favoriteIds.isLoading || favoriteMutation.isPending))}
                 onToggleFav={() => requestFav(p.id)}
                 onBook={() => requestBook(p)}
                 onView={() => setDetail(p)}
@@ -129,7 +133,7 @@ function Services() {
       </section>
 
       <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
-      <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} />
+      <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} isFavorite={Boolean(detail && favoriteIds.data?.includes(detail.id))} favoriteBusy={Boolean(user && (favoriteIds.isLoading || favoriteMutation.isPending))} onToggleFavorite={() => detail && requestFav(detail.id)} />
       <AuthModal
         open={authOpen}
         onOpenChange={(v) => { setAuthOpen(v); if (!v) setPendingPro(null); }}

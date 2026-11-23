@@ -1,22 +1,29 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CATEGORIES, type Professional } from "@/lib/types";
+import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
 import { ReviewsList } from "./ReviewsList";
-import { MapPin, Star, ShieldCheck, Phone, Calendar } from "lucide-react";
+import { MapPin, Star, ShieldCheck, Phone, Calendar, Heart } from "lucide-react";
 
 export function ProDetailModal({
   pro,
   open,
   onOpenChange,
   onBook,
+  isFavorite = false,
+  favoriteBusy = false,
+  onToggleFavorite,
 }: {
-  pro: Professional | null;
+  pro: ProfessionalSummary | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  onBook: (pro: Professional) => void;
+  onBook: (pro: ProfessionalSummary) => void;
+  isFavorite?: boolean;
+  favoriteBusy?: boolean;
+  onToggleFavorite?: () => void;
 }) {
   if (!pro) return null;
   const cat = CATEGORIES.find((c) => c.id === pro.category);
+  const canBook = pro.available && (!pro.verification_status || pro.verification_status === "approved") && !pro.account_suspended;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -45,7 +52,7 @@ export function ProDetailModal({
                     <MapPin className="w-3 h-3" /> {pro.city}
                   </span>
                   <span className="inline-flex items-center gap-1 text-success font-semibold">
-                    <ShieldCheck className="w-3 h-3" /> Verified pro
+                    <ShieldCheck className="w-3 h-3" />{pro.account_suspended ? "Account suspended" : pro.verification_status === "rejected" ? "Verification rejected" : pro.verification_status && pro.verification_status !== "approved" ? "Verification pending" : "Verified pro"}
                   </span>
                 </div>
               </div>
@@ -101,6 +108,7 @@ export function ProDetailModal({
           </div>
 
           <div className="sticky bottom-0 left-0 right-0 bg-card/95 backdrop-blur-xl border-t border-border p-4 flex gap-2">
+            {onToggleFavorite && <Button variant="outline" size="icon" className="h-12 w-12 shrink-0" aria-label={isFavorite ? `Remove ${pro.name} from Favorites` : `Save ${pro.name} to Favorites`} aria-pressed={isFavorite} disabled={favoriteBusy} onClick={onToggleFavorite}><Heart className={isFavorite ? "fill-destructive text-destructive" : ""} /></Button>}
             {pro.phone && (
               <a
                 href={`tel:${pro.phone}`}
@@ -114,11 +122,11 @@ export function ProDetailModal({
                 onOpenChange(false);
                 onBook(pro);
               }}
-              disabled={!pro.available}
+              disabled={!canBook}
               className="flex-1 h-12 rounded-lg bg-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
             >
               <Calendar className="w-4 h-4" />
-              {pro.available ? "Book this professional" : "Currently unavailable"}
+              {canBook ? "Book this professional" : "Currently unavailable"}
             </Button>
           </div>
         </div>

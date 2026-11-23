@@ -255,6 +255,39 @@ export type Database = {
           },
         ]
       }
+      favorites: {
+        Row: {
+          created_at: string
+          customer_id: string
+          professional_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          professional_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          professional_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favorites_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           body: string
@@ -997,7 +1030,57 @@ export type Database = {
           phone: string
         }[]
       }
+      get_my_favorite_professionals: {
+        Args: never
+        Returns: {
+          account_suspended: boolean
+          available: boolean
+          bio: string
+          category: string
+          city: string
+          experience: number
+          favorited_at: string
+          name: string
+          photo_url: string
+          professional_id: string
+          rate: number
+          rating: number
+          reviews_count: number
+          skills: string[]
+          verification_status: string
+        }[]
+      }
+      get_my_repeat_professionals: {
+        Args: never
+        Returns: {
+          account_suspended: boolean
+          available: boolean
+          bio: string
+          category: string
+          city: string
+          experience: number
+          last_booking_address: string
+          last_booking_date: string
+          last_booking_id: string
+          last_booking_notes: string
+          last_booking_time: string
+          last_duration_minutes: number
+          last_package_id: string
+          name: string
+          photo_url: string
+          professional_id: string
+          rate: number
+          rating: number
+          reviews_count: number
+          skills: string[]
+          verification_status: string
+        }[]
+      }
       get_my_rewards: { Args: never; Returns: Json }
+      get_professional_retention_stats: {
+        Args: { _professional_id: string }
+        Returns: Json
+      }
       get_review_authors: {
         Args: { _professional_id: string }
         Returns: {

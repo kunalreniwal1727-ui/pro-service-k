@@ -11,13 +11,11 @@ export interface Profile {
   bio: string | null;
 }
 
-export interface Professional {
+export interface ProfessionalSummary {
   id: string;
-  user_id: string;
   name: string;
   category: string;
   city: string;
-  phone: string | null;
   experience: number;
   rate: number;
   bio: string;
@@ -26,6 +24,25 @@ export interface Professional {
   reviews_count: number;
   available: boolean;
   photo_url: string | null;
+  phone?: string | null;
+  verification_status?: string;
+  account_suspended?: boolean;
+}
+
+export interface Professional extends ProfessionalSummary {
+  user_id: string;
+  phone: string | null;
+}
+
+
+export interface RebookingDefaults {
+  bookingId: string;
+  date: string;
+  time: string;
+  address: string;
+  notes: string | null;
+  packageId: string | null;
+  durationMinutes: number | null;
 }
 
 export type BookingStatus =
@@ -82,6 +99,8 @@ export interface Booking {
   pro_confirmed_payment: boolean;
   stripe_session_id: string | null;
   rejection_reason: string | null;
+  package_id?: string | null;
+  duration_minutes?: number | null;
   reward_discount?: number;
   created_at: string;
   professional?: Professional;

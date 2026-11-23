@@ -12,14 +12,19 @@ import { useServerFn } from "@tanstack/react-start";
 import { verifyCheckoutSession } from "@/lib/payments.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package, Gift, ArrowRight } from "lucide-react";
+import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package, Gift, ArrowRight, Heart } from "lucide-react";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
 import { AuthModal } from "@/components/AuthModal";
+import { BookingModal } from "@/components/BookingModal";
 import { MyDisputesList } from "@/components/MyDisputesList";
 import { PackageManager } from "@/components/Packages";
 import { ProfileSettings } from "@/components/ProfileSettings";
 import { ProEditor } from "@/components/ProEditor";
 import { RewardsWallet } from "@/components/RewardsWallet";
+import { CustomerRetention } from "@/components/CustomerRetention";
+import { ProfessionalRetentionStats } from "@/components/ProfessionalRetentionStats";
+import { useFavoriteIds, useMyRepeatProfessionals, useToggleFavorite } from "@/lib/favorites";
+import type { Booking, ProfessionalSummary, RebookingDefaults } from "@/lib/types";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
@@ -49,6 +54,12 @@ type DashboardSearch = {
 function Dashboard() {
   const { user, profile } = useAuth();
   const { data: bookings = [], isLoading } = useMyBookingsQuery(user?.id);
+  const { data: favoriteIds = [], isLoading: favoriteLoading } = useFavoriteIds(user?.id);
+  const favoriteMutation = useToggleFavorite(user?.id);
+  const { data: repeatPros = [], isLoading: repeatLoading } = useMyRepeatProfessionals(user?.id);
+  const repeatProById = useMemo(() => new Map(repeatPros.map((pro) => [pro.id, pro])), [repeatPros]);
+  const [rebooking, setRebooking] = useState<{ professional: ProfessionalSummary; defaults: RebookingDefaults } | null>(null);
+  const [rebookAuthOpen, setRebookAuthOpen] = useState(false);
   const { data: notifs = [] } = useNotificationsQuery(user?.id);
   const { data: proRecord } = useMyProRecord(user?.id);
   const isApprovedPro = proRecord?.verification_status === "approved";
@@ -80,6 +91,7 @@ function Dashboard() {
     const base = [
       { id: "overview", label: "Overview", Icon: LayoutDashboard },
       { id: "jobs", label: "My Bookings", Icon: Briefcase },
+      { id: "favorites", label: "Favorites", Icon: Heart },
     ] as const;
     const proTab = { id: "incoming", label: "Incoming Jobs", Icon: Inbox } as const;
     const packagesTab = { id: "packages", label: "My Packages", Icon: Package } as const;
@@ -122,6 +134,44 @@ function Dashboard() {
 
   const displayName = profile?.name || user.email?.split("@")[0] || "there";
   const incomingPending = proBookings.filter((b) => b.status === "pending").length;
+
+  const openRebooking = (booking: Booking) => {
+    const professional = repeatProById.get(booking.professional_id);
+    if (!professional || professional.verification_status !== "approved" || !professional.available || professional.account_suspended) {
+      toast.message("This professional is currently unavailable", {
+        description: "You can browse other available professionals in the same service category.",
+      });
+      return;
+    }
+    setRebooking({
+      professional,
+      defaults: {
+        bookingId: booking.id,
+        date: booking.date,
+        time: booking.time,
+        address: booking.address,
+        notes: booking.notes,
+        packageId: booking.package_id ?? null,
+        durationMinutes: booking.duration_minutes ?? null,
+      },
+    });
+  };
+
+  const historyActionProps = (booking: Booking) => {
+    const professional = repeatProById.get(booking.professional_id);
+    const isFavorite = favoriteIds.includes(booking.professional_id);
+    return {
+      isFavorite,
+      favoriteBusy: favoriteMutation.isPending,
+      favoriteLoading,
+      canBookAgain: Boolean(professional && professional.verification_status === "approved" && professional.available && !professional.account_suspended),
+      bookAgainLoading: repeatLoading,
+      onToggleFavorite: professional
+        ? () => favoriteMutation.mutate({ professionalId: booking.professional_id, shouldFavorite: !isFavorite })
+        : undefined,
+      onBookAgain: () => openRebooking(booking),
+    };
+  };
 
   return (
     <>
@@ -196,6 +246,8 @@ function Dashboard() {
                   </div>
                 )}
 
+                {isApprovedPro && proRecord?.id && <ProfessionalRetentionStats professionalId={proRecord.id} />}
+
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   {[
                     { label: "Total spent", value: `₹${stats.earnings.toLocaleString()}`, Icon: IndianRupee, tone: "text-success", bg: "bg-success/10" },
@@ -218,11 +270,12 @@ function Dashboard() {
                     <h2 className="text-lg font-bold mb-3">Recent bookings</h2>
                     <div className="space-y-3">
                       {bookings.slice(0, 3).map((b) => (
-                        <CustomerBookingCard key={b.id} booking={b} />
+                        <CustomerBookingCard key={b.id} booking={b} {...historyActionProps(b)} />
                       ))}
                     </div>
                   </div>
                 )}
+                <CustomerRetention mode="recent" />
                 <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border bg-sage p-4"><div className="flex items-center gap-3"><Gift className="h-6 w-6 text-primary" /><h2 className="font-bold">Your Rewards</h2></div><Button variant="outline" onClick={() => setTab("rewards")}>View rewards <ArrowRight className="h-4 w-4" /></Button></div>
               </div>
             )}
@@ -255,6 +308,7 @@ function Dashboard() {
               </div>
             )}
             {tab === "rewards" && <RewardsWallet />}
+            {tab === "favorites" && <CustomerRetention mode="all" />}
 
             {tab === "jobs" && (
               <div className="animate-[fade-up_0.3s_ease-out]">
@@ -271,7 +325,7 @@ function Dashboard() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {bookings.map((b) => <CustomerBookingCard key={b.id} booking={b} />)}
+                    {bookings.map((b) => <CustomerBookingCard key={b.id} booking={b} {...historyActionProps(b)} />)}
                   </div>
                 )}
               </div>
@@ -345,6 +399,14 @@ function Dashboard() {
           </div>
         </div>
       </section>
+      <BookingModal
+        pro={rebooking?.professional ?? null}
+        open={Boolean(rebooking)}
+        initialBooking={rebooking?.defaults ?? null}
+        onOpenChange={(open) => { if (!open) setRebooking(null); }}
+        onLogin={() => setRebookAuthOpen(true)}
+      />
+      <AuthModal open={rebookAuthOpen} onOpenChange={setRebookAuthOpen} />
     </>
   );
 }

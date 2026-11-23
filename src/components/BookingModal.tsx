@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { type Professional, type ServicePackage } from "@/lib/types";
+import { type ProfessionalSummary, type RebookingDefaults, type ServicePackage } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -22,20 +22,22 @@ export function BookingModal({
   onOpenChange,
   onLogin,
   onBooked,
+  initialBooking,
 }: {
-  pro: Professional | null;
+  pro: ProfessionalSummary | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onLogin: () => void;
   onBooked?: () => void;
+  initialBooking?: RebookingDefaults | null;
 }) {
   const { user } = useAuth();
   const today = new Date().toISOString().slice(0, 10);
-  const [date, setDate] = useState(today);
-  const [time, setTime] = useState("10:00");
-  const [address, setAddress] = useState("");
-  const [notes, setNotes] = useState("");
-  const [hours, setHours] = useState(2);
+  const [date, setDate] = useState(initialBooking?.date && initialBooking.date >= today ? initialBooking.date : today);
+  const [time, setTime] = useState(initialBooking?.time ?? "10:00");
+  const [address, setAddress] = useState(initialBooking?.address ?? "");
+  const [notes, setNotes] = useState(initialBooking?.notes ?? "");
+  const [hours, setHours] = useState(Math.min(8, Math.max(1, Math.ceil((initialBooking?.durationMinutes ?? 120) / 60))));
   const [pkg, setPkg] = useState<ServicePackage | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const { data: packages = [] } = usePackages(pro?.id);
@@ -44,10 +46,21 @@ export function BookingModal({
   const qc = useQueryClient();
   const { data: rewards } = useRewards(user?.id, open);
   useEffect(() => {
+    if (!open) return;
+    setDate(initialBooking?.date && initialBooking.date >= today ? initialBooking.date : today);
+    setTime(initialBooking?.time ?? "10:00");
+    setAddress(initialBooking?.address ?? "");
+    setNotes(initialBooking?.notes ?? "");
+    setHours(Math.min(8, Math.max(1, Math.ceil((initialBooking?.durationMinutes ?? 120) / 60))));
     setPkg(null);
     setRewardId("");
     requestId.current = null;
-  }, [pro?.id, open]);
+  }, [pro?.id, open, initialBooking?.bookingId, today]);
+  useEffect(() => {
+    if (!open || !initialBooking?.packageId || packages.length === 0) return;
+    const previousPackage = packages.find((servicePackage) => servicePackage.id === initialBooking.packageId);
+    if (previousPackage) setPkg(previousPackage);
+  }, [open, initialBooking?.bookingId, initialBooking?.packageId, packages]);
 
   if (!pro) return null;
   const totalCost = Math.max(0, Math.round(pkg ? Number(pkg.price) : pro.rate * hours));

@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Add owner-scoped persistent professional favorites and verified favorite-state controls across discovery, profiles, and completed booking history.
+- [x] Add real repeat-booking history, safe prefilled rebooking with current price/rewards, and customer dashboard views.
+- [x] Add privacy-safe professional retention aggregates; verify favorite ownership, duplicate prevention, history rebooking, and mobile layout.
+- [x] Confirm the reported `src/lib/utils.ts` click-handler error is not present in the active utility file.
+
 - [x] Add persistent, transaction-safe rewards earning, redemption, cancellation restoration, expiry, and fraud safeguards.
 - [x] Integrate customer rewards into dashboard and booking price breakdown without advance payments.
 - [x] Add secured Admin configuration, campaigns, account controls, and audited adjustments.
