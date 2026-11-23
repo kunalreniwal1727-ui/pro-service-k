@@ -2,6 +2,7 @@
 
 - [x] Implement Booking Protection, persistent service history, accurate receipts, customer support cases, Admin case handling, configurable eligibility, and role-scoped evidence/updates; the preview build passes, and tests or fake-account flows were not run per request.
 - [x] Check the reported `src/main.tsx(4,11)` diagnostic against the active source; the legacy entry file is absent, so no unrelated code was changed.
+- [ ] Implement the uploaded ProService Professional Growth Program with real performance tiers, transparent earnings, repeat-customer insights, fair retention messaging, and privacy-safe booking controls.
 
 - [x] Add owner-scoped persistent professional favorites and verified favorite-state controls across discovery, profiles, and completed booking history.
 - [x] Add real repeat-booking history, safe prefilled rebooking with current price/rewards, and customer dashboard views.
