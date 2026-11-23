@@ -66,16 +66,29 @@ export function ProEditor({ proId }: { proId: string }) {
       const { data, error } = await supabase
         .from("professionals")
         .select(
-          "id,name,category,city,phone,experience,rate,working_radius_km,bio,photo_url,id_document_type,id_document_url,verification_status",
+          "id,user_id,name,category,city,experience,rate,working_radius_km,bio,photo_url,verification_status",
         )
         .eq("id", proId)
         .maybeSingle();
       if (!active) return;
       if (error) toast.error(error.message);
       if (data) {
-        setPro(data as Pro);
-        setForm(data as Pro);
-        setNewIdType((data as Pro).id_document_type ?? "aadhaar");
+        const { data: privateData, error: privateError } = await supabase.rpc("get_my_professional_private_data", { _professional_id: proId });
+        if (privateError) {
+          toast.error(privateError.message);
+          setLoading(false);
+          return;
+        }
+        const privateValues = privateData && typeof privateData === "object" && !Array.isArray(privateData) ? privateData : {};
+        const profileData: Pro = {
+          ...(data as Omit<Pro, "phone" | "address" | "id_document_type" | "id_document_url">),
+          phone: typeof privateValues["phone"] === "string" ? privateValues["phone"] : null,
+          id_document_type: privateValues["id_document_type"] === "voter" ? "voter" : privateValues["id_document_type"] === "aadhaar" ? "aadhaar" : null,
+          id_document_url: typeof privateValues["id_document_url"] === "string" ? privateValues["id_document_url"] : null,
+        };
+        setPro(profileData);
+        setForm(profileData);
+        setNewIdType(profileData.id_document_type ?? "aadhaar");
       }
       await loadPending();
       setLoading(false);

@@ -246,6 +246,7 @@ export function BookingModal({
           </div>
 
           <RewardPicker value={chosenReward?.id ?? ""} onChange={setRewardId} bookingValue={totalCost} enabled={open} />
+          <p className="text-xs text-muted-foreground">Book here to keep your service history, eligible rewards, and booking support together.</p>
           <div className="rounded-lg border border-primary/20 bg-sage p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Service</span>

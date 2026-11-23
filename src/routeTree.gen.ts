@@ -25,6 +25,7 @@ import { Route as TrustRouteImport } from './routes/trust'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
+import { Route as AdminGrowthRouteImport } from './routes/admin.growth'
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
 import { Route as AdminRewardsRouteImport } from './routes/admin.rewards'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
@@ -112,6 +113,11 @@ const AdminDisputesRoute = AdminDisputesRouteImport.update({
   path: '/disputes',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminGrowthRoute = AdminGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/trust': typeof TrustRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/rewards': typeof AdminRewardsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/trust': typeof TrustRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/rewards': typeof AdminRewardsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/trust': typeof TrustRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/rewards': typeof AdminRewardsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/trust'
     | '/admin/bookings'
     | '/admin/disputes'
+    | '/admin/growth'
     | '/admin/notifications'
     | '/admin/rewards'
     | '/admin/settings'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/trust'
     | '/admin/bookings'
     | '/admin/disputes'
+    | '/admin/growth'
     | '/admin/notifications'
     | '/admin/rewards'
     | '/admin/settings'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/trust'
     | '/admin/bookings'
     | '/admin/disputes'
+    | '/admin/growth'
     | '/admin/notifications'
     | '/admin/rewards'
     | '/admin/settings'
@@ -421,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDisputesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/growth': {
+      id: '/admin/growth'
+      path: '/growth'
+      fullPath: '/admin/growth'
+      preLoaderRoute: typeof AdminGrowthRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/notifications': {
       id: '/admin/notifications'
       path: '/notifications'
@@ -469,6 +488,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminBookingsRoute: typeof AdminBookingsRoute
   AdminDisputesRoute: typeof AdminDisputesRoute
+  AdminGrowthRoute: typeof AdminGrowthRoute
   AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminRewardsRoute: typeof AdminRewardsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -480,6 +500,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminBookingsRoute: AdminBookingsRoute,
   AdminDisputesRoute: AdminDisputesRoute,
+  AdminGrowthRoute: AdminGrowthRoute,
   AdminNotificationsRoute: AdminNotificationsRoute,
   AdminRewardsRoute: AdminRewardsRoute,
   AdminSettingsRoute: AdminSettingsRoute,

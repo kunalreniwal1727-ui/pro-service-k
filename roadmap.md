@@ -2,7 +2,8 @@
 
 - [x] Implement Booking Protection, persistent service history, accurate receipts, customer support cases, Admin case handling, configurable eligibility, and role-scoped evidence/updates; the preview build passes, and tests or fake-account flows were not run per request.
 - [x] Check the reported `src/main.tsx(4,11)` diagnostic against the active source; the legacy entry file is absent, so no unrelated code was changed.
-- [ ] Implement the uploaded ProService Professional Growth Program with real performance tiers, transparent earnings, repeat-customer insights, fair retention messaging, and privacy-safe booking controls.
+- [x] Check the latest `src/pages/Index.tsx(5,5)` diagnostic; that legacy file is absent, so the active TanStack homepage was left unchanged.
+- [x] Implement the uploaded ProService Professional Growth Program with real performance tiers, transparent earnings, repeat-customer insights, fair retention messaging, audited owner controls, and privacy-safe accepted-booking contacts; database objects and the latest preview build are confirmed. Owner-only UI actions were not exercised because owner sign-in remains deferred.
 
 - [x] Add owner-scoped persistent professional favorites and verified favorite-state controls across discovery, profiles, and completed booking history.
 - [x] Add real repeat-booking history, safe prefilled rebooking with current price/rewards, and customer dashboard views.

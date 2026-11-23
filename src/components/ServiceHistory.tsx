@@ -105,6 +105,7 @@ export function ServiceHistory() {
       <div className="border-b border-border pb-4">
         <h1 className="text-2xl font-extrabold">My Service History</h1>
         <p className="mt-1 text-sm text-muted-foreground">Completed services and their recorded details.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Need the service again? Find your previous professional under Recently Booked Professionals.</p>
       </div>
       {casesError && <p role="status" className="text-sm text-muted-foreground">Support case status couldn’t be loaded.</p>}
       {reviewsQuery.isError && <p role="status" className="text-sm text-muted-foreground">Review details couldn’t be loaded.</p>}

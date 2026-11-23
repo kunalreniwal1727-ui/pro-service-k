@@ -146,6 +146,7 @@ export type Database = {
         Row: {
           address: string
           category: string
+          commission_rate: number | null
           completed_at: string | null
           created_at: string
           customer_id: string
@@ -181,6 +182,7 @@ export type Database = {
         Insert: {
           address: string
           category: string
+          commission_rate?: number | null
           completed_at?: string | null
           created_at?: string
           customer_id: string
@@ -216,6 +218,7 @@ export type Database = {
         Update: {
           address?: string
           category?: string
+          commission_rate?: number | null
           completed_at?: string | null
           created_at?: string
           customer_id?: string
@@ -264,6 +267,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      business_growth_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          reason: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          reason: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          reason?: string
+        }
+        Relationships: []
       }
       dispute_timeline: {
         Row: {
@@ -470,6 +500,90 @@ export type Database = {
           completed_at?: string
           id?: boolean
           owner_user_id?: string
+        }
+        Relationships: []
+      }
+      professional_growth_campaigns: {
+        Row: {
+          active: boolean
+          benefit: string
+          benefit_type: string
+          created_at: string
+          created_by: string
+          description: string
+          eligible_categories: string[]
+          ends_at: string
+          id: string
+          minimum_completed_bookings: number
+          minimum_rating: number
+          minimum_repeat_bookings: number
+          minimum_reviews: number
+          name: string
+          starts_at: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          benefit: string
+          benefit_type: string
+          created_at?: string
+          created_by: string
+          description?: string
+          eligible_categories?: string[]
+          ends_at: string
+          id?: string
+          minimum_completed_bookings?: number
+          minimum_rating?: number
+          minimum_repeat_bookings?: number
+          minimum_reviews?: number
+          name: string
+          starts_at: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          benefit?: string
+          benefit_type?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          eligible_categories?: string[]
+          ends_at?: string
+          id?: string
+          minimum_completed_bookings?: number
+          minimum_rating?: number
+          minimum_repeat_bookings?: number
+          minimum_reviews?: number
+          name?: string
+          starts_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      professional_growth_settings: {
+        Row: {
+          category_commission_rates: Json
+          default_commission_rate: number
+          id: boolean
+          tiers: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          category_commission_rates?: Json
+          default_commission_rate?: number
+          id?: boolean
+          tiers?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category_commission_rates?: Json
+          default_commission_rate?: number
+          id?: boolean
+          tiers?: Json
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -1121,6 +1235,29 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_get_professionals_for_verification: {
+        Args: { _status: string }
+        Returns: {
+          address: string
+          admin_notes: string
+          bio: string
+          category: string
+          city: string
+          created_at: string
+          experience: number
+          id: string
+          id_document_type: string
+          id_document_url: string
+          name: string
+          phone: string
+          photo_url: string
+          rate: number
+          rejected_reason: string
+          user_id: string
+          verification_status: string
+          working_radius_km: number
+        }[]
+      }
       admin_manage_support_case: {
         Args: {
           _case_id: string
@@ -1138,6 +1275,7 @@ export type Database = {
         Returns: Json
       }
       booking_protection_config: { Args: never; Returns: Json }
+      business_growth_defaults: { Args: never; Returns: Json }
       complete_admin_owner_setup: {
         Args: { _user_id: string }
         Returns: undefined
@@ -1153,6 +1291,22 @@ export type Database = {
         }[]
       }
       get_booking_protection_settings: { Args: never; Returns: Json }
+      get_business_growth_analytics: {
+        Args: { _from: string; _to: string }
+        Returns: Json
+      }
+      get_business_growth_report: {
+        Args: { _from: string; _to: string }
+        Returns: Json
+      }
+      get_business_growth_settings: { Args: never; Returns: Json }
+      get_customer_booking_contacts: {
+        Args: { _booking_ids: string[] }
+        Returns: {
+          booking_id: string
+          professional_phone: string
+        }[]
+      }
       get_my_booking_protection: {
         Args: { _booking_ids: string[] }
         Returns: {
@@ -1181,6 +1335,15 @@ export type Database = {
           verification_status: string
         }[]
       }
+      get_my_professional_growth: {
+        Args: { _from?: string; _to?: string }
+        Returns: Json
+      }
+      get_my_professional_private_data: {
+        Args: { _professional_id: string }
+        Returns: Json
+      }
+      get_my_professional_status: { Args: never; Returns: Json }
       get_my_repeat_professionals: {
         Args: never
         Returns: {
@@ -1208,6 +1371,17 @@ export type Database = {
         }[]
       }
       get_my_rewards: { Args: never; Returns: Json }
+      get_pro_booking_context: {
+        Args: { _booking_ids: string[] }
+        Returns: {
+          booking_id: string
+          customer_avatar_url: string
+          customer_id: string
+          customer_name: string
+          customer_phone: string
+          is_repeat_booking: boolean
+        }[]
+      }
       get_professional_retention_stats: {
         Args: { _professional_id: string }
         Returns: Json
@@ -1254,6 +1428,10 @@ export type Database = {
       }
       loyalty_expire: { Args: { _user: string }; Returns: undefined }
       loyalty_settings: { Args: never; Returns: Json }
+      manage_business_growth: {
+        Args: { _action: string; _input: Json }
+        Returns: Json
+      }
       mark_remaining_paid: {
         Args: { _booking_id: string; _method: string }
         Returns: undefined

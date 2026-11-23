@@ -2,7 +2,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
 import { ReviewsList } from "./ReviewsList";
-import { MapPin, Star, ShieldCheck, Phone, Calendar, Heart } from "lucide-react";
+import { MapPin, Star, ShieldCheck, Calendar, Heart } from "lucide-react";
 
 export function ProDetailModal({
   pro,
@@ -81,7 +81,7 @@ export function ProDetailModal({
             </div>
 
             <p className="mt-4 flex items-center gap-2 border-y border-border py-3 text-xs text-muted-foreground">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> Booking records and support are available for services requested through ProService.
+              <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> Keep service history, eligible rewards, and booking support together when you book through ProService.
             </p>
 
             {pro.bio && (
@@ -113,14 +113,6 @@ export function ProDetailModal({
 
           <div className="sticky bottom-0 left-0 right-0 bg-card/95 backdrop-blur-xl border-t border-border p-4 flex gap-2">
             {onToggleFavorite && <Button variant="outline" size="icon" className="h-12 w-12 shrink-0" aria-label={isFavorite ? `Remove ${pro.name} from Favorites` : `Save ${pro.name} to Favorites`} aria-pressed={isFavorite} disabled={favoriteBusy} onClick={onToggleFavorite}><Heart className={isFavorite ? "fill-destructive text-destructive" : ""} /></Button>}
-            {pro.phone && (
-              <a
-                href={`tel:${pro.phone}`}
-                className="h-12 px-4 rounded-lg border border-border grid place-items-center hover:bg-secondary transition"
-              >
-                <Phone className="w-4 h-4" />
-              </a>
-            )}
             <Button
               onClick={() => {
                 onOpenChange(false);

@@ -59,7 +59,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
           <div className="mb-4 flex items-end justify-between gap-3">
             <div>
               <h1 className="text-2xl font-extrabold">My Favorite Professionals</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Your saved home-service professionals.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Your favorite professionals are ready for your next booking. Keep eligible rewards and service history together through ProService.</p>
             </div>
             <Button asChild variant="outline" className="shrink-0">
               <Link to="/services">Find a professional</Link>

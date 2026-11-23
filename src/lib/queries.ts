@@ -26,7 +26,7 @@ export function useProfessionalsQuery() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("professionals")
-        .select("*")
+        .select("id,user_id,name,category,city,experience,rate,bio,skills,rating,reviews_count,available,photo_url,created_at,updated_at,verification_status,working_radius_km")
         .order("reviews_count", { ascending: false })
         .order("rating", { ascending: false });
       if (error) throw error;
@@ -43,11 +43,22 @@ export function useMyBookingsQuery(userId: string | undefined) {
       if (!userId) return [];
       const { data, error } = await supabase
         .from("bookings")
-        .select("*, professional:professionals(*)")
+        .select("*, professional:professionals(id,user_id,name,category,city,experience,rate,bio,skills,rating,reviews_count,available,photo_url,verification_status,working_radius_km)")
         .eq("customer_id", userId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return attachBookingProtection((data ?? []) as Booking[]);
+      const bookings = (data ?? []) as Booking[];
+      const { data: contacts, error: contactError } = await supabase.rpc("get_customer_booking_contacts", {
+        _booking_ids: bookings.map((booking) => booking.id),
+      });
+      if (contactError) throw contactError;
+      const phoneByBooking = new Map((contacts ?? []).map((contact) => [contact.booking_id, contact.professional_phone]));
+      return attachBookingProtection(bookings.map((booking) => ({
+        ...booking,
+        professional: booking.professional
+          ? { ...booking.professional, phone: phoneByBooking.get(booking.id) ?? null }
+          : undefined,
+      })));
     },
   });
 }
@@ -60,18 +71,30 @@ export function useProBookingsQuery(professionalId: string | undefined) {
       if (!professionalId) return [];
       const { data, error } = await supabase
         .from("bookings")
-        .select("*, professional:professionals(*)")
+        .select("*, professional:professionals(id,user_id,name,category,city,experience,rate,bio,skills,rating,reviews_count,available,photo_url,verification_status,working_radius_km)")
         .eq("professional_id", professionalId)
         .order("created_at", { ascending: false });
       if (error) throw error;
       const list = (data ?? []) as Booking[];
       if (list.length === 0) return list;
-      const { data: profs, error: contactError } = await supabase.rpc("get_booking_customer_contacts", {
-        _professional_id: professionalId,
+      const { data: contexts, error: contactError } = await supabase.rpc("get_pro_booking_context", {
+        _booking_ids: list.map((booking) => booking.id),
       });
       if (contactError) throw contactError;
-      const map = new Map((profs ?? []).map((p) => [p.id, p]));
-      return attachBookingProtection(list.map((b) => ({ ...b, customer: map.get(b.customer_id) ?? undefined })) as Booking[]);
+      const contextByBooking = new Map((contexts ?? []).map((context) => [context.booking_id, context]));
+      return attachBookingProtection(list.map((booking) => {
+        const context = contextByBooking.get(booking.id);
+        return {
+          ...booking,
+          is_repeat_booking: context?.is_repeat_booking ?? false,
+          customer: context ? {
+            id: context.customer_id,
+            name: context.customer_name,
+            avatar_url: context.customer_avatar_url,
+            phone: context.customer_phone,
+          } : undefined,
+        } as Booking;
+      }));
     },
   });
 }

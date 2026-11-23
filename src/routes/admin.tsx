@@ -20,6 +20,7 @@ import {
   Sparkles,
   AlertTriangle,
   Gift,
+  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ const NAV: NavItem[] = [
   { to: "/admin/disputes", label: "Booking Support", icon: AlertTriangle },
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
   { to: "/admin/rewards", label: "Loyalty & Rewards", icon: Gift },
+  { to: "/admin/growth", label: "Business Growth", icon: TrendingUp },
   { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

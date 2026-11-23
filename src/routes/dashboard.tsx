@@ -24,6 +24,7 @@ import { RewardsWallet } from "@/components/RewardsWallet";
 import { CustomerRetention } from "@/components/CustomerRetention";
 import { ServiceHistory } from "@/components/ServiceHistory";
 import { ProfessionalRetentionStats } from "@/components/ProfessionalRetentionStats";
+import { ProfessionalGrowthPanel } from "@/components/ProfessionalGrowthPanel";
 import { useFavoriteIds, useMyRepeatProfessionals, useToggleFavorite } from "@/lib/favorites";
 import type { Booking, ProfessionalSummary, RebookingDefaults } from "@/lib/types";
 
@@ -97,6 +98,7 @@ function Dashboard() {
       { id: "favorites", label: "Favorites", Icon: Heart },
     ] as const;
     const proTab = { id: "incoming", label: "Incoming Jobs", Icon: Inbox } as const;
+    const growthTab = { id: "growth", label: "Growth Program", Icon: TrendingUp } as const;
     const packagesTab = { id: "packages", label: "My Packages", Icon: Package } as const;
     const tail = [
       { id: "rewards", label: "Your Rewards", Icon: Gift },
@@ -105,7 +107,7 @@ function Dashboard() {
       { id: "earnings", label: "Earnings", Icon: TrendingUp },
       { id: "settings", label: "Settings", Icon: Settings },
     ] as const;
-    return isApprovedPro ? [base[0], proTab, base[1], packagesTab, ...tail] : [...base, ...tail];
+    return isApprovedPro ? [base[0], proTab, growthTab, base[1], packagesTab, ...tail] : [...base, ...tail];
   }, [isApprovedPro]);
 
   const [tab, setTab] = useState<string>("overview");
@@ -125,10 +127,10 @@ function Dashboard() {
       ["accepted", "confirmed", "on_the_way", "arriving", "reached", "started", "in_progress"].includes(b.status),
     ).length;
     const completedCount = proBookings.filter((b) => b.status === "completed").length;
-    const proEarnings = proBookings
+    const estimatedNet = proBookings
       .filter((b) => b.status === "completed")
-      .reduce((a, b) => a + Number(b.price), 0);
-    return { pendingCount, activeCount, completedCount, proEarnings };
+      .reduce((a, b) => a + Number(b.service_value) - Number(b.platform_fee), 0);
+    return { pendingCount, activeCount, completedCount, estimatedNet };
   }, [proBookings]);
 
   if (!user) {
@@ -250,7 +252,7 @@ function Dashboard() {
                       { label: "Pending requests", value: proStats.pendingCount, Icon: Inbox, tone: "text-warning-foreground", bg: "bg-warning/10" },
                       { label: "Active jobs", value: proStats.activeCount, Icon: Briefcase, tone: "text-primary", bg: "bg-primary/10" },
                       { label: "Completed jobs", value: proStats.completedCount, Icon: TrendingUp, tone: "text-success", bg: "bg-success/10" },
-                      { label: "Pro earnings", value: `₹${proStats.proEarnings.toLocaleString()}`, Icon: IndianRupee, tone: "text-success", bg: "bg-success/10" },
+                      { label: "Estimated net before settlement", value: `₹${proStats.estimatedNet.toLocaleString()}`, Icon: IndianRupee, tone: "text-success", bg: "bg-success/10" },
                     ].map((s) => (
                       <div key={s.label} className="min-w-0 hover-lift">
                         <div className={`w-9 h-9 grid place-items-center rounded-lg ${s.bg} ${s.tone}`}>
@@ -330,6 +332,7 @@ function Dashboard() {
                 )}
               </div>
             )}
+            {tab === "growth" && isApprovedPro && proRecord?.id && <ProfessionalGrowthPanel professionalId={proRecord.id} />}
             {tab === "rewards" && <RewardsWallet />}
             {tab === "favorites" && <CustomerRetention mode="all" />}
             {tab === "history" && <ServiceHistory />}
@@ -393,9 +396,10 @@ function Dashboard() {
                 </div>
                 {isApprovedPro && (
                   <div className="rounded-lg border border-border bg-card p-6 mt-4 shadow-soft">
-                    <p className="text-sm text-muted-foreground">Professional earnings</p>
-                    <p className="text-3xl font-extrabold mt-1 text-success">₹{proStats.proEarnings.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">Estimated net before settlement</p>
+                    <p className="text-3xl font-extrabold mt-1 text-success">₹{proStats.estimatedNet.toLocaleString()}</p>
                     <p className="text-xs text-muted-foreground mt-1">Across {proStats.completedCount} completed jobs</p>
+                    <p className="mt-2 text-xs text-muted-foreground">Calculated from recorded service value minus platform commission; it is not a payout confirmation.</p>
                   </div>
                 )}
               </div>

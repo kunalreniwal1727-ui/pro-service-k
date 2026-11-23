@@ -33,19 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const [{ data: prof }, { data: roles }, { data: pro }] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", user.id),
-        supabase
-          .from("professionals")
-          .select("verification_status, rejected_reason")
-          .eq("user_id", user.id)
-          .maybeSingle(),
+        supabase.rpc("get_my_professional_status"),
       ]);
       const roleList = ((roles as { role: string }[] | null) ?? []).map((r) => r.role);
 
       setProfile((prof as Profile | null) ?? null);
       setIsAdmin(roleList.includes("super_admin"));
-      const p = pro as { verification_status: ProStatus; rejected_reason: string | null } | null;
-      setProStatus(p?.verification_status ?? "none");
-      setProRejectedReason(p?.rejected_reason ?? null);
+      const p = pro && typeof pro === "object" && !Array.isArray(pro) ? pro : null;
+      const status = p && typeof p["verification_status"] === "string" ? p["verification_status"] : "none";
+      setProStatus(["none", "pending", "approved", "rejected", "resubmit"].includes(status) ? status as ProStatus : "none");
+      setProRejectedReason(p && typeof p["rejected_reason"] === "string" ? p["rejected_reason"] : null);
     } catch (error) {
       console.error("Failed to load auth profile", error);
       setProfile(null);

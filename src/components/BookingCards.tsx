@@ -111,7 +111,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
 
   const customerName = booking.customer?.name || "Customer";
   const customerPhone = booking.customer?.phone;
-  const earnings = Number(booking.price);
+  const bookingTotal = Number(booking.price);
   const nextStep = PRO_PROGRESSION.find((s) => s.from.includes(booking.status));
 
   return (
@@ -130,7 +130,10 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
                 {booking.category} · {booking.date} at {booking.time}
               </p>
             </div>
-            <StatusBadge status={booking.status} />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <StatusBadge status={booking.status} />
+              {booking.is_repeat_booking && <span className="inline-flex items-center gap-1 border border-primary/20 bg-sage px-2 py-1 text-[10px] font-semibold text-primary"><Repeat2 className="h-3 w-3" /> Repeat booking</span>}
+            </div>
           </div>
         </div>
       </div>
@@ -139,10 +142,10 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-lg bg-secondary/60 p-3">
-          <p className="text-[10px] uppercase tracking-normal text-muted-foreground font-semibold">Estimated payout</p>
+          <p className="text-[10px] uppercase tracking-normal text-muted-foreground font-semibold">Booking total</p>
           <p className="text-lg font-extrabold text-success flex items-center gap-0.5 mt-1">
             <IndianRupee className="w-4 h-4" />
-            {earnings.toLocaleString()}
+            {bookingTotal.toLocaleString()}
           </p>
         </div>
         <div className="rounded-lg bg-secondary/60 p-3">
@@ -150,6 +153,15 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
           <p className="text-xs font-mono mt-1 truncate">#{booking.id.slice(0, 8)}</p>
         </div>
       </div>
+
+      {booking.status === "completed" && (
+        <div className="space-y-2 border-y border-border py-3 text-xs">
+          <div className="flex justify-between gap-3"><span>Gross service value</span><span>₹{Number(booking.service_value).toLocaleString()}</span></div>
+          <div className="flex justify-between gap-3 text-muted-foreground"><span>Recorded platform commission {booking.commission_rate === null ? "(rate not recorded)" : `(${Number(booking.commission_rate).toLocaleString()}%)`}</span><span>₹{Number(booking.platform_fee).toLocaleString()}</span></div>
+          <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold"><span>Estimated net before settlement</span><span>₹{(Number(booking.service_value) - Number(booking.platform_fee)).toLocaleString()}</span></div>
+          <p className="text-[11px] text-muted-foreground">Estimated from recorded service value and fee; this is not a payout confirmation.</p>
+        </div>
+      )}
 
       <div className="rounded-lg bg-muted/40 p-3 space-y-2 text-sm">
         <div className="flex items-start gap-2">

@@ -113,11 +113,7 @@ function VerificationsPage() {
   const { data: pros, isLoading } = useQuery({
     queryKey: ["admin-pros", filter],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("professionals")
-        .select("*")
-        .eq("verification_status", filter)
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.rpc("admin_get_professionals_for_verification", { _status: filter });
       if (error) throw error;
       return (data ?? []) as Pro[];
     },

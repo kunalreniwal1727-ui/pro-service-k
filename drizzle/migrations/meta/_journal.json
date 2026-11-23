@@ -57,6 +57,20 @@
       "when": 1795453766184,
       "tag": "0007_booking_protection_history_and_support",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795456491615,
+      "tag": "0008_professional_growth_and_private_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795456682332,
+      "tag": "0009_correct_growth_booking_status_metrics",
+      "breakpoints": true
     }
   ]
 }

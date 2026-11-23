@@ -31,7 +31,6 @@ export interface ProfessionalSummary {
 
 export interface Professional extends ProfessionalSummary {
   user_id: string;
-  phone: string | null;
 }
 
 
@@ -93,6 +92,7 @@ export interface Booking {
   token_amount: number;
   remaining_amount: number;
   platform_fee: number;
+  commission_rate: number | null;
   token_paid_at: string | null;
   remaining_paid_at: string | null;
   remaining_method: string | null;
@@ -109,6 +109,7 @@ export interface Booking {
   customer?: Pick<Profile, "id" | "name" | "avatar_url" | "phone">;
   protection_eligible?: boolean;
   protection_window_ends_at?: string | null;
+  is_repeat_booking?: boolean;
 }
 
 export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
