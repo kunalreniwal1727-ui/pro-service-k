@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Award, BarChart3, CalendarDays, CircleHelp, Coins, RefreshCw, Repeat2, Save, ShieldCheck, TrendingUp, UsersRound } from "lucide-react";
+import { ArrowUpRight, Award, BarChart3, CalendarDays, CircleHelp, Coins, MapPin, RefreshCw, Repeat2, Save, ShieldCheck, TrendingUp, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import {
   type GrowthTier,
 } from "@/lib/growth";
 import { toast } from "sonner";
+import { AdminOperationsPanel } from "@/components/AdminOperationsPanel";
 
 export const Route = createFileRoute("/admin/growth")({
   component: BusinessGrowthPage,
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/admin/growth")({
 });
 
 type Range = "7" | "30" | "90" | "custom";
-type View = "overview" | "program" | "campaigns" | "audit";
+type View = "overview" | "program" | "campaigns" | "audit" | "operations";
 
 function dayString(date: Date) {
   const year = date.getFullYear();
@@ -97,6 +98,7 @@ function BusinessGrowthPage() {
           ["program", "Growth & commission rules", Award],
           ["campaigns", "Professional campaigns", TrendingUp],
           ["audit", "Audit history", ShieldCheck],
+          ["operations", "Service operations", MapPin],
         ] as const).map(([id, label, Icon]) => <Button key={id} role="tab" aria-selected={view === id} variant={view === id ? "secondary" : "ghost"} onClick={() => setView(id)}><Icon className="h-4 w-4" />{label}</Button>)}
       </div>
 
@@ -131,6 +133,8 @@ function BusinessGrowthPage() {
       {view === "audit" && (settings.isLoading ? <div className="h-48 animate-pulse bg-muted" /> : settings.isError || !settings.data ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-6"><p className="text-sm text-muted-foreground">Audit history couldn’t be loaded.</p><Button variant="outline" onClick={() => { void settings.refetch(); }}>Try again</Button></div>
       ) : <section><h2 className="font-bold">Business growth changes</h2><p className="mt-1 text-xs text-muted-foreground">Every tier, commission, and campaign change records its reason and the owner account.</p>{settings.data.audit.length === 0 ? <p className="mt-4 border-y border-border py-6 text-sm text-muted-foreground">No growth-control changes recorded.</p> : <ol className="mt-3 divide-y divide-border">{settings.data.audit.map((entry) => <li key={entry.id} className="flex flex-wrap justify-between gap-3 py-4"><div className="min-w-0"><p className="text-sm font-semibold">{entry.action.replaceAll("_", " ")}</p><p className="mt-1 text-sm text-muted-foreground">{entry.reason}</p><p className="mt-1 break-all font-mono text-[10px] text-muted-foreground">Owner account · {entry.actor_id}</p></div><time className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString()}</time></li>)}</ol>}</section>)}
+
+      {view === "operations" && <AdminOperationsPanel />}
     </div>
   );
 }

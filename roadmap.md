@@ -1,8 +1,11 @@
 # Roadmap
 
 - [x] Check the reported `src/lib/utils.ts(3,14)` diagnostic against the active helper; it only exports `cn` and does not contain a React component requiring `children`.
-- [ ] Implement real nearby discovery, consent-based location sharing, Quick Service, and private pre-booking/booking chat while preserving existing bookings, rewards, favorites, support, and status tracking.
-- [ ] Keep map-provider, Quick Service expiry, and custom chat-rate-limit behavior open until the user answers the pending choices.
+- [x] Implement real nearby discovery, consent-based foreground location sharing, Quick Service, saved customer addresses, live-sharing status on accepted bookings, and private realtime pre-booking/booking chat with reports, blocks, and owner review; existing booking and reward calculations remain intact.
+- [x] Keep precise GPS limited to assigned active bookings; protect public discovery with a private randomized offset, rounded distance bands, and no anonymous access to live-location rows.
+- [x] Verify the public services page with real listings at a phone width, confirm no horizontal overflow or page errors, and pass the read-only guest privacy suite without creating users or bookings.
+- [ ] Add map presentation after the user selects a provider; do not promise road-time ETAs.
+- [ ] Apply the selected chat-send limit and unanswered Quick Service timeout after the user answers the pending choices.
 
 - [x] Implement Booking Protection, persistent service history, accurate receipts, customer support cases, Admin case handling, configurable eligibility, and role-scoped evidence/updates; the preview build passes, and tests or fake-account flows were not run per request.
 - [x] Check the reported `src/main.tsx(4,11)` diagnostic against the active source; the legacy entry file is absent, so no unrelated code was changed.

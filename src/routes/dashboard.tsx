@@ -12,7 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { verifyCheckoutSession } from "@/lib/payments.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package, Gift, ArrowRight, Heart, History } from "lucide-react";
+import { Calendar, IndianRupee, TrendingUp, Briefcase, Settings, LayoutDashboard, Bell, Inbox, ShieldAlert, Package, Gift, ArrowRight, Heart, History, MessageCircle } from "lucide-react";
 import { CustomerBookingCard, ProBookingCard, useBookingRealtime } from "@/components/BookingCards";
 import { AuthModal } from "@/components/AuthModal";
 import { BookingModal } from "@/components/BookingModal";
@@ -25,6 +25,8 @@ import { CustomerRetention } from "@/components/CustomerRetention";
 import { ServiceHistory } from "@/components/ServiceHistory";
 import { ProfessionalRetentionStats } from "@/components/ProfessionalRetentionStats";
 import { ProfessionalGrowthPanel } from "@/components/ProfessionalGrowthPanel";
+import { ProfessionalPresenceControls } from "@/components/ProfessionalPresenceControls";
+import { ConversationInbox } from "@/components/ConversationInbox";
 import { useFavoriteIds, useMyRepeatProfessionals, useToggleFavorite } from "@/lib/favorites";
 import type { Booking, ProfessionalSummary, RebookingDefaults } from "@/lib/types";
 
@@ -44,6 +46,7 @@ export const Route = createFileRoute("/dashboard")({
     ...(s.payment === "success" || s.payment === "cancel" ? { payment: s.payment } : {}),
     ...(s.type === "remaining" ? { type: s.type } : {}),
     ...(typeof s.bid === "string" ? { bid: s.bid } : {}),
+    ...(typeof s.tab === "string" && ["overview", "jobs", "history", "favorites", "messages", "incoming", "growth", "packages", "rewards", "notifications", "disputes", "earnings", "settings"].includes(s.tab) ? { tab: s.tab } : {}),
   }),
 });
 
@@ -51,6 +54,7 @@ type DashboardSearch = {
   payment?: "success" | "cancel";
   type?: "remaining";
   bid?: string;
+  tab?: string;
 };
 
 function Dashboard() {
@@ -96,6 +100,7 @@ function Dashboard() {
       { id: "jobs", label: "My Bookings", Icon: Briefcase },
       { id: "history", label: "Service History", Icon: History },
       { id: "favorites", label: "Favorites", Icon: Heart },
+      { id: "messages", label: "Messages", Icon: MessageCircle },
     ] as const;
     const proTab = { id: "incoming", label: "Incoming Jobs", Icon: Inbox } as const;
     const growthTab = { id: "growth", label: "Growth Program", Icon: TrendingUp } as const;
@@ -111,6 +116,10 @@ function Dashboard() {
   }, [isApprovedPro]);
 
   const [tab, setTab] = useState<string>("overview");
+
+  useEffect(() => {
+    if (search.tab) setTab(search.tab);
+  }, [search.tab]);
 
   const stats = useMemo(() => {
     const earnings = bookings.filter((b) => b.status === "completed").reduce((a, b) => a + Number(b.price), 0);
@@ -237,6 +246,7 @@ function Dashboard() {
           </aside>
 
           <div className="workspace-content">
+            {isApprovedPro && proRecord && <ProfessionalPresenceControls record={proRecord} userId={user.id} hidden={tab !== "overview"} />}
             {tab === "overview" && (
               <div className="space-y-6 animate-[fade-up_0.3s_ease-out]">
                 <div>
@@ -333,6 +343,7 @@ function Dashboard() {
               </div>
             )}
             {tab === "growth" && isApprovedPro && proRecord?.id && <ProfessionalGrowthPanel professionalId={proRecord.id} />}
+            {tab === "messages" && <ConversationInbox />}
             {tab === "rewards" && <RewardsWallet />}
             {tab === "favorites" && <CustomerRetention mode="all" />}
             {tab === "history" && <ServiceHistory />}

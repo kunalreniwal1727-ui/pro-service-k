@@ -55,6 +55,58 @@ export type Database = {
           },
         ]
       }
+      booking_location_snapshots: {
+        Row: {
+          accuracy_m: number | null
+          booking_id: string
+          created_at: string
+          customer_id: string
+          latitude: number
+          longitude: number
+          professional_id: string
+        }
+        Insert: {
+          accuracy_m?: number | null
+          booking_id: string
+          created_at?: string
+          customer_id: string
+          latitude: number
+          longitude: number
+          professional_id: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          booking_id?: string
+          created_at?: string
+          customer_id?: string
+          latitude?: number
+          longitude?: number
+          professional_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_location_snapshots_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_location_snapshots_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_location_snapshots_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_otps: {
         Row: {
           attempts: number
@@ -164,6 +216,7 @@ export type Database = {
           remaining_amount: number
           remaining_method: string | null
           remaining_paid_at: string | null
+          request_type: string
           reward_blocked: boolean
           reward_discount: number
           reward_option_id: string | null
@@ -200,6 +253,7 @@ export type Database = {
           remaining_amount?: number
           remaining_method?: string | null
           remaining_paid_at?: string | null
+          request_type?: string
           reward_blocked?: boolean
           reward_discount?: number
           reward_option_id?: string | null
@@ -236,6 +290,7 @@ export type Database = {
           remaining_amount?: number
           remaining_method?: string | null
           remaining_paid_at?: string | null
+          request_type?: string
           reward_blocked?: boolean
           reward_discount?: number
           reward_option_id?: string | null
@@ -294,6 +349,293 @@ export type Database = {
           reason?: string
         }
         Relationships: []
+      }
+      chat_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_report_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          report_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          report_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          report_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_report_audit_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "chat_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_reports: {
+        Row: {
+          admin_notes: string | null
+          category: string
+          conversation_id: string | null
+          created_at: string
+          details: string
+          id: string
+          message_id: string | null
+          reported_user_id: string
+          reporter_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          category: string
+          conversation_id?: string | null
+          created_at?: string
+          details: string
+          id?: string
+          message_id?: string | null
+          reported_user_id: string
+          reporter_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          category?: string
+          conversation_id?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+          message_id?: string | null
+          reported_user_id?: string
+          reporter_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_reports_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_reports_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_reports_reported_user_id_fkey"
+            columns: ["reported_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversation_participants: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          last_read_at: string | null
+          participant_role: string
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          last_read_at?: string | null
+          participant_role: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          last_read_at?: string | null
+          participant_role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_participants_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          created_by: string
+          customer_id: string
+          id: string
+          last_message_at: string
+          professional_id: string
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          created_by: string
+          customer_id: string
+          id?: string
+          last_message_at?: string
+          professional_id: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          created_by?: string
+          customer_id?: string
+          id?: string
+          last_message_at?: string
+          professional_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_saved_locations: {
+        Row: {
+          accuracy_m: number | null
+          address: string
+          city: string
+          created_at: string
+          id: string
+          is_default: boolean
+          label: string
+          latitude: number | null
+          longitude: number | null
+          user_id: string
+        }
+        Insert: {
+          accuracy_m?: number | null
+          address: string
+          city: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          latitude?: number | null
+          longitude?: number | null
+          user_id: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          address?: string
+          city?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          latitude?: number | null
+          longitude?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_saved_locations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dispute_timeline: {
         Row: {
@@ -430,27 +772,41 @@ export type Database = {
       }
       messages: {
         Row: {
+          attachment_path: string | null
           body: string
-          booking_id: string
+          booking_id: string | null
+          conversation_id: string
           created_at: string
           id: string
           sender_id: string
         }
         Insert: {
+          attachment_path?: string | null
           body: string
-          booking_id: string
+          booking_id?: string | null
+          conversation_id: string
           created_at?: string
           id?: string
           sender_id: string
         }
         Update: {
+          attachment_path?: string | null
           body?: string
-          booking_id?: string
+          booking_id?: string | null
+          conversation_id?: string
           created_at?: string
           id?: string
           sender_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -587,6 +943,54 @@ export type Database = {
         }
         Relationships: []
       }
+      professional_live_locations: {
+        Row: {
+          accuracy_m: number | null
+          discovery_bearing_radians: number
+          discovery_offset_m: number
+          latitude: number
+          longitude: number
+          professional_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accuracy_m?: number | null
+          discovery_bearing_radians?: number
+          discovery_offset_m?: number
+          latitude: number
+          longitude: number
+          professional_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          discovery_bearing_radians?: number
+          discovery_offset_m?: number
+          latitude?: number
+          longitude?: number
+          professional_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_live_locations_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_live_locations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professionals: {
         Row: {
           address: string | null
@@ -600,9 +1004,13 @@ export type Database = {
           id: string
           id_document_type: Database["public"]["Enums"]["id_doc_type"] | null
           id_document_url: string | null
+          is_online: boolean
+          location_sharing_enabled: boolean
           name: string
+          online_until: string | null
           phone: string | null
           photo_url: string | null
+          quick_service_enabled: boolean
           rate: number
           rating: number
           rejected_reason: string | null
@@ -626,9 +1034,13 @@ export type Database = {
           id?: string
           id_document_type?: Database["public"]["Enums"]["id_doc_type"] | null
           id_document_url?: string | null
+          is_online?: boolean
+          location_sharing_enabled?: boolean
           name: string
+          online_until?: string | null
           phone?: string | null
           photo_url?: string | null
+          quick_service_enabled?: boolean
           rate?: number
           rating?: number
           rejected_reason?: string | null
@@ -652,9 +1064,13 @@ export type Database = {
           id?: string
           id_document_type?: Database["public"]["Enums"]["id_doc_type"] | null
           id_document_url?: string | null
+          is_online?: boolean
+          location_sharing_enabled?: boolean
           name?: string
+          online_until?: string | null
           phone?: string | null
           photo_url?: string | null
+          quick_service_enabled?: boolean
           rate?: number
           rating?: number
           rejected_reason?: string | null
@@ -707,6 +1123,72 @@ export type Database = {
           phone?: string | null
           suspended?: boolean
           updated_at?: string
+        }
+        Relationships: []
+      }
+      quick_service_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          id: string
+          new_settings: Json
+          previous_settings: Json
+          reason: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          id?: string
+          new_settings: Json
+          previous_settings: Json
+          reason: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          id?: string
+          new_settings?: Json
+          previous_settings?: Json
+          reason?: string
+        }
+        Relationships: []
+      }
+      quick_service_settings: {
+        Row: {
+          eligible_categories: string[]
+          enabled: boolean
+          id: boolean
+          location_freshness_seconds: number
+          max_accuracy_m: number
+          max_distance_km: number
+          presence_freshness_seconds: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          eligible_categories?: string[]
+          enabled?: boolean
+          id?: boolean
+          location_freshness_seconds?: number
+          max_accuracy_m?: number
+          max_distance_km?: number
+          presence_freshness_seconds?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          eligible_categories?: string[]
+          enabled?: boolean
+          id?: boolean
+          location_freshness_seconds?: number
+          max_accuracy_m?: number
+          max_distance_km?: number
+          presence_freshness_seconds?: number
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -1235,6 +1717,21 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_get_chat_reports: {
+        Args: never
+        Returns: {
+          admin_notes: string
+          category: string
+          conversation_id: string
+          created_at: string
+          details: string
+          message_context: Json
+          report_id: string
+          reported_user_id: string
+          reporter_id: string
+          status: string
+        }[]
+      }
       admin_get_professionals_for_verification: {
         Args: { _status: string }
         Returns: {
@@ -1258,6 +1755,10 @@ export type Database = {
           working_radius_km: number
         }[]
       }
+      admin_manage_chat_report: {
+        Args: { _notes: string; _report_id: string; _status: string }
+        Returns: undefined
+      }
       admin_manage_support_case: {
         Args: {
           _case_id: string
@@ -1276,11 +1777,20 @@ export type Database = {
       }
       booking_protection_config: { Args: never; Returns: Json }
       business_growth_defaults: { Args: never; Returns: Json }
+      can_customer_view_live_professional_location: {
+        Args: { _customer_id: string; _professional_id: string }
+        Returns: boolean
+      }
       complete_admin_owner_setup: {
         Args: { _user_id: string }
         Returns: undefined
       }
+      create_or_get_conversation: {
+        Args: { _booking_id?: string; _professional_id?: string }
+        Returns: Json
+      }
       create_reward_booking: { Args: { _input: Json }; Returns: Json }
+      get_admin_quick_service_summary: { Args: never; Returns: Json }
       get_booking_customer_contacts: {
         Args: { _professional_id: string }
         Returns: {
@@ -1315,6 +1825,25 @@ export type Database = {
           window_ends_at: string
         }[]
       }
+      get_my_conversations: {
+        Args: never
+        Returns: {
+          booking_date: string
+          booking_id: string
+          booking_status: string
+          booking_time: string
+          category: string
+          conversation_id: string
+          counterpart_avatar_url: string
+          counterpart_id: string
+          counterpart_name: string
+          customer_id: string
+          last_message: string
+          last_message_at: string
+          professional_id: string
+          unread_count: number
+        }[]
+      }
       get_my_favorite_professionals: {
         Args: never
         Returns: {
@@ -1335,10 +1864,21 @@ export type Database = {
           verification_status: string
         }[]
       }
+      get_my_professional_booking_context_v2: {
+        Args: { _booking_ids: string[] }
+        Returns: {
+          booking_id: string
+          customer_avatar_url: string
+          customer_id: string
+          customer_name: string
+          is_repeat_booking: boolean
+        }[]
+      }
       get_my_professional_growth: {
         Args: { _from?: string; _to?: string }
         Returns: Json
       }
+      get_my_professional_presence: { Args: never; Returns: Json }
       get_my_professional_private_data: {
         Args: { _professional_id: string }
         Returns: Json
@@ -1371,6 +1911,34 @@ export type Database = {
         }[]
       }
       get_my_rewards: { Args: never; Returns: Json }
+      get_nearby_professionals: {
+        Args: {
+          _category?: string
+          _latitude: number
+          _longitude: number
+          _quick_only?: boolean
+          _radius_km?: number
+        }
+        Returns: {
+          approximate_distance_km: number
+          available: boolean
+          bio: string
+          category: string
+          city: string
+          experience: number
+          is_online: boolean
+          location_age_seconds: number
+          name: string
+          photo_url: string
+          professional_id: string
+          quick_service_enabled: boolean
+          rate: number
+          rating: number
+          reviews_count: number
+          skills: string[]
+          verification_status: string
+        }[]
+      }
       get_pro_booking_context: {
         Args: { _booking_ids: string[] }
         Returns: {
@@ -1386,6 +1954,7 @@ export type Database = {
         Args: { _professional_id: string }
         Returns: Json
       }
+      get_quick_service_settings: { Args: never; Returns: Json }
       get_review_authors: {
         Args: { _professional_id: string }
         Returns: {
@@ -1410,6 +1979,10 @@ export type Database = {
         Returns: boolean
       }
       is_platform_owner: { Args: { _user_id: string }; Returns: boolean }
+      location_distance_km: {
+        Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
+        Returns: number
+      }
       loyalty_consume: {
         Args: { _booking: string; _points: number; _user: string }
         Returns: undefined
@@ -1432,13 +2005,34 @@ export type Database = {
         Args: { _action: string; _input: Json }
         Returns: Json
       }
+      manage_quick_service_settings: { Args: { _input: Json }; Returns: Json }
+      mark_conversation_read: {
+        Args: { _conversation_id: string }
+        Returns: undefined
+      }
       mark_remaining_paid: {
         Args: { _booking_id: string; _method: string }
         Returns: undefined
       }
+      offset_discovery_location: {
+        Args: {
+          _bearing_radians: number
+          _distance_m: number
+          _latitude: number
+          _longitude: number
+        }
+        Returns: {
+          latitude: number
+          longitude: number
+        }[]
+      }
       professional_account_is_suspended: {
         Args: { _professional_id: string }
         Returns: boolean
+      }
+      refresh_my_professional_presence: {
+        Args: { _accuracy_m?: number; _latitude?: number; _longitude?: number }
+        Returns: Json
       }
       reject_verification_request: {
         Args: { _id: string; _reason: string }
@@ -1452,6 +2046,18 @@ export type Database = {
         Args: { _input: Json }
         Returns: Json
       }
+      set_chat_block: {
+        Args: { _blocked: boolean; _other_user_id: string }
+        Returns: undefined
+      }
+      set_my_professional_presence: {
+        Args: {
+          _location_sharing_enabled: boolean
+          _online: boolean
+          _quick_service_enabled: boolean
+        }
+        Returns: Json
+      }
       submit_booking_support_case: {
         Args: {
           _booking_id: string
@@ -1461,6 +2067,15 @@ export type Database = {
           _request_id: string
         }
         Returns: Json
+      }
+      submit_chat_report: {
+        Args: {
+          _category: string
+          _conversation_id: string
+          _details: string
+          _message_id?: string
+        }
+        Returns: string
       }
       verify_booking_otp: {
         Args: { _booking_id: string; _code: string }

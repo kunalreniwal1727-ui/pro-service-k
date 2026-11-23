@@ -24,7 +24,10 @@ export interface ProfessionalSummary {
   reviews_count: number;
   available: boolean;
   photo_url: string | null;
-  phone?: string | null;
+  is_online?: boolean;
+  quick_service_enabled?: boolean;
+  approximate_distance_km?: number;
+  location_age_seconds?: number;
   verification_status?: string;
   account_suspended?: boolean;
 }
@@ -104,9 +107,10 @@ export interface Booking {
   package_id?: string | null;
   duration_minutes?: number | null;
   reward_discount?: number;
+  request_type?: "standard" | "quick";
   created_at: string;
   professional?: Professional;
-  customer?: Pick<Profile, "id" | "name" | "avatar_url" | "phone">;
+  customer?: Pick<Profile, "id" | "name" | "avatar_url">;
   protection_eligible?: boolean;
   protection_window_ends_at?: string | null;
   is_repeat_booking?: boolean;
@@ -156,10 +160,52 @@ export interface Notification {
 
 export interface Message {
   id: string;
-  booking_id: string;
+  booking_id: string | null;
+  conversation_id: string;
   sender_id: string;
   body: string;
+  attachment_path: string | null;
   created_at: string;
+}
+
+export interface SavedLocation {
+  id: string;
+  label: string;
+  address: string;
+  city: string;
+  latitude: number | null;
+  longitude: number | null;
+  accuracy_m: number | null;
+  is_default: boolean;
+  created_at: string;
+}
+
+export interface ProfessionalPresence {
+  id: string;
+  verification_status: string;
+  name: string;
+  available: boolean;
+  is_online: boolean;
+  online_until: string | null;
+  quick_service_enabled: boolean;
+  location_sharing_enabled: boolean;
+}
+
+export interface ConversationPreview {
+  conversation_id: string;
+  booking_id: string | null;
+  professional_id: string;
+  customer_id: string;
+  counterpart_id: string;
+  counterpart_name: string;
+  counterpart_avatar_url: string | null;
+  category: string | null;
+  booking_status: string | null;
+  booking_date: string | null;
+  booking_time: string | null;
+  last_message: string | null;
+  last_message_at: string;
+  unread_count: number;
 }
 
 export interface BookingOtp {

@@ -1,0 +1,1 @@
+REVOKE ALL ON TABLE public.professional_live_locations FROM PUBLIC, anon;

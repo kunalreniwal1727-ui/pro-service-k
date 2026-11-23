@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, BriefcaseBusiness, Heart, MapPin, Repeat2, Star, UserRound } from "lucide-react";
+import { BadgeCheck, BriefcaseBusiness, Heart, MapPin, Repeat2, Star, UserRound, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthModal } from "@/components/AuthModal";
 import { BookingModal } from "@/components/BookingModal";
@@ -10,6 +10,7 @@ import { useFavoriteIds, useMyFavoriteProfessionals, useMyRepeatProfessionals, u
 import type { ProfessionalSummary, RebookingDefaults } from "@/lib/types";
 import { CATEGORIES } from "@/lib/types";
 import { toast } from "sonner";
+import { BookingChat } from "@/components/BookingChat";
 
 type CustomerRetentionProps = { mode: "all" | "recent" };
 type RetentionPro = ProfessionalSummary & { verification_status: string; account_suspended: boolean };
@@ -24,6 +25,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
   const [selectedPro, setSelectedPro] = useState<ProfessionalSummary | null>(null);
   const [bookingPro, setBookingPro] = useState<ProfessionalSummary | null>(null);
   const [bookingDefaults, setBookingDefaults] = useState<RebookingDefaults | null>(null);
+  const [chatPro, setChatPro] = useState<ProfessionalSummary | null>(null);
   const [pendingRebook, setPendingRebook] = useState<{ pro: ProfessionalSummary; defaults: RebookingDefaults | null } | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -89,6 +91,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
                     previous={previous?.lastBooking}
                     onToggleFavorite={() => toggleFavorite(pro.id, true)}
                     onView={() => setSelectedPro(pro)}
+                    onChat={() => setChatPro(pro)}
                     onBook={() => startBooking(pro)}
                     onBookAgain={previous ? () => startBooking(pro, previous.lastBooking) : undefined}
                   />
@@ -134,6 +137,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
                   previous={pro.lastBooking}
                   onToggleFavorite={() => toggleFavorite(pro.id, isFavorite)}
                   onView={() => setSelectedPro(pro)}
+                  onChat={() => setChatPro(pro)}
                   onBookAgain={() => startBooking(pro, pro.lastBooking)}
                 />
               );
@@ -146,6 +150,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
         pro={selectedPro}
         open={Boolean(selectedPro)}
         onOpenChange={(open) => !open && setSelectedPro(null)}
+        onChat={(pro) => setChatPro(pro)}
         onBook={(pro) => {
           if (pro.verification_status && typeof pro.account_suspended === "boolean") startBooking(pro as RetentionPro);
         }}
@@ -165,6 +170,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
         }}
         onLogin={requestRebookSignIn}
       />
+      {userId && chatPro && <BookingChat open onOpenChange={(open) => { if (!open) setChatPro(null); }} currentUserId={userId} professionalId={chatPro.id} title={`Chat with ${chatPro.name}`} />}
       <AuthModal
         open={authOpen}
         onOpenChange={setAuthOpen}
@@ -187,6 +193,7 @@ function RetentionCard({
   previous,
   onToggleFavorite,
   onView,
+  onChat,
   onBook,
   onBookAgain,
 }: {
@@ -196,6 +203,7 @@ function RetentionCard({
   previous?: RebookingDefaults;
   onToggleFavorite: () => void;
   onView: () => void;
+  onChat: () => void;
   onBook?: () => void;
   onBookAgain?: () => void;
 }) {
@@ -257,7 +265,8 @@ function RetentionCard({
         </span>
       </div>
       {previous && <p className="mt-2 text-[11px] text-muted-foreground">Last completed: {previous.date}</p>}
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <Button variant="outline" className="min-w-0" onClick={onChat}><MessageCircle className="h-4 w-4" />Chat</Button>
         <Button variant="outline" className="w-full min-w-0 sm:flex-1" onClick={onView}>View profile</Button>
         {onBook && <Button className="w-full min-w-0 sm:flex-1" disabled={!bookable} onClick={onBook}>Book now</Button>}
         {onBookAgain && <Button variant="secondary" className="w-full min-w-0 sm:flex-1" disabled={!bookable} onClick={onBookAgain}><Repeat2 className="h-4 w-4" />Book again</Button>}

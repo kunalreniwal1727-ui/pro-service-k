@@ -19,6 +19,14 @@ describe("marketplace privacy", () => {
     assert.equal(error?.code, "42501");
   });
 
+  test("guests cannot read precise professional live locations", async () => {
+    const { data, error } = await guest
+      .from("professional_live_locations")
+      .select("professional_id, latitude, longitude");
+    assert.equal(data, null);
+    assert.equal(error?.code, "42501");
+  });
+
   for (const bucket of ["avatars", "pros", "review-photos"]) {
     test(`guests cannot enumerate ${bucket} files`, async () => {
       const { data, error } = await guest.storage.from(bucket).list();

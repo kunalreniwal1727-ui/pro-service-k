@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  CheckCircle2, XCircle, Clock, MapPin, Phone, Navigation, PlayCircle,
+  CheckCircle2, XCircle, Clock, MapPin, Navigation, PlayCircle,
   Flag, IndianRupee, User, MessageSquare, Star, ShieldCheck, Loader2, KeyRound, Heart, Repeat2,
   AlertTriangle, CreditCard, Wallet,
 } from "lucide-react";
@@ -110,7 +110,6 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
   };
 
   const customerName = booking.customer?.name || "Customer";
-  const customerPhone = booking.customer?.phone;
   const bookingTotal = Number(booking.price);
   const nextStep = PRO_PROGRESSION.find((s) => s.from.includes(booking.status));
 
@@ -208,18 +207,14 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <nextStep.Icon className="w-4 h-4" />}
             {nextStep.label}
           </Button>
-          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingIconButtonClass} aria-label="Chat with customer" title="Chat with customer">
-            <MessageSquare className="w-4 h-4" />
-          </Button>
-          {customerPhone && (
-            <Button asChild variant="outline" className={bookingIconButtonClass}>
-              <a href={`tel:${customerPhone}`}>
-                <Phone className="w-4 h-4" />
-              </a>
-            </Button>
-          )}
         </div>
       )}
+
+      <div className={bookingActionGroupClass}>
+        <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingActionButtonClass}>
+          <MessageSquare className="w-4 h-4" /> Chat with customer
+        </Button>
+      </div>
 
       {meId && (
         <>
@@ -233,6 +228,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
             open={chatOpen}
             onOpenChange={setChatOpen}
             bookingId={booking.id}
+            counterpartId={booking.customer_id}
             currentUserId={meId}
             title={`Chat with ${customerName}`}
           />
@@ -363,6 +359,7 @@ export function CustomerBookingCard({
   const pro = booking.professional;
   const currentIndex = TIMELINE.indexOf(booking.status);
   const showOtp = ["accepted","confirmed","on_the_way","arriving","reached"].includes(booking.status);
+  const canTrackLocation = ["accepted", "confirmed", "on_the_way", "arriving", "reached", "started", "in_progress"].includes(booking.status);
 
   const { data: existingReview } = useQuery({
     queryKey: ["my-review", booking.id],
@@ -430,6 +427,8 @@ export function CustomerBookingCard({
       </div>
 
       <ProtectedBookingBanner booking={booking} />
+
+      {canTrackLocation && <LiveLocationShareStatus professionalId={booking.professional_id} bookingId={booking.id} />}
 
       {/* Live timeline */}
       {isActive && (
@@ -506,16 +505,9 @@ export function CustomerBookingCard({
 
       {/* Actions */}
       <div className={bookingActionGroupClass}>
-        {isActive && (
+        {(
           <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingActionButtonClass}>
             <MessageSquare className="w-4 h-4" /> Chat
-          </Button>
-        )}
-        {pro?.phone && isActive && (
-          <Button asChild variant="outline" className={bookingActionButtonClass}>
-            <a href={`tel:${pro.phone}`}>
-              <Phone className="w-4 h-4" /> Call
-            </a>
           </Button>
         )}
         {(booking.status === "pending" || booking.status === "accepted" || booking.status === "confirmed") && (
@@ -637,10 +629,52 @@ export function CustomerBookingCard({
           open={chatOpen}
           onOpenChange={setChatOpen}
           bookingId={booking.id}
+          counterpartId={pro?.user_id}
           currentUserId={meId}
           title={`Chat with ${pro?.name ?? "professional"}`}
         />
       )}
+    </div>
+  );
+}
+
+function LiveLocationShareStatus({ professionalId, bookingId }: { professionalId: string; bookingId: string }) {
+  const queryClient = useQueryClient();
+  const location = useQuery({
+    queryKey: ["booking-live-location-status", bookingId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("professional_live_locations")
+        .select("updated_at")
+        .eq("professional_id", professionalId)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.updated_at ?? null;
+    },
+    refetchInterval: 30000,
+  });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`booking-location-${bookingId}-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "professional_live_locations", filter: `professional_id=eq.${professionalId}` }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["booking-live-location-status", bookingId] });
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "professional_live_locations", filter: `professional_id=eq.${professionalId}` }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["booking-live-location-status", bookingId] });
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [bookingId, professionalId, queryClient]);
+
+  const updatedAt = location.data ? Date.parse(location.data) : null;
+  const ageSeconds = updatedAt === null ? null : Math.max(0, Math.floor((Date.now() - updatedAt) / 1000));
+  const lastShared = ageSeconds === null ? "" : ageSeconds < 60 ? `Updated ${ageSeconds} sec ago` : `Updated about ${Math.floor(ageSeconds / 60)} min ago`;
+
+  return (
+    <div role="status" aria-live="polite" className="flex items-start gap-2 border-y border-border py-3 text-xs">
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+      <p className="min-w-0">{location.isLoading ? "Checking live location sharing…" : location.isError ? "Live location sharing status couldn’t be checked." : ageSeconds === null ? "The professional isn’t currently sharing a live location." : `Live location sharing is on. ${lastShared}.`}</p>
     </div>
   );
 }

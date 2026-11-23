@@ -74,7 +74,7 @@ function AdminDashboard() {
         <h1 className="text-2xl font-bold tracking-normal">Platform overview</h1>
         <p className="text-sm text-muted-foreground mt-1">Live data from your marketplace.</p>
         </div>
-        <Button asChild variant="outline"><Link to="/admin/growth">Business Growth <Activity className="h-4 w-4" /></Link></Button>
+        <Button asChild variant="outline"><Link to="/admin/growth">Growth & Operations <Activity className="h-4 w-4" /></Link></Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

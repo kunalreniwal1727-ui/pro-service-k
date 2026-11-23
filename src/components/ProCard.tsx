@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
-import { Star, MapPin, Heart, UserRound, BadgeCheck, BriefcaseBusiness } from "lucide-react";
+import { Star, MapPin, Heart, UserRound, BadgeCheck, BriefcaseBusiness, MessageCircle, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function ProCard({ pro, onBook, onView, isFav, isFavBusy = false, onToggleFav }: { pro: ProfessionalSummary; onBook: () => void; onView?: () => void; isFav: boolean; isFavBusy?: boolean; onToggleFav: () => void }) {
+export function ProCard({ pro, onBook, onChat, onView, isFav, isFavBusy = false, onToggleFav, quickRequest = false }: { pro: ProfessionalSummary; onBook: () => void; onChat?: () => void; onView?: () => void; isFav: boolean; isFavBusy?: boolean; onToggleFav: () => void; quickRequest?: boolean }) {
   const category = CATEGORIES.find((c) => c.id === pro.category);
   const verified = (!pro.verification_status || pro.verification_status === "approved") && !pro.account_suspended;
   const bookable = pro.available && verified;
@@ -16,7 +16,8 @@ export function ProCard({ pro, onBook, onView, isFav, isFavBusy = false, onToggl
       <Button variant="ghost" size="icon" className="h-8 w-8 p-0 text-muted-foreground transition-transform active:scale-95" aria-label={isFav ? `Remove ${pro.name} from Favorites` : `Save ${pro.name} to Favorites`} aria-pressed={isFav} disabled={isFavBusy} onClick={onToggleFav}><Heart className={isFav ? "fill-destructive text-destructive" : ""} /></Button>
     </div>
     <div className="mt-3 grid gap-1.5 text-[11px] text-muted-foreground"><span className="flex items-center gap-1.5"><BriefcaseBusiness className="h-3 w-3 shrink-0" />{pro.experience}+ years experience</span><span className="flex min-w-0 items-center gap-1.5"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{pro.city || "Location not added"}</span></span></div>
-    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-border pt-3"><p className="min-w-0 text-lg font-bold">₹{pro.rate}<span className="text-xs font-normal text-muted-foreground">/hr</span></p><Button onClick={onBook} disabled={!bookable} className="h-8 px-3 text-xs">{bookable ? "Book Now" : "Unavailable"}</Button></div>
+    {typeof pro.approximate_distance_km === "number" && <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-semibold"><span className="border border-success/30 bg-success/10 px-2 py-1 text-success">Online · {pro.approximate_distance_km < 1 ? "under 1 km" : `about ${Math.round(pro.approximate_distance_km)} km`} away</span>{pro.quick_service_enabled && <span className="flex items-center gap-1 border border-primary/20 bg-sage px-2 py-1 text-primary"><Zap className="h-3 w-3" />Quick Service</span>}</div>}
+    <div className="mt-auto pt-4"><div className="flex items-center justify-between gap-3 border-t border-border pt-3"><p className="min-w-0 text-lg font-bold">₹{pro.rate}<span className="text-xs font-normal text-muted-foreground">/hr</span></p><div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold"><span className="text-success">{bookable ? "Verified" : "Unavailable"}</span></div></div><div className="mt-2 grid grid-cols-2 gap-2">{onChat && <Button variant="outline" onClick={onChat} className="h-9 min-w-0 px-2 text-xs"><MessageCircle className="h-3.5 w-3.5" />Chat</Button>}<Button onClick={onBook} disabled={!bookable} className="h-9 min-w-0 px-2 text-xs">{bookable ? quickRequest ? "Quick request" : "Book Now" : "Unavailable"}</Button></div></div>
   </article>;
 }
 export function ProCardSkeleton() { return <div className="h-52 animate-pulse rounded-lg border border-border bg-card p-4"><div className="flex gap-3"><div className="h-20 w-16 rounded-lg bg-muted" /><div className="flex-1 space-y-2 pt-2"><div className="h-3 w-3/4 rounded bg-muted" /><div className="h-3 w-1/2 rounded bg-muted" /></div></div><div className="mt-4 h-3 w-3/4 rounded bg-muted" /><div className="mt-6 h-8 rounded bg-muted" /></div>; }

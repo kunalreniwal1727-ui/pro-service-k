@@ -2,13 +2,15 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
 import { ReviewsList } from "./ReviewsList";
-import { MapPin, Star, ShieldCheck, Calendar, Heart } from "lucide-react";
+import { MapPin, Star, ShieldCheck, Calendar, Heart, MessageCircle, Zap } from "lucide-react";
 
 export function ProDetailModal({
   pro,
   open,
   onOpenChange,
   onBook,
+  onChat,
+  onQuickBook,
   isFavorite = false,
   favoriteBusy = false,
   onToggleFavorite,
@@ -17,6 +19,8 @@ export function ProDetailModal({
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onBook: (pro: ProfessionalSummary) => void;
+  onChat?: (pro: ProfessionalSummary) => void;
+  onQuickBook?: (pro: ProfessionalSummary) => void;
   isFavorite?: boolean;
   favoriteBusy?: boolean;
   onToggleFavorite?: () => void;
@@ -24,6 +28,7 @@ export function ProDetailModal({
   if (!pro) return null;
   const cat = CATEGORIES.find((c) => c.id === pro.category);
   const canBook = pro.available && (!pro.verification_status || pro.verification_status === "approved") && !pro.account_suspended;
+  const canQuickBook = canBook && pro.is_online === true && pro.quick_service_enabled === true && typeof pro.approximate_distance_km === "number";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -111,19 +116,20 @@ export function ProDetailModal({
             <div className="h-24" />
           </div>
 
-          <div className="sticky bottom-0 left-0 right-0 bg-card/95 backdrop-blur-xl border-t border-border p-4 flex gap-2">
+          <div className="sticky bottom-0 left-0 right-0 grid grid-cols-[auto_minmax(0,1fr)] gap-2 border-t border-border bg-card/95 p-4 backdrop-blur-xl sm:flex">
             {onToggleFavorite && <Button variant="outline" size="icon" className="h-12 w-12 shrink-0" aria-label={isFavorite ? `Remove ${pro.name} from Favorites` : `Save ${pro.name} to Favorites`} aria-pressed={isFavorite} disabled={favoriteBusy} onClick={onToggleFavorite}><Heart className={isFavorite ? "fill-destructive text-destructive" : ""} /></Button>}
-            <Button
-              onClick={() => {
-                onOpenChange(false);
-                onBook(pro);
-              }}
-              disabled={!canBook}
-              className="flex-1 h-12 rounded-lg bg-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
-            >
-              <Calendar className="w-4 h-4" />
-              {canBook ? "Book this professional" : "Currently unavailable"}
-            </Button>
+            <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-1">
+              {onChat && <Button variant="outline" onClick={() => { onOpenChange(false); onChat(pro); }} className="h-12 min-w-0 px-2 text-xs sm:flex-1"><MessageCircle className="h-4 w-4" />Chat</Button>}
+              {canQuickBook && onQuickBook && <Button variant="outline" onClick={() => { onOpenChange(false); onQuickBook(pro); }} className="h-12 min-w-0 px-2 text-xs sm:flex-1"><Zap className="h-4 w-4" />Quick request</Button>}
+              <Button
+                onClick={() => { onOpenChange(false); onBook(pro); }}
+                disabled={!canBook}
+                className="h-12 min-w-0 px-2 text-xs sm:flex-1"
+              >
+                <Calendar className="h-4 w-4" />
+                {canBook ? "Book" : "Unavailable"}
+              </Button>
+            </div>
           </div>
         </div>
       </DialogContent>
