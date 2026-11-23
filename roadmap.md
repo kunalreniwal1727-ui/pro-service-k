@@ -4,8 +4,10 @@
 - [x] Implement real nearby discovery, consent-based foreground location sharing, Quick Service, saved customer addresses, live-sharing status on accepted bookings, and private realtime pre-booking/booking chat with reports, blocks, and owner review; existing booking and reward calculations remain intact.
 - [x] Keep precise GPS limited to assigned active bookings; protect public discovery with a private randomized offset, rounded distance bands, and no anonymous access to live-location rows.
 - [x] Verify the public services page with real listings at a phone width, confirm no horizontal overflow or page errors, and pass the read-only guest privacy suite without creating users or bookings.
-- [ ] Implement the selected OpenStreetMap view and address search for authorized active bookings; keep location access scoped and do not promise road-time ETAs.
-- [ ] Check the reported `src/pages/Index.tsx(22,19)` diagnostic against the active source and avoid unrelated changes if that legacy file is absent.
+- [x] Add the selected OpenStreetMap view to active customer/professional booking cards using only booking-authorized coordinates; retain manual addresses and make no road-time ETA claims.
+- [x] Check the reported `src/pages/Index.tsx(22,19)` diagnostic; that legacy file is absent, so no unrelated source was changed.
+- [ ] Verify the live marker and tiles with an existing signed-in active booking — no preview sign-in or active booking was available, and no test data was created.
+- [ ] Choose an address-lookup provider if address suggestions are wanted; manual and saved address entry remain available meanwhile.
 - [ ] Apply the selected chat-send limit and unanswered Quick Service timeout after the user answers the pending choices.
 
 - [x] Implement Booking Protection, persistent service history, accurate receipts, customer support cases, Admin case handling, configurable eligibility, and role-scoped evidence/updates; the preview build passes, and tests or fake-account flows were not run per request.

@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -218,6 +219,10 @@
   }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .scrollbar-hide { scrollbar-width: none; }
+}
+
+.booking-location-map .leaflet-tile {
+  max-width: none;
 }
 
 /* Shared layout grammar: unframed sections, compact tools, clear data hierarchy. */

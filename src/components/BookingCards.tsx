@@ -17,6 +17,7 @@ import {
   PAYMENT_STATUS_LABELS,
 } from "@/lib/types";
 import { BookingChat } from "./BookingChat";
+import { BookingLocationMap } from "./BookingLocationMap";
 import { CustomerOtpCard, ProOtpModal } from "./BookingOtp";
 import { ReviewModal } from "./ReviewModal";
 import { ReportModal } from "./ReportModal";
@@ -174,6 +175,9 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
           </div>
         )}
       </div>
+      {ACTIVE_BOOKING_STATUSES.includes(booking.status) && (
+        <BookingLocationMap bookingId={booking.id} professionalId={booking.professional_id} viewer="professional" />
+      )}
 
       {/* Action buttons */}
       {booking.status === "pending" && (
@@ -428,7 +432,12 @@ export function CustomerBookingCard({
 
       <ProtectedBookingBanner booking={booking} />
 
-      {canTrackLocation && <LiveLocationShareStatus professionalId={booking.professional_id} bookingId={booking.id} />}
+      {canTrackLocation && (
+        <>
+          <LiveLocationShareStatus professionalId={booking.professional_id} bookingId={booking.id} />
+          <BookingLocationMap bookingId={booking.id} professionalId={booking.professional_id} viewer="customer" />
+        </>
+      )}
 
       {/* Live timeline */}
       {isActive && (
