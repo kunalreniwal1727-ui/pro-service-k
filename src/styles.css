@@ -144,8 +144,11 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
+    font-weight: 500;
+    line-height: 1.4;
   }
-  h1, h2, h3, h4 { letter-spacing: 0; font-weight: 700; }
+  h1, h2, h3, h4 { letter-spacing: 0; font-weight: 700; line-height: 1.2; }
+  strong, b { font-weight: 700; }
   /* prevent any descendant from forcing horizontal scroll on mobile */
   #app, main { max-width: 100%; }
   img, video, canvas, svg { max-width: 100%; height: auto; }
