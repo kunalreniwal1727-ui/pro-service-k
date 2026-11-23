@@ -1,6 +1,7 @@
 # Roadmap
 
 - [ ] Implement Booking Protection, persistent service history, accurate receipts, customer support cases, Admin case handling, configurable eligibility, and role-scoped evidence/updates from the uploaded feature brief.
+- [ ] Check the reported `src/pages/Index.tsx(13,20)` diagnostic against the active source and fix only if reproducible.
 
 - [x] Add owner-scoped persistent professional favorites and verified favorite-state controls across discovery, profiles, and completed booking history.
 - [x] Add real repeat-booking history, safe prefilled rebooking with current price/rewards, and customer dashboard views.
