@@ -90,8 +90,8 @@ export function AuthModal({
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Welcome to ProService 🎉");
-    onOpenChange(false);
     onSuccess?.();
+    onOpenChange(false);
     reset();
   };
 
@@ -116,8 +116,8 @@ export function AuthModal({
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Welcome back!");
-    onOpenChange(false);
     onSuccess?.();
+    onOpenChange(false);
     reset();
   };
 

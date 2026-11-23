@@ -312,6 +312,7 @@ export function CustomerBookingCard({
   favoriteLoading = false,
   canBookAgain = false,
   bookAgainLoading = false,
+  bookAgainStatus,
   onToggleFavorite,
   onBookAgain,
 }: {
@@ -322,6 +323,7 @@ export function CustomerBookingCard({
   favoriteLoading?: boolean;
   canBookAgain?: boolean;
   bookAgainLoading?: boolean;
+  bookAgainStatus?: string;
   onToggleFavorite?: () => void;
   onBookAgain?: () => void;
 }) {
@@ -540,9 +542,12 @@ export function CustomerBookingCard({
           </Button>
         )}
         {booking.status === "completed" && !bookAgainLoading && !canBookAgain && (
-          <Button asChild variant="outline" className={bookingActionButtonClass}>
-            <Link to="/services" search={{ cat: booking.category }}>View similar professionals</Link>
-          </Button>
+          <div className="w-full min-w-0 space-y-2">
+            <p className="text-xs text-muted-foreground">{bookAgainStatus ?? "This professional is currently unavailable."}</p>
+            <Button asChild variant="outline" className={bookingActionButtonClass}>
+              <Link to="/services" search={{ cat: booking.category }}>View similar professionals</Link>
+            </Button>
+          </div>
         )}
         {booking.status === "completed" && booking.payment_status !== "fully_paid" && Number(booking.remaining_amount) > 0 && (
           <PayRemainingButton booking={booking} />

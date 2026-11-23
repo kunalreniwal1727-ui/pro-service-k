@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
@@ -37,13 +37,15 @@ export const Route = createFileRoute("/services")({
 function Services() {
   const search = Route.useSearch();
   const { user } = useAuth();
-  const { data: pros = [], isLoading } = useProfessionalsQuery();
+  const { data: pros = [], isLoading, isError: professionalsError, refetch: refetchProfessionals } = useProfessionalsQuery();
   const favoriteIds = useFavoriteIds(user?.id);
   const favoriteMutation = useToggleFavorite(user?.id);
   const [booking, setBooking] = useState<ProfessionalSummary | null>(null);
   const [detail, setDetail] = useState<ProfessionalSummary | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPro, setPendingPro] = useState<ProfessionalSummary | null>(null);
+  const [pendingFavoriteId, setPendingFavoriteId] = useState<string | null>(null);
+  const [favoriteToSave, setFavoriteToSave] = useState<string | null>(null);
 
   const requestBook = (p: ProfessionalSummary) => {
     if (!user) {
@@ -57,8 +59,13 @@ function Services() {
 
   const requestFav = (id: string) => {
     if (!user) {
+      setPendingFavoriteId(id);
       setAuthOpen(true);
       toast.message("Sign in to save favorites");
+      return;
+    }
+    if (favoriteIds.isError) {
+      toast.error("Could not load saved professionals. Please try again.");
       return;
     }
     if (favoriteIds.isLoading) return;
@@ -70,6 +77,12 @@ function Services() {
   const [city, setCity] = useState(search.city ?? "");
   const [available, setAvailable] = useState(false);
   const [sort, setSort] = useState<"rating" | "price-low" | "price-high">("rating");
+
+  useEffect(() => {
+    if (!user?.id || !favoriteToSave) return;
+    favoriteMutation.mutate({ professionalId: favoriteToSave, shouldFavorite: true });
+    setFavoriteToSave(null);
+  }, [favoriteMutation.mutate, favoriteToSave, user?.id]);
 
   const filtered = useMemo(() => {
     let list = [...pros];
@@ -96,7 +109,7 @@ function Services() {
   return (
     <>
       <section className="page-container pb-12">
-        <div className="page-heading"><p className="mb-2 text-xs font-bold text-primary">HOME SERVICES</p><h1>Find your next helping hand.</h1><p>{isLoading ? "Loading professionals…" : `${filtered.length} professional${filtered.length !== 1 ? "s" : ""} found`}</p></div>
+        <div className="page-heading"><p className="mb-2 text-xs font-bold text-primary">HOME SERVICES</p><h1>Find your next helping hand.</h1><p>{professionalsError ? "Professionals couldn’t be loaded." : isLoading ? "Loading professionals…" : `${filtered.length} professional${filtered.length !== 1 ? "s" : ""} found`}</p></div>
         <div className="grid gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
           <aside className="min-w-0 lg:border-r lg:border-border lg:pr-6">
             <div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 text-sm font-bold"><SlidersHorizontal className="h-4 w-4 text-primary" />Filters</h2><Button variant="link" className="h-auto p-0 text-xs" onClick={() => { setQ(""); setCat(undefined); setCity(""); setAvailable(false); setSort("rating"); }}>Reset</Button></div>
@@ -110,7 +123,12 @@ function Services() {
           </aside>
           <div className="min-w-0">
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {isLoading ? (
+          {professionalsError ? (
+            <div className="col-span-full flex flex-wrap items-center justify-between gap-3 border-y border-border py-6">
+              <p className="text-sm text-muted-foreground">Try loading the professional list again.</p>
+              <Button variant="outline" onClick={() => { void refetchProfessionals(); }}>Try again</Button>
+            </div>
+          ) : isLoading ? (
             Array.from({ length: 6 }).map((_, i) => <ProCardSkeleton key={i} />)
           ) : filtered.length === 0 ? (
             <EmptyPros />
@@ -132,12 +150,20 @@ function Services() {
         </div>
       </section>
 
-      <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
+      <BookingModal
+        pro={booking}
+        open={!!booking}
+        onOpenChange={(v) => !v && setBooking(null)}
+        onLogin={() => { if (booking) setPendingPro(booking); setAuthOpen(true); }}
+      />
       <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} isFavorite={Boolean(detail && favoriteIds.data?.includes(detail.id))} favoriteBusy={Boolean(user && (favoriteIds.isLoading || favoriteMutation.isPending))} onToggleFavorite={() => detail && requestFav(detail.id)} />
       <AuthModal
         open={authOpen}
-        onOpenChange={(v) => { setAuthOpen(v); if (!v) setPendingPro(null); }}
-        onSuccess={() => { if (pendingPro) { setBooking(pendingPro); setPendingPro(null); } }}
+        onOpenChange={(v) => { setAuthOpen(v); if (!v) { setPendingPro(null); setPendingFavoriteId(null); } }}
+        onSuccess={() => {
+          if (pendingPro) { setBooking(pendingPro); setPendingPro(null); }
+          if (pendingFavoriteId) setFavoriteToSave(pendingFavoriteId);
+        }}
       />
     </>
   );

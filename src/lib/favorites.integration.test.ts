@@ -32,6 +32,7 @@ let outsider: SupabaseClient<Database>;
 let customerId = "";
 let proUserId = "";
 let professionalId = "";
+let packageId = "";
 let customerCredentials = { email: "", password: "" };
 
 async function updateStatus(id: string, status: Database["public"]["Enums"]["booking_status"]) {
@@ -103,16 +104,31 @@ describe("real Favorites and repeat booking access", { concurrency: false }, () 
     assert.equal(error, null);
     assert.ok(pro);
     professionalId = pro.id;
+    const { data: servicePackage, error: packageError } = await admin.from("service_packages").insert({
+      professional_id: professionalId,
+      tier: "basic",
+      name: "Favorites verification package",
+      price: 650,
+      duration_minutes: 60,
+      description: "Temporary verification fixture",
+      includes: [],
+      addons: [],
+      is_active: true,
+    }).select("id").single();
+    assert.equal(packageError, null);
+    assert.ok(servicePackage);
+    packageId = servicePackage.id;
   });
 
   after(async () => {
     if (process.env["KEEP_FAVORITE_TEST_FIXTURES"] === "1") {
       await mkdir("/tmp/browser/favorites", { recursive: true });
       await writeFile("/tmp/browser/favorites/credentials.json", JSON.stringify({ ...customerCredentials, userId: customerId }), { mode: 0o600 });
-      await writeFile("/tmp/browser/favorites/fixture-ids.json", JSON.stringify({ userIds: createdUsers, professionalId, bookingIds }), { mode: 0o600 });
+      await writeFile("/tmp/browser/favorites/fixture-ids.json", JSON.stringify({ userIds: createdUsers, professionalId, packageId, bookingIds }), { mode: 0o600 });
       return;
     }
     for (const id of bookingIds) await admin.from("bookings").delete().eq("id", id);
+    if (packageId) await admin.from("service_packages").delete().eq("id", packageId);
     if (professionalId) await admin.from("professionals").delete().eq("id", professionalId);
     for (const id of createdUsers) {
       const { data: transactions } = await admin.from("reward_transactions").select("id").eq("user_id", id);
@@ -148,6 +164,16 @@ describe("real Favorites and repeat booking access", { concurrency: false }, () 
     assert.equal(stillSaved?.length, 1);
   });
 
+  it("keeps a saved favorite after signing out and back in", async () => {
+    const { error: signOutError } = await customer.auth.signOut();
+    assert.equal(signOutError, null);
+    const { error: signInError } = await customer.auth.signInWithPassword(customerCredentials);
+    assert.equal(signInError, null);
+    const { data, error } = await customer.rpc("get_my_favorite_professionals");
+    assert.equal(error, null);
+    assert.ok(data?.some((row) => row.professional_id === professionalId));
+  });
+
   it("does not let guests read or create Favorites", async () => {
     const read = await guest.from("favorites").select("professional_id");
     assert.equal(read.error, null);
@@ -163,6 +189,40 @@ describe("real Favorites and repeat booking access", { concurrency: false }, () 
     assert.equal(data?.find((row) => row.professional_id === professionalId)?.verification_status, "rejected");
     assert.equal(data?.find((row) => row.professional_id === professionalId)?.available, false);
     await admin.from("professionals").update({ verification_status: "approved", available: true }).eq("id", professionalId);
+  });
+
+  it("hides suspended professionals and packages from public discovery but keeps saved status visible", async () => {
+    const { error: suspendError } = await admin.from("profiles").update({ suspended: true }).eq("id", proUserId);
+    assert.equal(suspendError, null);
+    try {
+      const { data: publicPro, error: publicError } = await guest.from("professionals").select("id").eq("id", professionalId);
+      assert.equal(publicError, null);
+      assert.deepEqual(publicPro, []);
+      const { data: publicPackages, error: publicPackagesError } = await guest.from("service_packages").select("id").eq("id", packageId);
+      assert.equal(publicPackagesError, null);
+      assert.deepEqual(publicPackages, []);
+      const { data: favoriteRows, error: favoritesError } = await customer.rpc("get_my_favorite_professionals");
+      assert.equal(favoritesError, null);
+      assert.equal(favoriteRows?.find((row) => row.professional_id === professionalId)?.account_suspended, true);
+    } finally {
+      const { error } = await admin.from("profiles").update({ suspended: false }).eq("id", proUserId);
+      assert.equal(error, null);
+    }
+  });
+
+  it("rejects a new booking when the professional’s account is suspended", async () => {
+    const { error: suspendError } = await admin.from("profiles").update({ suspended: true }).eq("id", proUserId);
+    assert.equal(suspendError, null);
+    try {
+      const { error } = await customer.rpc("create_reward_booking", { _input: {
+        request_id: randomUUID(), professional_id: professionalId, date: "2030-01-01", time: "10:00",
+        address: "Test address", duration_minutes: 60,
+      } });
+      assert.match(error?.message ?? "", /available verified professional/i);
+    } finally {
+      const { error } = await admin.from("profiles").update({ suspended: false }).eq("id", proUserId);
+      assert.equal(error, null);
+    }
   });
 
   it("returns only the latest completed service and current professional pricing for rebooking", async () => {

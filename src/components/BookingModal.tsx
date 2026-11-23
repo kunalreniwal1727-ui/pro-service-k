@@ -40,7 +40,7 @@ export function BookingModal({
   const [hours, setHours] = useState(Math.min(8, Math.max(1, Math.ceil((initialBooking?.durationMinutes ?? 120) / 60))));
   const [pkg, setPkg] = useState<ServicePackage | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const { data: packages = [] } = usePackages(pro?.id);
+  const { data: packages = [], isLoading: packagesLoading, isError: packagesError, refetch: refetchPackages } = usePackages(pro?.id);
   const [rewardId, setRewardId] = useState("");
   const requestId = useRef<string | null>(null);
   const qc = useQueryClient();
@@ -69,12 +69,22 @@ export function BookingModal({
   const option = rewards?.config.options.find(o => o.id === rewardId);
   const chosenReward = option && rewards?.config.enabled && !rewards.account.suspended && rewards.account.debt_points === 0 && rewardIsAvailable(option, rewards.account.balance, totalCost) ? option : null;
   const discount = chosenReward?.discount ?? 0;
+  const previousPackageUnavailable = Boolean(
+    initialBooking?.packageId &&
+    !packagesLoading &&
+    !packagesError &&
+    !packages.some((servicePackage) => servicePackage.id === initialBooking.packageId),
+  );
 
   const confirm = async () => {
     if (!user) {
       toast.error("Please sign in to book");
-      onOpenChange(false);
       onLogin();
+      onOpenChange(false);
+      return;
+    }
+    if (initialBooking?.packageId && packagesError) {
+      toast.error("Could not verify whether your previous package is still available. Try again.");
       return;
     }
     if (!address.trim()) return toast.error("Please enter your address");
@@ -123,6 +133,21 @@ export function BookingModal({
         </div>
 
         <div className="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+          {packagesError && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
+              <p className="text-sm text-muted-foreground">
+                {initialBooking?.packageId
+                  ? "Your previous package couldn’t be checked."
+                  : "Service packages couldn’t be loaded; hourly booking is available."}
+              </p>
+              <Button type="button" variant="outline" onClick={() => { void refetchPackages(); }}>Try again</Button>
+            </div>
+          )}
+          {previousPackageUnavailable && (
+            <p className="border-y border-border py-3 text-sm text-muted-foreground">
+              Your previous package is no longer offered. Choose another package or book hourly.
+            </p>
+          )}
           {packages.length > 0 && (
             <div>
               <Label className="text-xs">Choose a package</Label>
@@ -211,7 +236,7 @@ export function BookingModal({
         <div className="p-6 pt-0">
           <Button
             onClick={confirm}
-            disabled={submitting}
+            disabled={submitting || Boolean(initialBooking?.packageId && packagesError)}
             className="w-full h-12 rounded-lg bg-primary text-primary-foreground shadow-soft hover:shadow-float transition-all"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}

@@ -1127,6 +1127,10 @@ export type Database = {
         Args: { _booking_id: string; _method: string }
         Returns: undefined
       }
+      professional_account_is_suspended: {
+        Args: { _professional_id: string }
+        Returns: boolean
+      }
       reject_verification_request: {
         Args: { _id: string; _reason: string }
         Returns: Json

@@ -20,10 +20,11 @@ export function usePackages(professionalId: string | undefined) {
     queryKey: ["packages", professionalId],
     enabled: !!professionalId,
     queryFn: async () => {
+      if (!professionalId) return [];
       const { data, error } = await supabase
         .from("service_packages")
         .select("*")
-        .eq("professional_id", professionalId!)
+        .eq("professional_id", professionalId)
         .order("price", { ascending: true });
       if (error) throw error;
       return (data ?? []) as ServicePackage[];

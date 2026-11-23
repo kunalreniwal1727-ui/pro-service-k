@@ -4,4 +4,4 @@
 - Render the public footer only in the root shell to prevent duplicate footers on content pages.
 - Keep private profiles owner/admin-only; use narrowly scoped database functions for public reviewer identity and assigned booking contacts so browsing cannot expose email, phone, or address data.
 - Execute rewards calculations, ledger changes, expiry, and booking discounts atomically in database functions/triggers; clients submit only booking inputs and reward-option IDs so balances and prices cannot be forged.
-- Keep customer favorites in owner-scoped database rows; expose professional retention statistics only as authorization-checked aggregates, never favorite identities or customer lists.
+- Keep customer favorites in owner-scoped rows; expose retention only as owner-checked aggregates, filter suspended professionals through a narrow definer helper, and validate booking eligibility server-side.

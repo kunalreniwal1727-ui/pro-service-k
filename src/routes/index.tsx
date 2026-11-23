@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Search, ShieldCheck, Zap, ArrowRight, CalendarCheck, MessageCircle, UserRoundCheck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
@@ -31,17 +31,25 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { user } = useAuth();
-  const { data: pros = [], isLoading } = useProfessionalsQuery();
+  const { data: pros = [], isLoading, isError: professionalsError, refetch: refetchProfessionals } = useProfessionalsQuery();
   const favoriteIds = useFavoriteIds(user?.id);
   const favoriteMutation = useToggleFavorite(user?.id);
   const [booking, setBooking] = useState<ProfessionalSummary | null>(null);
   const [detail, setDetail] = useState<ProfessionalSummary | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPro, setPendingPro] = useState<ProfessionalSummary | null>(null);
+  const [pendingFavoriteId, setPendingFavoriteId] = useState<string | null>(null);
+  const [favoriteToSave, setFavoriteToSave] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [city, setCity] = useState("");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user?.id || !favoriteToSave) return;
+    favoriteMutation.mutate({ professionalId: favoriteToSave, shouldFavorite: true });
+    setFavoriteToSave(null);
+  }, [favoriteMutation.mutate, favoriteToSave, user?.id]);
 
   const requestBook = (p: ProfessionalSummary) => {
     if (!user) {
@@ -55,8 +63,13 @@ function Home() {
 
   const requestFav = (id: string) => {
     if (!user) {
+      setPendingFavoriteId(id);
       setAuthOpen(true);
       toast.message("Sign in to save favorites");
+      return;
+    }
+    if (favoriteIds.isError) {
+      toast.error("Could not load saved professionals. Please try again.");
       return;
     }
     if (favoriteIds.isLoading) return;
@@ -103,7 +116,12 @@ function Home() {
           </Link>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {isLoading ? (
+          {professionalsError ? (
+            <div className="col-span-full flex flex-wrap items-center justify-between gap-3 border-y border-border py-6">
+              <p className="text-sm text-muted-foreground">Professionals couldn’t be loaded.</p>
+              <Button variant="outline" onClick={() => { void refetchProfessionals(); }}>Try again</Button>
+            </div>
+          ) : isLoading ? (
             Array.from({ length: 3 }).map((_, i) => <ProCardSkeleton key={i} />)
           ) : top.length === 0 ? (
             <EmptyPros />
@@ -132,12 +150,20 @@ function Home() {
         <div className="grid gap-4 sm:grid-cols-2">{["Identity verification", "Verified service reviews", "OTP at service start", "Booking-specific reports"].map((t) => <div key={t} className="flex items-center gap-3 border-b border-border py-4 text-sm font-semibold"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" />{t}</div>)}<Button asChild variant="link" className="justify-start px-0"><Link to="/trust">Our approach to safety <ArrowRight /></Link></Button></div>
       </section>
 
-      <BookingModal pro={booking} open={!!booking} onOpenChange={(v) => !v && setBooking(null)} onLogin={() => setAuthOpen(true)} />
+      <BookingModal
+        pro={booking}
+        open={!!booking}
+        onOpenChange={(v) => !v && setBooking(null)}
+        onLogin={() => { if (booking) setPendingPro(booking); setAuthOpen(true); }}
+      />
       <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} isFavorite={Boolean(detail && favoriteIds.data?.includes(detail.id))} favoriteBusy={Boolean(user && (favoriteIds.isLoading || favoriteMutation.isPending))} onToggleFavorite={() => detail && requestFav(detail.id)} />
       <AuthModal
         open={authOpen}
-        onOpenChange={(v) => { setAuthOpen(v); if (!v) setPendingPro(null); }}
-        onSuccess={() => { if (pendingPro) { setBooking(pendingPro); setPendingPro(null); } }}
+        onOpenChange={(v) => { setAuthOpen(v); if (!v) { setPendingPro(null); setPendingFavoriteId(null); } }}
+        onSuccess={() => {
+          if (pendingPro) { setBooking(pendingPro); setPendingPro(null); }
+          if (pendingFavoriteId) setFavoriteToSave(pendingFavoriteId);
+        }}
       />
     </>
   );

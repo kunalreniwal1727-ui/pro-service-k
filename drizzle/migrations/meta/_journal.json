@@ -43,6 +43,13 @@
       "when": 1795450447985,
       "tag": "0005_customer_favorites_and_rebooking",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795452163838,
+      "tag": "0006_enforce_suspended_professional_visibility",
+      "breakpoints": true
     }
   ]
 }

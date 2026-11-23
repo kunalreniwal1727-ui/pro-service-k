@@ -4,6 +4,7 @@
 - [x] Add real repeat-booking history, safe prefilled rebooking with current price/rewards, and customer dashboard views.
 - [x] Add privacy-safe professional retention aggregates; verify favorite ownership, duplicate prevention, history rebooking, and mobile layout.
 - [x] Confirm the reported `src/lib/utils.ts` click-handler error is not present in the active utility file.
+- [x] Sweep Favorites and repeat-booking entry points, error states, database visibility, and retention-stat paths; guest sign-in resumes favorites, suspended professionals are hidden/blocked, Book Again restores current details and price, and 37 live checks plus both discovery flows pass.
 
 - [x] Add persistent, transaction-safe rewards earning, redemption, cancellation restoration, expiry, and fraud safeguards.
 - [x] Integrate customer rewards into dashboard and booking price breakdown without advance payments.

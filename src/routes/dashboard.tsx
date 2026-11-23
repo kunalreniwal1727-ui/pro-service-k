@@ -53,12 +53,13 @@ type DashboardSearch = {
 
 function Dashboard() {
   const { user, profile } = useAuth();
-  const { data: bookings = [], isLoading } = useMyBookingsQuery(user?.id);
+  const { data: bookings = [], isLoading, isError: bookingsError, refetch: refetchBookings } = useMyBookingsQuery(user?.id);
   const { data: favoriteIds = [], isLoading: favoriteLoading } = useFavoriteIds(user?.id);
   const favoriteMutation = useToggleFavorite(user?.id);
   const { data: repeatPros = [], isLoading: repeatLoading } = useMyRepeatProfessionals(user?.id);
   const repeatProById = useMemo(() => new Map(repeatPros.map((pro) => [pro.id, pro])), [repeatPros]);
   const [rebooking, setRebooking] = useState<{ professional: ProfessionalSummary; defaults: RebookingDefaults } | null>(null);
+  const [pendingRebook, setPendingRebook] = useState<{ professional: ProfessionalSummary; defaults: RebookingDefaults } | null>(null);
   const [rebookAuthOpen, setRebookAuthOpen] = useState(false);
   const { data: notifs = [] } = useNotificationsQuery(user?.id);
   const { data: proRecord } = useMyProRecord(user?.id);
@@ -166,11 +167,25 @@ function Dashboard() {
       favoriteLoading,
       canBookAgain: Boolean(professional && professional.verification_status === "approved" && professional.available && !professional.account_suspended),
       bookAgainLoading: repeatLoading,
+      bookAgainStatus: !professional
+        ? "This professional’s profile is no longer available."
+        : professional.account_suspended
+          ? "This professional’s account is suspended."
+          : professional.verification_status === "rejected"
+            ? "This professional’s verification was rejected."
+            : professional.verification_status !== "approved"
+              ? "This professional’s verification is pending."
+              : "This professional is currently unavailable.",
       onToggleFavorite: professional
         ? () => favoriteMutation.mutate({ professionalId: booking.professional_id, shouldFavorite: !isFavorite })
         : undefined,
       onBookAgain: () => openRebooking(booking),
     };
+  };
+
+  const requestRebookSignIn = () => {
+    if (rebooking) setPendingRebook(rebooking);
+    setRebookAuthOpen(true);
   };
 
   return (
@@ -259,13 +274,19 @@ function Dashboard() {
                       <div className={`w-9 h-9 grid place-items-center rounded-lg ${s.bg} ${s.tone}`}>
                         <s.Icon className="w-4 h-4" />
                       </div>
-                      <p className="mt-3 break-words text-xl font-extrabold">{s.value}</p>
+                      <p className="mt-3 break-words text-xl font-extrabold">{bookingsError ? "—" : s.value}</p>
                       <p className="text-xs text-muted-foreground">{s.label}</p>
                     </div>
                   ))}
                 </div>
 
-                {bookings.length > 0 && (
+                {bookingsError && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-5">
+                    <p className="text-sm text-muted-foreground">Recent bookings couldn’t be loaded.</p>
+                    <Button variant="outline" onClick={() => { void refetchBookings(); }}>Try again</Button>
+                  </div>
+                )}
+                {!bookingsError && bookings.length > 0 && (
                   <div>
                     <h2 className="text-lg font-bold mb-3">Recent bookings</h2>
                     <div className="space-y-3">
@@ -316,6 +337,11 @@ function Dashboard() {
                 {isLoading ? (
                   <div className="space-y-3">
                     {[1, 2, 3].map((i) => <div key={i} className="h-48 rounded-lg bg-muted animate-pulse" />)}
+                  </div>
+                ) : bookingsError ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-5">
+                    <p className="text-sm text-muted-foreground">Your booking history couldn’t be loaded.</p>
+                    <Button variant="outline" onClick={() => { void refetchBookings(); }}>Try again</Button>
                   </div>
                 ) : bookings.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
@@ -404,9 +430,18 @@ function Dashboard() {
         open={Boolean(rebooking)}
         initialBooking={rebooking?.defaults ?? null}
         onOpenChange={(open) => { if (!open) setRebooking(null); }}
-        onLogin={() => setRebookAuthOpen(true)}
+        onLogin={requestRebookSignIn}
       />
-      <AuthModal open={rebookAuthOpen} onOpenChange={setRebookAuthOpen} />
+      <AuthModal
+        open={rebookAuthOpen}
+        onOpenChange={setRebookAuthOpen}
+        onSuccess={() => {
+          if (pendingRebook) {
+            setRebooking(pendingRebook);
+            setPendingRebook(null);
+          }
+        }}
+      />
     </>
   );
 }

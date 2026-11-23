@@ -17,13 +17,14 @@ type RetentionPro = ProfessionalSummary & { verification_status: string; account
 export function CustomerRetention({ mode }: CustomerRetentionProps) {
   const { user } = useAuth();
   const userId = user?.id;
-  const { data: favoriteIds = [], isLoading: favoriteIdsLoading } = useFavoriteIds(userId);
-  const { data: favorites = [], isLoading: favoritesLoading } = useMyFavoriteProfessionals(userId, mode === "all");
-  const { data: repeatPros = [], isLoading: repeatLoading } = useMyRepeatProfessionals(userId);
+  const { data: favoriteIds = [], isLoading: favoriteIdsLoading, isError: favoriteIdsError, refetch: refetchFavoriteIds } = useFavoriteIds(userId);
+  const { data: favorites = [], isLoading: favoritesLoading, isError: favoritesError, refetch: refetchFavorites } = useMyFavoriteProfessionals(userId, mode === "all");
+  const { data: repeatPros = [], isLoading: repeatLoading, isError: repeatError, refetch: refetchRepeat } = useMyRepeatProfessionals(userId);
   const favoriteMutation = useToggleFavorite(userId);
   const [selectedPro, setSelectedPro] = useState<ProfessionalSummary | null>(null);
   const [bookingPro, setBookingPro] = useState<ProfessionalSummary | null>(null);
   const [bookingDefaults, setBookingDefaults] = useState<RebookingDefaults | null>(null);
+  const [pendingRebook, setPendingRebook] = useState<{ pro: ProfessionalSummary; defaults: RebookingDefaults | null } | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
 
   const repeatByPro = useMemo(() => new Map(repeatPros.map((pro) => [pro.id, pro])), [repeatPros]);
@@ -45,9 +46,14 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
   const toggleFavorite = (professionalId: string, isFavorite: boolean) => {
     favoriteMutation.mutate({ professionalId, shouldFavorite: !isFavorite });
   };
+  const requestRebookSignIn = () => {
+    if (bookingPro) setPendingRebook({ pro: bookingPro, defaults: bookingDefaults });
+    setAuthOpen(true);
+  };
 
   return (
     <div className="space-y-8">
+      {favoriteIdsError && <RetentionError message="Favorite status couldn’t be loaded." onRetry={() => { void refetchFavoriteIds(); }} />}
       {mode === "all" && (
         <section>
           <div className="mb-4 flex items-end justify-between gap-3">
@@ -59,7 +65,9 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
               <Link to="/services">Find a professional</Link>
             </Button>
           </div>
-          {favoritesLoading ? (
+          {favoritesError ? (
+            <RetentionError message="Your saved professionals couldn’t be loaded." onRetry={() => { void refetchFavorites(); }} />
+          ) : favoritesLoading ? (
             <RetentionSkeleton />
           ) : favorites.length === 0 ? (
             <div className="border-y border-border py-10 text-center">
@@ -77,7 +85,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
                     key={pro.id}
                     pro={pro}
                     isFavorite
-                    favoriteBusy={favoriteMutation.isPending || favoriteIdsLoading}
+                    favoriteBusy={favoriteMutation.isPending || favoriteIdsLoading || favoriteIdsError}
                     previous={previous?.lastBooking}
                     onToggleFavorite={() => toggleFavorite(pro.id, true)}
                     onView={() => setSelectedPro(pro)}
@@ -105,7 +113,9 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
             </>
           )}
         </div>
-        {repeatLoading ? (
+        {repeatError ? (
+          <RetentionError message="Your completed-service history couldn’t be loaded." onRetry={() => { void refetchRepeat(); }} />
+        ) : repeatLoading ? (
           <RetentionSkeleton />
         ) : repeatPros.length === 0 ? (
           <div className="border-y border-border py-8 text-sm text-muted-foreground">
@@ -120,7 +130,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
                   key={pro.lastBooking.bookingId}
                   pro={pro}
                   isFavorite={isFavorite}
-                  favoriteBusy={favoriteMutation.isPending || favoriteIdsLoading}
+                  favoriteBusy={favoriteMutation.isPending || favoriteIdsLoading || favoriteIdsError}
                   previous={pro.lastBooking}
                   onToggleFavorite={() => toggleFavorite(pro.id, isFavorite)}
                   onView={() => setSelectedPro(pro)}
@@ -140,7 +150,7 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
           if (pro.verification_status && typeof pro.account_suspended === "boolean") startBooking(pro as RetentionPro);
         }}
         isFavorite={Boolean(selectedPro && favoriteIds.includes(selectedPro.id))}
-        favoriteBusy={favoriteMutation.isPending || favoriteIdsLoading}
+        favoriteBusy={favoriteMutation.isPending || favoriteIdsLoading || favoriteIdsError}
         onToggleFavorite={() => selectedPro && toggleFavorite(selectedPro.id, favoriteIds.includes(selectedPro.id))}
       />
       <BookingModal
@@ -153,9 +163,19 @@ export function CustomerRetention({ mode }: CustomerRetentionProps) {
             setBookingDefaults(null);
           }
         }}
-        onLogin={() => setAuthOpen(true)}
+        onLogin={requestRebookSignIn}
       />
-      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
+      <AuthModal
+        open={authOpen}
+        onOpenChange={setAuthOpen}
+        onSuccess={() => {
+          if (pendingRebook) {
+            setBookingPro(pendingRebook.pro);
+            setBookingDefaults(pendingRebook.defaults);
+            setPendingRebook(null);
+          }
+        }}
+      />
     </div>
   );
 }
@@ -255,4 +275,13 @@ function RetentionSkeleton() {
   return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Loading professionals">
     {[0, 1, 2].map((item) => <div key={item} className="h-56 animate-pulse border border-border bg-muted" />)}
   </div>;
+}
+
+function RetentionError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-5">
+      <p className="text-sm text-muted-foreground">{message}</p>
+      <Button variant="outline" onClick={onRetry}>Try again</Button>
+    </div>
+  );
 }
