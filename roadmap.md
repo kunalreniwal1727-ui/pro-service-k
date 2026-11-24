@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Enable Google sign-in in the existing account dialog and import missing Google name/photo into the private profile without replacing edits; five profile tests pass, desktop/phone screens fit, and the managed OAuth handoff is verified.
+- [ ] Verify Google account authorization and persisted profile end-to-end — requires the user's Google authorization; no Google credentials, new test accounts, or role changes were used.
+- [x] Check the reported `src/lib/utils.ts(2,4)` diagnostic; the current utility uses the valid `twMerge(clsx(inputs))` call and has no two-argument call.
+
 - [x] Restrict full reward configuration reads to the authorized owner and preserve audited writes; live grants/RLS inspection and five read-only security checks confirm the customer-settings allowlist and blocked guest access, without UI changes or account creation.
 - [x] Check the reported `src/App.tsx` selectedId diagnostic: that file is absent; selectedId is a package selection value, not a JSX component.
 

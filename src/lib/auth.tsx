@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 import type { Profile } from "./types";
+import { googleProfileDefaults } from "./google-profile";
 
 export type ProStatus = "none" | "pending" | "approved" | "rejected" | "resubmit";
 
@@ -37,7 +38,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
       const roleList = ((roles as { role: string }[] | null) ?? []).map((r) => r.role);
 
-      setProfile((prof as Profile | null) ?? null);
+      let accountProfile = (prof as Profile | null) ?? null;
+      if (accountProfile) {
+        const defaults = googleProfileDefaults(user, accountProfile);
+        if (Object.keys(defaults).length > 0) {
+          let update = supabase.from("profiles").update(defaults).eq("id", user.id).eq("name", accountProfile.name);
+          update = accountProfile.avatar_url ? update.eq("avatar_url", accountProfile.avatar_url) : update.is("avatar_url", null);
+          const { data: updated, error } = await update.select("*").maybeSingle();
+          if (!error && updated) accountProfile = updated as Profile;
+        }
+      }
+      setProfile(accountProfile);
       setIsAdmin(roleList.includes("super_admin"));
       const p = pro && typeof pro === "object" && !Array.isArray(pro) ? pro : null;
       const status = p && typeof p["verification_status"] === "string" ? p["verification_status"] : "none";

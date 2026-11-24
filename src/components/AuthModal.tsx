@@ -14,6 +14,8 @@ import { Eye, EyeOff, Sparkles, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { lovable } from "@/integrations/lovable";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 
 type Mode = "login" | "signup" | "otp" | "forgot";
 
@@ -44,6 +46,8 @@ export function AuthModal({
   const [emailError, setEmailError] = useState("");
   const [sendingEmail, setSendingEmail] = useState(false);
   const emailRequestPending = useRef(false);
+  const googleRequestPending = useRef(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const showEmailError = (error: unknown) => {
     const message = error instanceof Error ? error.message : "Unable to send verification email. Please try again.";
@@ -166,6 +170,34 @@ export function AuthModal({
     reset();
   };
 
+  const handleGoogleLogin = async () => {
+    if (googleRequestPending.current || loading) return;
+    googleRequestPending.current = true;
+    setGoogleLoading(true);
+    setEmailError("");
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (!data.user) throw new Error("Google sign-in could not be completed. Please try again.");
+      toast.success("Welcome to ProService!");
+      onSuccess?.();
+      onOpenChange(false);
+      reset();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to sign in with Google. Please try again.";
+      setEmailError(message);
+      toast.error(message);
+    } finally {
+      googleRequestPending.current = false;
+      setGoogleLoading(false);
+    }
+  };
+
   const handleAdminPasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsedEmail = emailSchema.safeParse(email);
@@ -224,6 +256,13 @@ export function AuthModal({
         </div>
 
         <div className="p-7">
+          {(mode === "login" || mode === "signup") && !adminOnly && (
+            <div className="mb-4">
+              <GoogleSignInButton disabled={loading || googleLoading} onClick={() => { void handleGoogleLogin(); }} />
+              {googleLoading && <p role="status" className="mt-2 text-center text-xs text-muted-foreground">Connecting to Google…</p>}
+              <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+            </div>
+          )}
           {emailError && (
             <p role="alert" className="mb-4 text-sm text-destructive break-words">{emailError}</p>
           )}
@@ -344,7 +383,7 @@ export function AuthModal({
 
               <Button
                 type="submit"
-                disabled={loading}
+                disabled={loading || googleLoading}
                 className="w-full h-11 rounded-lg bg-primary text-primary-foreground hover:opacity-95 shadow-soft"
               >
                 {loading ? "Please wait…" : mode === "login" ? "Sign in" : "Send verification code"}
@@ -365,6 +404,7 @@ export function AuthModal({
               {mode === "login" ? "New here?" : "Already have an account?"}{" "}
               <Button variant="ghost"
                 className="text-primary font-medium"
+                disabled={loading || googleLoading}
                 onClick={() => setMode(mode === "login" ? "signup" : "login")}
               >
                 {mode === "login" ? "Create account" : "Sign in"}
