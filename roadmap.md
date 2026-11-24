@@ -51,3 +51,4 @@
 - [x] Confirm the latest `src/main.tsx` and `src/pages/NotFound.tsx` diagnostics reference absent files; the active route is `src/routes/index.tsx` and the current TypeScript check passes.
 - [x] Verify the newly reported src/pages/Index.tsx theme prop error is not present in the active TanStack route source.
 - [x] Correct only the homepage hero photo crop responsively; preserve the current text, layout, colors, navigation, and all other sections.
+- [ ] Improve mobile usability across the shared shell, discovery, booking, dashboard, and Admin layouts; preserve existing workflows and verify at phone and tablet widths.
