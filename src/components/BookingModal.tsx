@@ -181,7 +181,7 @@ export function BookingModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg rounded-lg p-0 overflow-hidden">
+      <DialogContent className="flex max-h-[90dvh] flex-col overflow-hidden rounded-lg p-0 sm:max-w-lg">
         {submittedBookingId ? (
           <div className="space-y-5 p-6">
             <DialogHeader>
@@ -202,7 +202,7 @@ export function BookingModal({
           </div>
         ) : (
           <>
-        <div className="p-6 bg-sage border-b border-border">
+        <div className="shrink-0 border-b border-border bg-sage p-6">
           <DialogHeader>
               <DialogTitle className="text-xl">{requestType === "quick" ? "Quick Service request" : "Book a service"}</DialogTitle>
           </DialogHeader>
@@ -223,7 +223,7 @@ export function BookingModal({
           </div>
         </div>
 
-        <div className="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
           {requestType === "quick" && <p className="border-y border-primary/20 bg-sage px-3 py-2 text-xs text-primary">This sends an immediate request to an eligible professional. It is not an arrival-time promise.</p>}
           {packagesError && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
@@ -339,7 +339,7 @@ export function BookingModal({
           </div>
         </div>
 
-        <div className="p-6 pt-0">
+        <div className="shrink-0 p-6 pt-0">
           <Button
             onClick={confirm}
             disabled={submitting || Boolean(initialBooking?.packageId && packagesError)}

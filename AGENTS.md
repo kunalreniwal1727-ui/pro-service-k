@@ -9,3 +9,4 @@
 - Keep location capture opt-in and foreground-only, with precise visibility and Quick Service eligibility enforced by database policies and functions; public discovery uses private randomized offsets and rounded distances to resist triangulation, while precise coordinates remain scoped to accepted bookings. Keep chat participant-scoped and reusable across pre-booking and booking conversations.
 - Use OpenStreetMap raster tiles with visible contributor attribution for booking maps; load Leaflet only in browser effects because the user selected this provider and the library is browser-only.
 - Keep Quick Service settings and chat moderation inside the existing owner-protected growth page so operational controls reuse the Admin shell instead of adding a parallel route.
+- Keep mobile navigation clearance and responsive owner-table layouts in shared shells so device-specific spacing and data presentation are not duplicated across pages.

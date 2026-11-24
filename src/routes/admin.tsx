@@ -205,8 +205,8 @@ function AdminLayout() {
             Secure session active
           </div>
         </header>
-        <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-x-hidden min-w-0">
-          <nav aria-label="Admin pages" className="mb-5 flex flex-wrap gap-2 md:hidden">{NAV.map(item => <Button key={item.to} asChild variant="outline" size="sm"><Link to={item.to}><item.icon className="h-4 w-4" />{item.label}</Link></Button>)}</nav>
+        <main className="admin-content min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 md:p-8">
+          <nav aria-label="Admin pages" className="mb-5 flex max-w-full flex-nowrap gap-2 overflow-x-auto pb-2 scrollbar-hide md:hidden">{NAV.map(item => <Button key={item.to} asChild variant="outline" size="sm" className="shrink-0"><Link to={item.to}><item.icon className="h-4 w-4" />{item.label}</Link></Button>)}</nav>
           <Outlet />
         </main>
       </div>

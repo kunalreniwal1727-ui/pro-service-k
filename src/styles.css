@@ -226,6 +226,7 @@
 }
 
 /* Shared layout grammar: unframed sections, compact tools, clear data hierarchy. */
+.mobile-nav-clearance { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
 .page-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
 .page-heading { padding-block: 40px 28px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
 .page-heading h1 { font-size: 32px; line-height: 1.2; }
@@ -270,6 +271,9 @@
   .admin-content tr { border-bottom: 1px solid var(--border); padding: 12px; }
   .admin-content td { display: grid; grid-template-columns: minmax(70px, .4fr) minmax(0, 1fr); gap: 10px; padding: 6px; text-align: left; max-width: 100%; white-space: normal; }
   .admin-content td::before { content: attr(data-label); color: var(--muted-foreground); font-size: 11px; font-weight: 600; }
+}
+@media (min-width: 768px) {
+  .mobile-nav-clearance { padding-bottom: 0; }
 }
 @media (max-width: 639px) {
   .booking-action-group { flex-direction: column !important; align-items: stretch !important; }
