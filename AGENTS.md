@@ -1,4 +1,4 @@
-- Admin identity is based on the protected `user_roles` table, not a hardcoded email; owner bootstrap must require verified identity and persist a one-time completion state so the old account cannot reclaim access.
+- Admin identity is based on the protected `user_roles` table, not a hardcoded email; owner bootstrap must require verified identity and persist a one-time completion state so the old account cannot reclaim access. Owner-only database actions must use the authenticated context after checking `super_admin`, because service-role calls do not carry the user's `auth.uid()`.
 - Keep the homepage promotional carousel in a focused component, using existing Embla primitives and CDN asset pointers, so slide behavior and image delivery stay isolated.
 - Use shared Brand, ServiceCategories, and semantic layout classes for public and account shells so the reference-driven redesign remains consistent without changing workflow handlers.
 - Render the public footer only in the root shell to prevent duplicate footers on content pages.

@@ -24,8 +24,7 @@ export const adminCleanPlatformData = createServerFn({ method: "POST" })
       throw new Error("Forbidden: only the platform owner can clean data");
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: result, error } = await supabaseAdmin.rpc("admin_clean_platform_data", {
+    const { data: result, error } = await context.supabase.rpc("admin_clean_platform_data", {
       _delete_users: data.delete_users,
       _delete_professionals: data.delete_professionals,
       _delete_bookings: data.delete_bookings,

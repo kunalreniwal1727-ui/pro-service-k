@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Fix owner-only platform cleanup: preserve the verified super-admin identity through the protected database call, reject missing identities, and confirm no alternate cleanup caller exists.
 - [x] Keep booking maps beneath chat and verification dialogs by isolating Leaflet's internal stacking layers.
 - [x] Enable Google sign-in in the existing account dialog and import missing Google name/photo into the private profile without replacing edits; five profile tests pass, desktop/phone screens fit, and the managed OAuth handoff is verified.
 - [ ] Verify Google account authorization and persisted profile end-to-end — requires the user's Google authorization; no Google credentials, new test accounts, or role changes were used.
