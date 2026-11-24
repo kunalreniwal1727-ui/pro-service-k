@@ -100,7 +100,7 @@ export function AuthModal({
       if (!data.user || data.user.identities?.length === 0) {
         toast.info("Request accepted. If your account needs verification, check your inbox and spam folder; otherwise sign in.");
       } else {
-        toast.success("Verification code sent. Please check your inbox and spam folder.");
+        toast.info("Verification requested. Check your inbox and spam folder; email delivery may take a few minutes.");
       }
     } catch (error) {
       showEmailError(error);
@@ -139,7 +139,7 @@ export function AuthModal({
       });
       if (error) throw error;
       setSecondsLeft(60);
-      toast.success("Verification code sent. Please check your inbox and spam folder.");
+      toast.info("Verification requested. If this account still needs verification, check your inbox and spam folder.");
     } catch (error) {
       showEmailError(error);
     } finally {
@@ -218,7 +218,7 @@ export function AuthModal({
                   ? adminOnly ? "Sign in to the owner portal" : "Sign in to continue"
                   : mode === "signup"
                     ? "Create your account in seconds"
-                    : `Enter the 6-digit code sent to ${email}`}
+                    : `Check ${email} for your verification code`}
             </DialogDescription>
           </DialogHeader>
         </div>

@@ -3,9 +3,10 @@
 - [x] Restrict full reward configuration reads to the authorized owner and preserve audited writes; live grants/RLS inspection and five read-only security checks confirm the customer-settings allowlist and blocked guest access, without UI changes or account creation.
 - [x] Check the reported `src/App.tsx` selectedId diagnostic: that file is absent; selectedId is a package selection value, not a JSX component.
 
-- [x] Investigate signup OTP delivery: email auth is enabled, published redirects are allowed, and live logs identify recipient delivery suppression rather than a missing SMTP setup; retain the default managed auth sender.
+- [x] Recheck signup OTP delivery: email signup is enabled and confirmation remains required; website configuration matches the checked backend, but available recent logs contain no signup/resend attempts, so the current delivery failure cannot yet be attributed to suppression or a sender issue.
 - [x] Harden signup/resend error handling, normalize the verification address, prevent concurrent sends, and preserve the existing successful-send cooldown.
-- [ ] Confirm verification email arrival and OTP completion with the user's real deliverable inbox — provider acceptance cannot prove inbox delivery, and no accounts were created.
+- [x] Remove signup/resend messages that claim confirmed delivery when only the request was accepted; preserve existing authentication and verification requirements.
+- [ ] Diagnose the missing signup OTP and confirm email arrival/verification — waiting for the exact signup address or a fresh signup attempt with corresponding logs; no accounts, emails, or sender domains were created.
 
 - [x] Check the reported `src/lib/utils.ts(3,14)` diagnostic against the active helper; it only exports `cn` and does not contain a React component requiring `children`.
 - [x] Implement real nearby discovery, consent-based foreground location sharing, Quick Service, saved customer addresses, live-sharing status on accepted bookings, and private realtime pre-booking/booking chat with reports, blocks, and owner review; existing booking and reward calculations remain intact.
