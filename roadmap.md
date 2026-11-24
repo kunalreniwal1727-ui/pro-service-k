@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Keep booking maps beneath chat and verification dialogs by isolating Leaflet's internal stacking layers.
 - [x] Enable Google sign-in in the existing account dialog and import missing Google name/photo into the private profile without replacing edits; five profile tests pass, desktop/phone screens fit, and the managed OAuth handoff is verified.
 - [ ] Verify Google account authorization and persisted profile end-to-end — requires the user's Google authorization; no Google credentials, new test accounts, or role changes were used.
 - [x] Check the reported `src/lib/utils.ts(2,4)` diagnostic; the current utility uses the valid `twMerge(clsx(inputs))` call and has no two-argument call.

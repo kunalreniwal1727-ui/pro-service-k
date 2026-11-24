@@ -241,6 +241,10 @@
 .booking-location-map .leaflet-tile {
   max-width: none;
 }
+.booking-location-map {
+  isolation: isolate;
+  z-index: 0;
+}
 
 /* Shared layout grammar: unframed sections, compact tools, clear data hierarchy. */
 .mobile-nav-clearance { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
