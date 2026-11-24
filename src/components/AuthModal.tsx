@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Dialog,
@@ -41,6 +41,15 @@ export function AuthModal({
   const [loading, setLoading] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [remember, setRemember] = useState(true);
+  const [emailError, setEmailError] = useState("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const emailRequestPending = useRef(false);
+
+  const showEmailError = (error: unknown) => {
+    const message = error instanceof Error ? error.message : "Unable to send verification email. Please try again.";
+    setEmailError(message);
+    toast.error(message);
+  };
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -50,6 +59,7 @@ export function AuthModal({
 
   const reset = () => {
     setName(""); setEmail(""); setPw(""); setOtp("");
+    setEmailError("");
     setMode("login"); setLoading(false);
   };
 
@@ -62,20 +72,42 @@ export function AuthModal({
     if (!em.success) return toast.error(em.error.issues[0].message);
     if (!p.success) return toast.error(p.error.issues[0].message);
 
+    if (emailRequestPending.current) return;
+    emailRequestPending.current = true;
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email: em.data,
-      password: p.data,
-      options: {
-        emailRedirectTo: `${window.location.origin}/`,
-        data: { name: n.data },
-      },
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    setMode("otp");
-    setSecondsLeft(60);
-    toast.success("Verification code sent — check your email");
+    setEmailError("");
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: em.data,
+        password: p.data,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: { name: n.data },
+        },
+      });
+      if (error) throw error;
+      setEmail(em.data);
+      if (data.session) {
+        onSuccess?.();
+        onOpenChange(false);
+        reset();
+        return;
+      }
+      setMode("otp");
+      setSecondsLeft(60);
+      // Auth deliberately masks existing accounts. An accepted request is not
+      // evidence that another email was sent for an already verified account.
+      if (!data.user || data.user.identities?.length === 0) {
+        toast.info("Request accepted. If your account needs verification, check your inbox and spam folder; otherwise sign in.");
+      } else {
+        toast.success("Verification code sent. Please check your inbox and spam folder.");
+      }
+    } catch (error) {
+      showEmailError(error);
+    } finally {
+      emailRequestPending.current = false;
+      setLoading(false);
+    }
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
@@ -96,11 +128,24 @@ export function AuthModal({
   };
 
   const handleResend = async () => {
-    if (secondsLeft > 0) return;
-    const { error } = await supabase.auth.resend({ type: "signup", email });
-    if (error) return toast.error(error.message);
-    setSecondsLeft(60);
-    toast.success("New code sent");
+    if (secondsLeft > 0 || emailRequestPending.current || loading) return;
+    emailRequestPending.current = true;
+    setSendingEmail(true);
+    setEmailError("");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup", email: email.trim(),
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      setSecondsLeft(60);
+      toast.success("Verification code sent. Please check your inbox and spam folder.");
+    } catch (error) {
+      showEmailError(error);
+    } finally {
+      emailRequestPending.current = false;
+      setSendingEmail(false);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -179,6 +224,9 @@ export function AuthModal({
         </div>
 
         <div className="p-7">
+          {emailError && (
+            <p role="alert" className="mb-4 text-sm text-destructive break-words">{emailError}</p>
+          )}
           {mode === "forgot" ? (
             <form onSubmit={handleAdminPasswordReset} className="space-y-4">
               <p className="text-sm text-muted-foreground text-center">
@@ -212,7 +260,7 @@ export function AuthModal({
               />
               <Button
                 type="submit"
-                disabled={loading || otp.length !== 6}
+                disabled={loading || sendingEmail || otp.length !== 6}
                 className="w-full h-11 rounded-lg bg-primary text-primary-foreground"
               >
                 {loading ? "Verifying…" : "Verify & continue"}
@@ -221,8 +269,8 @@ export function AuthModal({
                 {secondsLeft > 0 ? (
                   <>Resend code in <span className="font-semibold text-foreground">{secondsLeft}s</span></>
                 ) : (
-                  <Button variant="ghost" type="button" onClick={handleResend} className="text-primary font-medium">
-                    Resend code
+                  <Button variant="ghost" type="button" disabled={sendingEmail || loading} onClick={handleResend} className="text-primary font-medium">
+                    {sendingEmail ? "Sending…" : "Resend code"}
                   </Button>
                 )}
               </div>

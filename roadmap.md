@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Investigate signup OTP delivery: email auth is enabled, published redirects are allowed, and live logs identify recipient delivery suppression rather than a missing SMTP setup; retain the default managed auth sender.
+- [x] Harden signup/resend error handling, normalize the verification address, prevent concurrent sends, and preserve the existing successful-send cooldown.
+- [ ] Confirm verification email arrival and OTP completion with the user's real deliverable inbox — provider acceptance cannot prove inbox delivery, and no accounts were created.
+
 - [x] Check the reported `src/lib/utils.ts(3,14)` diagnostic against the active helper; it only exports `cn` and does not contain a React component requiring `children`.
 - [x] Implement real nearby discovery, consent-based foreground location sharing, Quick Service, saved customer addresses, live-sharing status on accepted bookings, and private realtime pre-booking/booking chat with reports, blocks, and owner review; existing booking and reward calculations remain intact.
 - [x] Keep precise GPS limited to assigned active bookings; protect public discovery with a private randomized offset, rounded distance bands, and no anonymous access to live-location rows.
