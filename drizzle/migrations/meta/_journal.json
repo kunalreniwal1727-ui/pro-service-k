@@ -120,6 +120,13 @@
       "when": 1795498205830,
       "tag": "0016_restrict_reward_configuration_access",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795546513627,
+      "tag": "0017_fix_admin_role_check_grants",
+      "breakpoints": true
     }
   ]
 }
