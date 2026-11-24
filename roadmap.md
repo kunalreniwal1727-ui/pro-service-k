@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Restrict full reward configuration reads to the authorized owner and preserve audited writes; live grants/RLS inspection and five read-only security checks confirm the customer-settings allowlist and blocked guest access, without UI changes or account creation.
+- [x] Check the reported `src/App.tsx` selectedId diagnostic: that file is absent; selectedId is a package selection value, not a JSX component.
+
 - [x] Investigate signup OTP delivery: email auth is enabled, published redirects are allowed, and live logs identify recipient delivery suppression rather than a missing SMTP setup; retain the default managed auth sender.
 - [x] Harden signup/resend error handling, normalize the verification address, prevent concurrent sends, and preserve the existing successful-send cooldown.
 - [ ] Confirm verification email arrival and OTP completion with the user's real deliverable inbox — provider acceptance cannot prove inbox delivery, and no accounts were created.
