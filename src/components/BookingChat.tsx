@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import type { ConversationPreview, Message } from "@/lib/types";
+import { canAccessBookingChat, type ConversationPreview, type Message } from "@/lib/types";
 
 type ChatMessage = Message & { attachmentUrl: string | null };
 
@@ -16,7 +16,6 @@ export function BookingChat({
   onOpenChange,
   currentUserId,
   bookingId,
-  professionalId,
   conversationId: initialConversationId,
   counterpartId: initialCounterpartId,
   title = "Messages",
@@ -24,8 +23,7 @@ export function BookingChat({
   open: boolean;
   onOpenChange: (value: boolean) => void;
   currentUserId: string;
-  bookingId?: string;
-  professionalId?: string;
+  bookingId: string;
   conversationId?: string;
   counterpartId?: string;
   title?: string;
@@ -49,11 +47,22 @@ export function BookingChat({
     setBlocked(false);
 
     const resolveConversation = async () => {
+      const { data: booking, error: bookingError } = await supabase
+        .from("bookings")
+        .select("status")
+        .eq("id", bookingId)
+        .maybeSingle();
+      if (bookingError || !booking || !canAccessBookingChat(booking.status)) {
+        if (active) {
+          toast.message("Chat is unavailable for this booking status.");
+          onOpenChange(false);
+        }
+        return;
+      }
       let resolvedConversationId = initialConversationId ?? null;
       if (!resolvedConversationId) {
         const { data, error } = await supabase.rpc("create_or_get_conversation", {
-          ...(professionalId ? { _professional_id: professionalId } : {}),
-          ...(bookingId ? { _booking_id: bookingId } : {}),
+          _booking_id: bookingId,
         });
         if (error) {
           if (active) toast.error(error.message);
@@ -83,7 +92,35 @@ export function BookingChat({
 
     void resolveConversation();
     return () => { active = false; };
-  }, [open, currentUserId, bookingId, professionalId, initialConversationId, initialCounterpartId, queryClient]);
+  }, [open, currentUserId, bookingId, initialConversationId, initialCounterpartId, onOpenChange, queryClient]);
+
+  useEffect(() => {
+    if (!open || !bookingId) return;
+    let active = true;
+    const channel = supabase
+      .channel(`booking-chat-status-${bookingId}-${crypto.randomUUID()}`)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "bookings",
+        filter: `id=eq.${bookingId}`,
+      }, (payload) => {
+        const updatedBooking = payload.new as { status?: unknown };
+        if (!active || canAccessBookingChat(updatedBooking.status)) return;
+        if (conversationId) {
+          void queryClient.removeQueries({ queryKey: ["conversation-messages", conversationId] });
+        }
+        void queryClient.invalidateQueries({ queryKey: ["conversations", currentUserId] });
+        setConversationId(null);
+        onOpenChange(false);
+        toast.message("Chat closed because this booking is no longer eligible.");
+      })
+      .subscribe();
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, [open, bookingId, conversationId, currentUserId, onOpenChange, queryClient]);
 
   const messagesQuery = useQuery({
     queryKey: ["conversation-messages", conversationId],

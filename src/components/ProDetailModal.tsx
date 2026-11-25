@@ -2,14 +2,13 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
 import { ReviewsList } from "./ReviewsList";
-import { MapPin, Star, ShieldCheck, Calendar, Heart, MessageCircle, Zap } from "lucide-react";
+import { MapPin, Star, ShieldCheck, Calendar, Heart, Zap } from "lucide-react";
 
 export function ProDetailModal({
   pro,
   open,
   onOpenChange,
   onBook,
-  onChat,
   onQuickBook,
   isFavorite = false,
   favoriteBusy = false,
@@ -19,7 +18,6 @@ export function ProDetailModal({
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onBook: (pro: ProfessionalSummary) => void;
-  onChat?: (pro: ProfessionalSummary) => void;
   onQuickBook?: (pro: ProfessionalSummary) => void;
   isFavorite?: boolean;
   favoriteBusy?: boolean;
@@ -118,8 +116,7 @@ export function ProDetailModal({
 
           <div className="sticky bottom-0 left-0 right-0 grid grid-cols-[auto_minmax(0,1fr)] gap-2 border-t border-border bg-card/95 p-4 backdrop-blur-xl sm:flex">
             {onToggleFavorite && <Button variant="outline" size="icon" className="h-12 w-12 shrink-0" aria-label={isFavorite ? `Remove ${pro.name} from Favorites` : `Save ${pro.name} to Favorites`} aria-pressed={isFavorite} disabled={favoriteBusy} onClick={onToggleFavorite}><Heart className={isFavorite ? "fill-destructive text-destructive" : ""} /></Button>}
-            <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-1">
-              {onChat && <Button variant="outline" onClick={() => { onOpenChange(false); onChat(pro); }} className="h-12 min-w-0 px-2 text-xs sm:flex-1"><MessageCircle className="h-4 w-4" />Chat</Button>}
+            <div className={`grid min-w-0 gap-2 sm:flex sm:flex-1 ${canQuickBook && onQuickBook ? "grid-cols-2" : "grid-cols-1"}`}>
               {canQuickBook && onQuickBook && <Button variant="outline" onClick={() => { onOpenChange(false); onQuickBook(pro); }} className="h-12 min-w-0 px-2 text-xs sm:flex-1"><Zap className="h-4 w-4" />Quick request</Button>}
               <Button
                 onClick={() => { onOpenChange(false); onBook(pro); }}

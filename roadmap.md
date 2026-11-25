@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restrict chat to assigned accepted/active bookings across discovery, booking cards, inbox, database reads/writes, reports, and attachments; preserve completed-booking chat. Four access tests pass, database policies/grants are confirmed, and public profile controls were checked on desktop and mobile.
+- [ ] Exercise messaging in an existing signed-in accepted booking and confirm rejection/cancellation blocks it — requires a real customer or professional session; no test account or booking was created.
 - [x] Fix owner-only platform cleanup: preserve the verified super-admin identity through the protected database call, reject missing identities, and confirm no alternate cleanup caller exists.
 - [x] Keep booking maps beneath chat and verification dialogs by isolating Leaflet's internal stacking layers.
 - [x] Enable Google sign-in in the existing account dialog and import missing Google name/photo into the private profile without replacing edits; five profile tests pass, desktop/phone screens fit, and the managed OAuth handoff is verified.

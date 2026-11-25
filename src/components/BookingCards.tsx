@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import {
   type Booking, type BookingStatus, BOOKING_STATUS_LABELS, ACTIVE_BOOKING_STATUSES,
-  PAYMENT_STATUS_LABELS,
+  PAYMENT_STATUS_LABELS, canAccessBookingChat,
 } from "@/lib/types";
 import { BookingChat } from "./BookingChat";
 import { BookingLocationMap } from "./BookingLocationMap";
@@ -214,11 +214,13 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
         </div>
       )}
 
-      <div className={bookingActionGroupClass}>
-        <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingActionButtonClass}>
-          <MessageSquare className="w-4 h-4" /> Chat with customer
-        </Button>
-      </div>
+      {canAccessBookingChat(booking.status) && (
+        <div className={bookingActionGroupClass}>
+          <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingActionButtonClass}>
+            <MessageSquare className="w-4 h-4" /> Chat with customer
+          </Button>
+        </div>
+      )}
 
       {meId && (
         <>
@@ -514,7 +516,7 @@ export function CustomerBookingCard({
 
       {/* Actions */}
       <div className={bookingActionGroupClass}>
-        {(
+        {canAccessBookingChat(booking.status) && (
           <Button onClick={() => setChatOpen(true)} variant="outline" className={bookingActionButtonClass}>
             <MessageSquare className="w-4 h-4" /> Chat
           </Button>

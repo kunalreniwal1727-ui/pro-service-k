@@ -1777,6 +1777,10 @@ export type Database = {
       }
       booking_protection_config: { Args: never; Returns: Json }
       business_growth_defaults: { Args: never; Returns: Json }
+      can_access_booking_chat: {
+        Args: { _conversation_id: string }
+        Returns: boolean
+      }
       can_customer_view_live_professional_location: {
         Args: { _customer_id: string; _professional_id: string }
         Returns: boolean

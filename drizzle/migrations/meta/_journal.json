@@ -134,6 +134,13 @@
       "when": 1795547285061,
       "tag": "0018_owner_cleanup_identity_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795579331013,
+      "tag": "0019_restrict_chat_to_accepted_bookings",
+      "breakpoints": true
     }
   ]
 }

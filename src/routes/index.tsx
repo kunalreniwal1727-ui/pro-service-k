@@ -6,7 +6,6 @@ import { CATEGORIES, type ProfessionalSummary } from "@/lib/types";
 import { ProCard, ProCardSkeleton, EmptyPros } from "@/components/ProCard";
 import { BookingModal } from "@/components/BookingModal";
 import { ProDetailModal } from "@/components/ProDetailModal";
-import { BookingChat } from "@/components/BookingChat";
 import { AuthModal } from "@/components/AuthModal";
 import heroAsset from "@/assets/home-services-hero.webp.asset.json";
 import { ServiceCategories } from "@/components/ServiceCategories";
@@ -39,9 +38,6 @@ function Home() {
   const [detail, setDetail] = useState<ProfessionalSummary | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPro, setPendingPro] = useState<ProfessionalSummary | null>(null);
-  const [chatPro, setChatPro] = useState<ProfessionalSummary | null>(null);
-  const [pendingChatPro, setPendingChatPro] = useState<ProfessionalSummary | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
   const [pendingFavoriteId, setPendingFavoriteId] = useState<string | null>(null);
   const [favoriteToSave, setFavoriteToSave] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -63,17 +59,6 @@ function Home() {
       return;
     }
     setBooking(p);
-  };
-
-  const requestChat = (p: ProfessionalSummary) => {
-    if (!user) {
-      setPendingChatPro(p);
-      setAuthOpen(true);
-      toast.message("Sign in to message this professional");
-      return;
-    }
-    setChatPro(p);
-    setChatOpen(true);
   };
 
   const requestFav = (id: string) => {
@@ -147,7 +132,6 @@ function Home() {
                 isFavBusy={Boolean(user && (favoriteIds.isLoading || favoriteMutation.isPending))}
                 onToggleFav={() => requestFav(p.id)}
                 onBook={() => requestBook(p)}
-                onChat={() => requestChat(p)}
                 onView={() => setDetail(p)} />
             ))
           )}
@@ -172,15 +156,13 @@ function Home() {
         onOpenChange={(v) => !v && setBooking(null)}
         onLogin={() => { if (booking) setPendingPro(booking); setAuthOpen(true); }}
       />
-      <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} onChat={requestChat} isFavorite={Boolean(detail && favoriteIds.data?.includes(detail.id))} favoriteBusy={Boolean(user && (favoriteIds.isLoading || favoriteMutation.isPending))} onToggleFavorite={() => detail && requestFav(detail.id)} />
-      {user && chatPro && <BookingChat open={chatOpen} onOpenChange={(open) => { setChatOpen(open); if (!open) setChatPro(null); }} currentUserId={user.id} professionalId={chatPro.id} title={`Chat with ${chatPro.name}`} />}
+      <ProDetailModal pro={detail} open={!!detail} onOpenChange={(v) => !v && setDetail(null)} onBook={requestBook} isFavorite={Boolean(detail && favoriteIds.data?.includes(detail.id))} favoriteBusy={Boolean(user && (favoriteIds.isLoading || favoriteMutation.isPending))} onToggleFavorite={() => detail && requestFav(detail.id)} />
       <AuthModal
         open={authOpen}
-        onOpenChange={(v) => { setAuthOpen(v); if (!v) { setPendingPro(null); setPendingFavoriteId(null); setPendingChatPro(null); } }}
+        onOpenChange={(v) => { setAuthOpen(v); if (!v) { setPendingPro(null); setPendingFavoriteId(null); } }}
         onSuccess={() => {
           if (pendingPro) { setBooking(pendingPro); setPendingPro(null); }
           if (pendingFavoriteId) setFavoriteToSave(pendingFavoriteId);
-          if (pendingChatPro) { setChatPro(pendingChatPro); setChatOpen(true); setPendingChatPro(null); }
         }}
       />
     </>

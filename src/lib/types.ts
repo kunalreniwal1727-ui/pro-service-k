@@ -126,6 +126,15 @@ export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
   "in_progress",
 ];
 
+export const BOOKING_CHAT_STATUSES = new Set<string>([
+  ...ACTIVE_BOOKING_STATUSES,
+  "completed",
+]);
+
+export function canAccessBookingChat(status: unknown): boolean {
+  return typeof status === "string" && BOOKING_CHAT_STATUSES.has(status);
+}
+
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   pending: "Pending",
   accepted: "Accepted",
