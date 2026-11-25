@@ -264,7 +264,14 @@
 .admin-content > div > div:first-child:has(h1) { padding-bottom: 24px; border-bottom: 1px solid var(--border); }
 .admin-content table { border-collapse: collapse; }
 .admin-content thead { background: var(--sage); }
-.admin-content td { overflow-wrap: anywhere; }
+.admin-content td { overflow-wrap: normal; word-break: normal; }
+.admin-content td span, .admin-content td button, .admin-content td time { white-space: nowrap; }
+@media (min-width: 768px) {
+  .admin-content div:has(> table) { overflow-x: auto; }
+  .admin-content table { min-width: 980px; }
+  .admin-content th, .admin-content td { white-space: nowrap; }
+  .admin-content td:has(> [title]), .admin-content td.wrap { white-space: normal; }
+}
 .booking-card { border-radius: 8px; box-shadow: none; padding: 24px; }
 .booking-card > .grid { border-block: 1px solid var(--border); padding-block: 12px; }
 .booking-card > .grid > div { background: transparent; padding: 8px; }
