@@ -176,7 +176,7 @@ export function ProBookingCard({ booking, onChange }: { booking: Booking; onChan
         )}
       </div>
       {ACTIVE_BOOKING_STATUSES.includes(booking.status) && (
-        <BookingLocationMap bookingId={booking.id} professionalId={booking.professional_id} viewer="professional" />
+        <BookingLocationMap bookingId={booking.id} professionalId={booking.professional_id} viewer="professional" address={booking.address} />
       )}
 
       {/* Action buttons */}

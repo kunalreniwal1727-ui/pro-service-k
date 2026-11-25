@@ -67,3 +67,5 @@
 - [x] Correct only the homepage hero photo crop responsively; preserve the current text, layout, colors, navigation, and all other sections.
 - [x] Improve mobile usability across the shared shell, discovery, booking, dashboard, and Admin layouts; preserve existing workflows and verify public screens at 320px, 390px, tablet, and desktop widths.
 - [ ] Verify the owner-only Admin navigation and tables on mobile in an authorized session — owner access remains deferred, and no test account or role change was used.
+- [x] Add assigned-professional booking navigation with consent-based foreground GPS, private OSM booking pins, on-demand free OSRM driving routes, and Google Maps directions; show distance only and keep address-only bookings usable without fabricated routes.
+- [ ] Verify the new navigation in an existing signed-in accepted booking — requires a real professional session and booking; no accounts or bookings were created.
