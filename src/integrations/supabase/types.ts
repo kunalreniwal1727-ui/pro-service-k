@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_action_limits: {
+        Row: {
+          action: string
+          actor_id: string
+          attempts: number
+          window_start: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          attempts?: number
+          window_start: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          attempts?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
+      admin_security_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          outcome: string
+          target_id: string | null
+          target_table: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          outcome?: string
+          target_id?: string | null
+          target_table: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          outcome?: string
+          target_id?: string | null
+          target_table?: string
+        }
+        Relationships: []
+      }
       booking_events: {
         Row: {
           actor_id: string | null
@@ -1805,6 +1859,10 @@ export type Database = {
         Returns: Json
       }
       create_reward_booking: { Args: { _input: Json }; Returns: Json }
+      enforce_admin_action_limit: {
+        Args: { _action: string }
+        Returns: undefined
+      }
       get_admin_quick_service_summary: { Args: never; Returns: Json }
       get_booking_customer_contacts: {
         Args: { _professional_id: string }

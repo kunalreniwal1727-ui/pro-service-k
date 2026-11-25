@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Users, ShieldCheck, CalendarDays, Coins, Clock, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/")({
+export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminDashboard,
   head: () => ({
     meta: [

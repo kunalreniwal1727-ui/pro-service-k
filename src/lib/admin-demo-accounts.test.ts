@@ -7,7 +7,7 @@ const migration = readFileSync(
   "utf8",
 );
 const adminFunctions = readFileSync(new URL("./admin.functions.ts", import.meta.url), "utf8");
-const usersRoute = readFileSync(new URL("../routes/admin.users.tsx", import.meta.url), "utf8");
+const usersRoute = readFileSync(new URL("../routes/_authenticated/admin.users.tsx", import.meta.url), "utf8");
 
 describe("Admin demo-account controls", () => {
   it("defaults accounts to non-demo and restricts marking to Admin roles", () => {

@@ -14,3 +14,7 @@
 - Keep mobile navigation clearance and responsive owner-table layouts in shared shells so device-specific spacing and data presentation are not duplicated across pages.
 - Use the managed Google OAuth helper in the shared account dialog, validate the returned user before success, and fill only missing owner-scoped profile name/photo with optimistic guards; provider metadata never grants roles or overwrites profile edits.
 - Keep demo-account flagging and removal behind authenticated Admin-authorized database functions; only explicitly marked non-Admin accounts may be removed, because client controls alone cannot enforce deletion scope.
+- Keep Admin pages under the managed authenticated layout and verify the existing owner role server-side before rendering; preserve the current owner-only portal authorization.
+- Guard administrative account fields in invoker triggers while allowing trusted database workflows; revoke destructive bypass grants and retain append-only private audits so RLS cannot be bypassed through table privileges.
+- Cancel and clear protected query state before sign-out and replace navigation with the public sign-in page so cached account data cannot survive a session change.
+- Validate payment webhook signatures in a tested server-only helper with a freshness bound before loading privileged clients so unsigned or replayed callbacks cannot change payments.

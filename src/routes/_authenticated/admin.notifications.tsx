@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Bell } from "lucide-react";
 
-export const Route = createFileRoute("/admin/notifications")({
+export const Route = createFileRoute("/_authenticated/admin/notifications")({
   component: NotificationsPage,
   head: () => ({
     meta: [

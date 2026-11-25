@@ -148,6 +148,27 @@
       "when": 1795580511816,
       "tag": "0020_mark_and_remove_demo_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795584950639,
+      "tag": "0021_harden_admin_permissions_and_account_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795585008662,
+      "tag": "0022_lock_security_audit_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795585105571,
+      "tag": "0023_limit_sensitive_admin_requests",
+      "breakpoints": true
     }
   ]
 }

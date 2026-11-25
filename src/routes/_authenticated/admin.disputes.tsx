@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { AdminSupport } from "@/components/AdminSupport";
 
-export const Route = createFileRoute("/admin/disputes")({
+export const Route = createFileRoute("/_authenticated/admin/disputes")({
   component: AdminSupport,
   head: () => ({
     meta: [

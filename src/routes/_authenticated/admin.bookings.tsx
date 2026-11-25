@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CalendarDays } from "lucide-react";
 
-export const Route = createFileRoute("/admin/bookings")({
+export const Route = createFileRoute("/_authenticated/admin/bookings")({
   component: BookingsPage,
   head: () => ({
     meta: [

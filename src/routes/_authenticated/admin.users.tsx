@@ -18,7 +18,7 @@ import { adminDeleteDemoAccount, adminSetDemoAccount } from "@/lib/admin.functio
 import { Users as UsersIcon, Ban, ShieldCheck, Tag, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/users")({
+export const Route = createFileRoute("/_authenticated/admin/users")({
   component: UsersPage,
   head: () => ({
     meta: [

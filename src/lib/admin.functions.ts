@@ -25,6 +25,8 @@ export const adminCleanPlatformData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => flagsSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { runAuditedAdminAction } = await import("./admin-audit.server");
+    return runAuditedAdminAction(context.userId, "platform_cleanup", null, async () => {
     const { data: isSuperAdmin, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "super_admin",
@@ -43,12 +45,15 @@ export const adminCleanPlatformData = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     return { ok: true, summary: JSON.stringify(result ?? {}) };
+    });
   });
 
 export const adminSetDemoAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => demoAccountSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { runAuditedAdminAction } = await import("./admin-audit.server");
+    return runAuditedAdminAction(context.userId, "demo_mark", data.userId, async () => {
     const [adminRole, ownerRole] = await Promise.all([
       context.supabase.rpc("has_role", {
         _user_id: context.userId,
@@ -70,12 +75,15 @@ export const adminSetDemoAccount = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     return { ok: true };
+    });
   });
 
 export const adminDeleteDemoAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => deleteDemoAccountSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { runAuditedAdminAction } = await import("./admin-audit.server");
+    return runAuditedAdminAction(context.userId, "demo_remove", data.userId, async () => {
     const [adminRole, ownerRole] = await Promise.all([
       context.supabase.rpc("has_role", {
         _user_id: context.userId,
@@ -119,6 +127,7 @@ export const adminDeleteDemoAccount = createServerFn({ method: "POST" })
     );
 
     return { ok: true, uploadedFilesRemoved: cleanupResults.every(Boolean) };
+    });
   });
 
 export const getOwnerSetupStatus = createServerFn({ method: "GET" }).handler(async () => {

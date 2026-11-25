@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/verifications")({
+export const Route = createFileRoute("/_authenticated/admin/verifications")({
   component: VerificationsPage,
   head: () => ({
     meta: [

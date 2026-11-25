@@ -1,5 +1,7 @@
 // Auth context backed by Supabase.
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 import type { Profile } from "./types";
@@ -22,6 +24,9 @@ interface AuthState {
 const AuthCtx = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const currentUserId = useRef<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -48,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!error && updated) accountProfile = updated as Profile;
         }
       }
+      if (currentUserId.current !== user.id) return;
       setProfile(accountProfile);
       setIsAdmin(roleList.includes("super_admin"));
       const p = pro && typeof pro === "object" && !Array.isArray(pro) ? pro : null;
@@ -55,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProStatus(["none", "pending", "approved", "rejected", "resubmit"].includes(status) ? status as ProStatus : "none");
       setProRejectedReason(p && typeof p["rejected_reason"] === "string" ? p["rejected_reason"] : null);
     } catch (error) {
+      if (currentUserId.current !== user.id) return;
       console.error("Failed to load auth profile", error);
       setProfile(null);
       setIsAdmin(false);
@@ -64,12 +71,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      currentUserId.current = s?.user.id ?? null;
       setSession(s);
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        void router.invalidate();
+        if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      }
+      if (event === "TOKEN_REFRESHED") return;
       if (s?.user) {
         setLoading(true);
         setTimeout(() => {
-          loadProfile(s.user).finally(() => setLoading(false));
+          loadProfile(s.user).finally(() => { if (currentUserId.current === s.user.id) setLoading(false); });
         }, 0);
       } else {
         setProfile(null);
@@ -81,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     supabase.auth.getSession().then(async ({ data: { session: s } }) => {
+      currentUserId.current = s?.user.id ?? null;
       setSession(s);
       if (s?.user) await loadProfile(s.user);
       setLoading(false);
@@ -90,7 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     await supabase.auth.signOut();
+    await router.navigate({ to: "/auth", replace: true });
   };
 
   const refreshProfile = async () => {

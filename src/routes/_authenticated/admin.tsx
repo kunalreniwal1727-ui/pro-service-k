@@ -5,7 +5,9 @@ import {
   Outlet,
   useNavigate,
   useLocation,
+  redirect,
 } from "@tanstack/react-router";
+import { verifyAdminAccess } from "@/lib/admin-access.functions";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { AuthModal } from "@/components/AuthModal";
@@ -24,7 +26,14 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async () => {
+    try {
+      await verifyAdminAccess();
+    } catch {
+      throw redirect({ to: "/", replace: true });
+    }
+  },
   component: AdminLayout,
   head: () => ({
     meta: [
@@ -180,8 +189,7 @@ function AdminLayout() {
             </div>
             <Button variant="ghost"
               onClick={() => {
-                signOut();
-                navigate({ to: "/" });
+                void signOut();
               }}
               className="text-muted-foreground hover:text-foreground p-1.5 rounded hover:bg-secondary"
               title="Sign out"

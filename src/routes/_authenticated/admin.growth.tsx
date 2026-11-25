@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { AdminOperationsPanel } from "@/components/AdminOperationsPanel";
 
-export const Route = createFileRoute("/admin/growth")({
+export const Route = createFileRoute("/_authenticated/admin/growth")({
   component: BusinessGrowthPage,
   head: () => ({ meta: [
     { title: "Business Growth & Retention | ProService Admin" },

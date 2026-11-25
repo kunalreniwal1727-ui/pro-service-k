@@ -9,7 +9,7 @@ import { manageRewards, useAdminRewards, type RewardConfig, type RewardCampaign,
 import { RewardsHistory, CustomerRewardHistory } from "@/components/RewardsWallet";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/rewards")({
+export const Route = createFileRoute("/_authenticated/admin/rewards")({
   component: AdminRewards,
   head: () => ({ meta: [
     { title: "Loyalty & Rewards | ProService Admin" },

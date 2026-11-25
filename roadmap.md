@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Audit Admin routes, database permissions, storage and sensitive actions; fix confirmed vulnerabilities without deleting data or changing owner roles. 29 distinct security checks pass across Admin, chat and payment suites; all nine Admin pages redirect signed-out visitors. Protected fields, null-safe owner checks, private append-only audit, sensitive-action limits, password protections and webhook replay checks are applied. Existing public allowlisted functions and policy-free private counters explain the remaining advisory warnings.
+- [ ] Verify owner-authorized Admin actions and customer/professional denial in real signed-in sessions — not exercised because no owner sign-in or test accounts were used.
+- [x] Check the latest reported utility overload error; the active helper is valid and the preview build passes.
+
 - [x] Fix cropped banner subjects across the homepage hero and promotional carousel at mobile, tablet, laptop, and large desktop widths; preserve existing assets, copy, and layout direction. The hero subject remains visible; all four carousel images use full-image framing, and controls stay outside the photos with mobile clearance. Verified at 320px, 390px, 768px, 1280px, and 1920px with no horizontal overflow or page errors.
 - [x] Verify the reported `src/pages/NotFound.tsx` diagnostic against active source and current type-check; the legacy file is absent and active TypeScript check passes.
 

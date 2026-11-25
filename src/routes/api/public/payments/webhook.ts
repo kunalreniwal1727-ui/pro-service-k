@@ -1,29 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createHmac, timingSafeEqual } from "crypto";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-
-/** Stripe-style signature verification: header `stripe-signature: t=...,v1=...` */
-function verifyStripeSignature(payload: string, header: string | null, secret: string): boolean {
-  if (!header) return false;
-  const parts = Object.fromEntries(
-    header.split(",").map((p) => {
-      const [k, v] = p.split("=");
-      return [k.trim(), v?.trim() ?? ""];
-    }),
-  );
-  const t = parts.t;
-  const v1 = parts.v1;
-  if (!t || !v1) return false;
-  const signed = `${t}.${payload}`;
-  const expected = createHmac("sha256", secret).update(signed).digest("hex");
-  try {
-    const a = Buffer.from(v1, "hex");
-    const b = Buffer.from(expected, "hex");
-    return a.length === b.length && timingSafeEqual(a, b);
-  } catch {
-    return false;
-  }
-}
 
 export const Route = createFileRoute("/api/public/payments/webhook")({
   server: {
@@ -43,6 +18,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
 
         const payload = await request.text();
         const sig = request.headers.get("stripe-signature");
+        const { verifyStripeSignature } = await import("@/lib/payment-signature.server");
         if (!verifyStripeSignature(payload, sig, secret)) {
           return new Response("invalid signature", { status: 401 });
         }
@@ -60,6 +36,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         const purpose = metadata.purpose;
 
         try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           if (event.type === "checkout.session.completed" || event.type === "transaction.completed") {
             const paymentStatus = (obj.payment_status as string) ?? "paid";
             if (bookingId && paymentStatus === "paid") {
