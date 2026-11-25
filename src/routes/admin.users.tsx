@@ -1,8 +1,21 @@
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Users as UsersIcon, Ban, ShieldCheck } from "lucide-react";
+import { adminDeleteDemoAccount, adminSetDemoAccount } from "@/lib/admin.functions";
+import { Users as UsersIcon, Ban, ShieldCheck, Tag, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/users")({
@@ -26,6 +39,7 @@ type Row = {
   phone: string | null;
   city: string | null;
   suspended: boolean;
+  is_demo: boolean;
   created_at: string;
   roles: string[];
   bookings: number;
@@ -33,15 +47,28 @@ type Row = {
 
 function UsersPage() {
   const qc = useQueryClient();
+  const setDemoFn = useServerFn(adminSetDemoAccount);
+  const deleteDemoFn = useServerFn(adminDeleteDemoAccount);
+  const [deleteTarget, setDeleteTarget] = useState<Row | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-users"],
     queryFn: async () => {
-      const [{ data: profiles }, { data: roles }, { data: bookings }] = await Promise.all([
-        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      const [profileResult, roleResult, bookingResult] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id,name,email,phone,city,suspended,is_demo,created_at")
+          .order("created_at", { ascending: false }),
         supabase.from("user_roles").select("user_id, role"),
         supabase.from("bookings").select("customer_id"),
       ]);
+      if (profileResult.error) throw profileResult.error;
+      if (roleResult.error) throw roleResult.error;
+      if (bookingResult.error) throw bookingResult.error;
+
+      const profiles = profileResult.data;
+      const roles = roleResult.data;
+      const bookings = bookingResult.data;
       const roleMap = new Map<string, string[]>();
       (roles ?? []).forEach((r: { user_id: string; role: string }) => {
         roleMap.set(r.user_id, [...(roleMap.get(r.user_id) ?? []), r.role]);
@@ -69,6 +96,31 @@ function UsersPage() {
     onSuccess: () => {
       toast.success("Updated");
       qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const setDemoMut = useMutation({
+    mutationFn: async (vars: { userId: string; isDemo: boolean }) => {
+      await setDemoFn({ data: vars });
+    },
+    onSuccess: (_, vars) => {
+      toast.success(vars.isDemo ? "Account marked as demo." : "Demo mark removed.");
+      void qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteDemoMut = useMutation({
+    mutationFn: async (userId: string) => {
+      const result = await deleteDemoFn({ data: { userId } });
+      return result.uploadedFilesRemoved;
+    },
+    onSuccess: (filesRemoved) => {
+      setDeleteTarget(null);
+      toast.success("Demo account removed.");
+      if (!filesRemoved) toast.warning("Some uploaded files could not be cleared.");
+      void qc.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -105,11 +157,17 @@ function UsersPage() {
             </thead>
             <tbody>
               {data.map((u) => (
-                <tr
-                  key={u.id}
-                  className="border-b border-border hover:bg-secondary transition"
-                >
-                  <td data-label="Name" className="px-5 py-3 font-medium">{u.name || "—"}</td>
+                <tr key={u.id} className="border-b border-border hover:bg-secondary transition">
+                  <td data-label="Name" className="px-5 py-3 font-medium">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>{u.name || "—"}</span>
+                      {u.is_demo && (
+                        <span className="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] uppercase text-primary">
+                          Demo
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td data-label="Email" className="px-5 py-3 text-muted-foreground">{u.email || "—"}</td>
                   <td data-label="Phone" className="px-5 py-3 text-muted-foreground">{u.phone || "—"}</td>
                   <td data-label="City" className="px-5 py-3 text-muted-foreground">{u.city || "—"}</td>
@@ -147,27 +205,54 @@ function UsersPage() {
                     )}
                   </td>
                   <td data-label="Action" className="px-5 py-3 text-right">
-                    <Button variant="ghost"
-                      onClick={() => suspendMut.mutate({ id: u.id, suspended: !u.suspended })}
-                      disabled={suspendMut.isPending}
-                      className={`text-xs px-2.5 py-1 rounded-md border transition ${
-                        u.suspended
-                          ? "bg-success/10 text-success border-success/20 hover:bg-success/20"
-                          : "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
-                      }`}
-                    >
-                      {u.suspended ? (
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      {!u.roles.some((role) => role === "admin" || role === "super_admin") && (
                         <>
-                          <ShieldCheck className="inline w-3 h-3 mr-1" />
-                          Reactivate
-                        </>
-                      ) : (
-                        <>
-                          <Ban className="inline w-3 h-3 mr-1" />
-                          Suspend
+                          <Button
+                            variant="outline"
+                            onClick={() => setDemoMut.mutate({ userId: u.id, isDemo: !u.is_demo })}
+                            disabled={setDemoMut.isPending || deleteDemoMut.isPending}
+                            className="h-8 px-2 text-xs"
+                          >
+                            <Tag className="mr-1 h-3 w-3" />
+                            {u.is_demo ? "Unmark demo" : "Mark demo"}
+                          </Button>
+                          {u.is_demo && (
+                            <Button
+                              variant="ghost"
+                              onClick={() => setDeleteTarget(u)}
+                              disabled={deleteDemoMut.isPending}
+                              className="h-8 px-2 text-xs text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="mr-1 h-3 w-3" />
+                              Delete demo
+                            </Button>
+                          )}
                         </>
                       )}
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => suspendMut.mutate({ id: u.id, suspended: !u.suspended })}
+                        disabled={suspendMut.isPending}
+                        className={`text-xs px-2.5 py-1 rounded-md border transition ${
+                          u.suspended
+                            ? "bg-success/10 text-success border-success/20 hover:bg-success/20"
+                            : "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
+                        }`}
+                      >
+                        {u.suspended ? (
+                          <>
+                            <ShieldCheck className="inline w-3 h-3 mr-1" />
+                            Reactivate
+                          </>
+                        ) : (
+                          <>
+                            <Ban className="inline w-3 h-3 mr-1" />
+                            Suspend
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -175,6 +260,39 @@ function UsersPage() {
           </table>
         )}
       </div>
+
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !deleteDemoMut.isPending) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this demo account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently removes {deleteTarget?.name || "the account"}. Only accounts marked as demo can be deleted, and Admin accounts are protected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteDemoMut.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteDemoMut.isPending || deleteTarget === null}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(event) => {
+                event.preventDefault();
+                if (deleteTarget) deleteDemoMut.mutate(deleteTarget.id);
+              }}
+            >
+              {deleteDemoMut.isPending ? (
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Removing…</>
+              ) : (
+                <><Trash2 className="mr-2 h-4 w-4" />Delete account</>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -1093,6 +1093,7 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          is_demo: boolean
           name: string
           phone: string | null
           suspended: boolean
@@ -1106,6 +1107,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id: string
+          is_demo?: boolean
           name?: string
           phone?: string | null
           suspended?: boolean
@@ -1119,6 +1121,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          is_demo?: boolean
           name?: string
           phone?: string | null
           suspended?: boolean
@@ -1717,6 +1720,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_delete_demo_account: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
       admin_get_chat_reports: {
         Args: never
         Returns: {
@@ -1771,6 +1778,10 @@ export type Database = {
         Returns: Json
       }
       admin_rewards: { Args: { _action: string; _input?: Json }; Returns: Json }
+      admin_set_demo_account: {
+        Args: { _is_demo: boolean; _user_id: string }
+        Returns: undefined
+      }
       approve_verification_request: {
         Args: { _id: string; _notes?: string }
         Returns: Json

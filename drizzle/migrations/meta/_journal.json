@@ -141,6 +141,13 @@
       "when": 1795579331013,
       "tag": "0019_restrict_chat_to_accepted_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795580511816,
+      "tag": "0020_mark_and_remove_demo_accounts",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,15 @@ const flagsSchema = z.object({
   delete_messages: z.boolean().default(false),
 });
 
+const demoAccountSchema = z.object({
+  userId: z.string().uuid(),
+  isDemo: z.boolean(),
+});
+
+const deleteDemoAccountSchema = z.object({
+  userId: z.string().uuid(),
+});
+
 export const adminCleanPlatformData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => flagsSchema.parse(input))
@@ -34,6 +43,82 @@ export const adminCleanPlatformData = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     return { ok: true, summary: JSON.stringify(result ?? {}) };
+  });
+
+export const adminSetDemoAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => demoAccountSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const [adminRole, ownerRole] = await Promise.all([
+      context.supabase.rpc("has_role", {
+        _user_id: context.userId,
+        _role: "admin",
+      }),
+      context.supabase.rpc("has_role", {
+        _user_id: context.userId,
+        _role: "super_admin",
+      }),
+    ]);
+
+    if (adminRole.error || ownerRole.error || (!adminRole.data && !ownerRole.data)) {
+      throw new Error("Only Admins can manage demo accounts.");
+    }
+
+    const { error } = await context.supabase.rpc("admin_set_demo_account", {
+      _user_id: data.userId,
+      _is_demo: data.isDemo,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminDeleteDemoAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => deleteDemoAccountSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const [adminRole, ownerRole] = await Promise.all([
+      context.supabase.rpc("has_role", {
+        _user_id: context.userId,
+        _role: "admin",
+      }),
+      context.supabase.rpc("has_role", {
+        _user_id: context.userId,
+        _role: "super_admin",
+      }),
+    ]);
+
+    if (adminRole.error || ownerRole.error || (!adminRole.data && !ownerRole.data)) {
+      throw new Error("Only Admins can remove demo accounts.");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await context.supabase.rpc("admin_delete_demo_account", {
+      _user_id: data.userId,
+    });
+    if (error) throw new Error(error.message);
+
+    const cleanupResults = await Promise.all(
+      ["avatars", "pros", "documents"].map(async (bucket) => {
+        try {
+          const { data: files, error: listError } = await supabaseAdmin.storage
+            .from(bucket)
+            .list(data.userId, { limit: 1000 });
+          if (listError) return false;
+
+          const paths = (files ?? [])
+            .filter((file) => file.id !== null)
+            .map((file) => `${data.userId}/${file.name}`);
+          if (paths.length === 0) return true;
+
+          const { error: removeError } = await supabaseAdmin.storage.from(bucket).remove(paths);
+          return !removeError;
+        } catch {
+          return false;
+        }
+      }),
+    );
+
+    return { ok: true, uploadedFilesRemoved: cleanupResults.every(Boolean) };
   });
 
 export const getOwnerSetupStatus = createServerFn({ method: "GET" }).handler(async () => {

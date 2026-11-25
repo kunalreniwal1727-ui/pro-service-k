@@ -13,3 +13,4 @@
 - Keep Quick Service settings and chat moderation inside the existing owner-protected growth page so operational controls reuse the Admin shell instead of adding a parallel route.
 - Keep mobile navigation clearance and responsive owner-table layouts in shared shells so device-specific spacing and data presentation are not duplicated across pages.
 - Use the managed Google OAuth helper in the shared account dialog, validate the returned user before success, and fill only missing owner-scoped profile name/photo with optimistic guards; provider metadata never grants roles or overwrites profile edits.
+- Keep demo-account flagging and removal behind authenticated Admin-authorized database functions; only explicitly marked non-Admin accounts may be removed, because client controls alone cannot enforce deletion scope.

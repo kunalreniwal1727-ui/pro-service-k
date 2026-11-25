@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add Admin-only demo marking and removal for explicitly marked non-Admin accounts; database checks protect Admins and identity/profile uploads are cleaned after removal.
+- [ ] Verify demo marking and removal in an authorized Admin session using a designated demo account — not exercised to avoid deleting an account without explicit designation.
+- [x] Check the reported `src/main.tsx` TypeScript diagnostic; that legacy file is absent from the active project, and the active source type-check passes.
+
 - [x] Restrict chat to assigned accepted/active bookings across discovery, booking cards, inbox, database reads/writes, reports, and attachments; preserve completed-booking chat. Four access tests pass, database policies/grants are confirmed, and public profile controls were checked on desktop and mobile.
 - [ ] Exercise messaging in an existing signed-in accepted booking and confirm rejection/cancellation blocks it — requires a real customer or professional session; no test account or booking was created.
 - [x] Fix owner-only platform cleanup: preserve the verified super-admin identity through the protected database call, reject missing identities, and confirm no alternate cleanup caller exists.
