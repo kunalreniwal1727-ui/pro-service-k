@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Fix cropped banner subjects across the homepage hero and promotional carousel at mobile, tablet, laptop, and large desktop widths; preserve existing assets, copy, and layout direction. The hero subject remains visible; all four carousel images use full-image framing, and controls stay outside the photos with mobile clearance. Verified at 320px, 390px, 768px, 1280px, and 1920px with no horizontal overflow or page errors.
+- [x] Verify the reported `src/pages/NotFound.tsx` diagnostic against active source and current type-check; the legacy file is absent and active TypeScript check passes.
+
 - [x] Add Admin-only demo marking and removal for explicitly marked non-Admin accounts; database checks protect Admins and identity/profile uploads are cleaned after removal.
 - [ ] Verify demo marking and removal in an authorized Admin session using a designated demo account — not exercised to avoid deleting an account without explicit designation.
 - [x] Check the reported `src/main.tsx` TypeScript diagnostic; that legacy file is absent from the active project, and the active source type-check passes.

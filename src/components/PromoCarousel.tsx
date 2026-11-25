@@ -121,37 +121,38 @@ export function PromoCarousel() {
         <CarouselContent className="ml-0">
           {slides.map((slide, index) => (
             <CarouselItem key={slide.title} className="pl-0">
-              <article className="relative isolate h-[440px] overflow-hidden rounded-lg bg-muted shadow-card sm:h-[400px] lg:h-[360px]">
-                <img
-                  src={slide.image.url}
-                  alt={slide.imageAlt}
-                  width={1536}
-                  height={1024}
-                  loading="eager"
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                  decoding="async"
-                  className={`absolute inset-0 h-full w-full max-w-none object-cover ${
-                    slide.imageFocus === "left" ? "object-[30%_center]" : "object-[70%_center]"
-                  }`}
-                />
+              <article
+                className={`relative isolate grid overflow-hidden rounded-lg bg-foreground shadow-card lg:h-[400px] ${
+                  slide.imageFocus === "left"
+                    ? "lg:grid-cols-[minmax(0,1.14fr)_minmax(0,0.86fr)]"
+                    : "lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)]"
+                }`}
+              >
                 <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/25 to-transparent ${
-                    slide.copySide === "left"
-                      ? "md:bg-gradient-to-r md:from-foreground/80 md:via-foreground/35 md:to-transparent"
-                      : "md:bg-gradient-to-l md:from-foreground/80 md:via-foreground/35 md:to-transparent"
-                  }`}
-                />
-                <div
-                  className={`absolute inset-0 z-10 flex items-end px-7 pb-20 text-left sm:px-12 md:px-20 md:items-center md:pb-0 ${
-                    slide.copySide === "left" ? "md:justify-start" : "md:justify-end"
+                  className={`relative aspect-[3/2] w-full bg-muted lg:aspect-auto lg:h-full ${
+                    slide.imageFocus === "left" ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
-                  <div
-                    className={`w-full max-w-xl ${
-                      slide.copySide === "right" ? "md:ml-auto md:text-right" : "md:text-left"
-                    }`}
-                  >
+                  <img
+                    src={slide.image.url}
+                    alt={slide.imageAlt}
+                    width={1536}
+                    height={1024}
+                    loading="eager"
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                </div>
+
+                <div
+                  className={`flex min-h-[300px] flex-col justify-center px-6 py-7 text-left sm:px-12 md:min-h-[280px] lg:min-h-0 lg:px-10 ${
+                    slide.copySide === "left"
+                      ? "lg:order-1 lg:text-left"
+                      : "lg:order-2 lg:text-right"
+                  }`}
+                >
+                  <div className="w-full max-w-xl">
                     <span className="inline-flex rounded-full bg-success px-3 py-1 text-xs font-semibold uppercase text-success-foreground">
                       {slide.eyebrow}
                     </span>
@@ -177,39 +178,39 @@ export function PromoCarousel() {
             </CarouselItem>
           ))}
         </CarouselContent>
-
-        <CarouselPrevious
-          aria-label="Previous banner"
-          className="left-3 top-5 z-20 h-11 w-11 translate-y-0 border-background/70 bg-background/90 text-foreground shadow-card hover:bg-background sm:left-5 md:top-1/2 md:-translate-y-1/2"
-        />
-        <CarouselNext
-          aria-label="Next banner"
-          className="right-3 top-5 z-20 h-11 w-11 translate-y-0 border-background/70 bg-background/90 text-foreground shadow-card hover:bg-background sm:right-5 md:top-1/2 md:-translate-y-1/2"
-        />
-
-        <div
-          role="group"
-          aria-label="Choose a promotional banner"
-          className="absolute left-1/2 top-5 z-20 flex -translate-x-1/2 items-center rounded-full bg-background/90 px-1.5 py-1 shadow-soft backdrop-blur md:bottom-2 md:top-auto"
-        >
-          {slides.map((slide, index) => (
-            <Button
-              key={slide.title}
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 rounded-full p-0"
-              aria-label={`Show banner ${index + 1}: ${slide.title}`}
-              aria-pressed={activeIndex === index}
-              onClick={() => api?.scrollTo(index)}
-            >
-              <span
-                className={`block h-2.5 rounded-full transition-[width,background-color] ${
-                  activeIndex === index ? "w-6 bg-success" : "w-2.5 bg-foreground/30"
-                }`}
-              />
-            </Button>
-          ))}
+        <div className="mt-1 flex items-center justify-center gap-2 sm:mt-3">
+          <CarouselPrevious
+            aria-label="Previous banner"
+            className="static left-auto top-auto h-10 w-10 translate-y-0 border-border bg-surface text-foreground shadow-soft hover:bg-secondary"
+          />
+          <div
+            role="group"
+            aria-label="Choose a promotional banner"
+            className="flex items-center gap-0.5"
+          >
+            {slides.map((slide, index) => (
+              <Button
+                key={slide.title}
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 rounded-full p-0"
+                aria-label={`Show banner ${index + 1}: ${slide.title}`}
+                aria-pressed={activeIndex === index}
+                onClick={() => api?.scrollTo(index)}
+              >
+                <span
+                  className={`block h-2.5 rounded-full transition-[width,background-color] ${
+                    activeIndex === index ? "w-6 bg-success" : "w-2.5 bg-muted-foreground/40"
+                  }`}
+                />
+              </Button>
+            ))}
+          </div>
+          <CarouselNext
+            aria-label="Next banner"
+            className="static right-auto top-auto h-10 w-10 translate-y-0 border-border bg-surface text-foreground shadow-soft hover:bg-secondary"
+          />
         </div>
       </Carousel>
     </section>
