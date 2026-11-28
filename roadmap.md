@@ -88,3 +88,4 @@
 - [x] Verify registration database grants and privacy rules; identity documents remain private and the existing owner-row RLS policies are unchanged.
 - [ ] Exercise the complete registration flow with an existing signed-in account and working SMS delivery — no eligible session or verified SMS-provider setting was available, and no fake account or paid provider was added.
 - [x] Confirm the reported `src/pages/Index.tsx` diagnostic is from an absent legacy path; the active registration page is `src/routes/become-pro.tsx`.
+- [ ] Allow professional registration to proceed without SMS OTP while keeping valid +91 phone numbers explicitly unverified; preserve email authentication, secure owner-bound submission, private ID documents, and Admin approval.
