@@ -197,6 +197,13 @@
       "when": 1795845020059,
       "tag": "0027_limit_professional_verification_decisions",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795846321507,
+      "tag": "0028_allow_unverified_professional_phone",
+      "breakpoints": true
     }
   ]
 }

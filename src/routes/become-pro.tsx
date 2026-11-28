@@ -23,7 +23,12 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfilePhotoAdjuster } from "@/components/ProfilePhotoAdjuster";
-import { keepIndianMobileDigits, normalizeIndianMobile } from "@/lib/professional-registration";
+import {
+  canSubmitProfessionalApplication,
+  getProfessionalPhoneStatus,
+  keepIndianMobileDigits,
+  normalizeIndianMobile,
+} from "@/lib/professional-registration";
 
 export const Route = createFileRoute("/become-pro")({
   component: BecomePro,
@@ -41,6 +46,7 @@ export const Route = createFileRoute("/become-pro")({
 
 const STEPS = ["Basic info", "Expertise", "Profile", "Identity"];
 type IdType = "aadhaar" | "voter";
+const PHONE_OTP_ENABLED = false;
 
 function BecomePro() {
   const { user, proStatus, proRejectedReason, refreshProfile } = useAuth();
@@ -82,6 +88,7 @@ function BecomePro() {
   const skillsBank = ["Punctual", "Friendly", "Trained", "Insured", "Eco-friendly", "5+ years"];
   const toggleSkill = (s: string) =>
     set("skills", form.skills.includes(s) ? form.skills.filter((x) => x !== s) : [...form.skills, s]);
+  const phoneStatus = getProfessionalPhoneStatus(form.phone, phoneVerified);
 
   useEffect(() => {
     const confirmedPhone = user?.phone;
@@ -103,7 +110,7 @@ function BecomePro() {
   const valid = (() => {
     if (step === 0) {
       return form.name.trim().length >= 2 && form.city.trim().length > 0 &&
-        normalizeIndianMobile(form.phone) !== null && phoneVerified && form.address.trim().length >= 5;
+        canSubmitProfessionalApplication(form.phone) && form.address.trim().length >= 5;
     }
     if (step === 1) return form.category && form.experience > 0 && form.rate > 0 && form.working_radius_km > 0;
     if (step === 2) return form.bio.length >= 20;
@@ -234,9 +241,9 @@ function BecomePro() {
   const submit = async () => {
     if (!user) return toast.error("Please sign in to publish your profile");
     const phone = normalizeIndianMobile(form.phone);
-    if (!phone || !phoneVerified) {
+    if (!phone) {
       setStep(0);
-      return toast.error("Verify your 10-digit mobile number before submitting.");
+      return toast.error("Enter a valid 10-digit mobile number.");
     }
     if (!form.id_document_path) {
       setStep(3);
@@ -261,7 +268,11 @@ function BecomePro() {
     setSubmitting(false);
     if (error) return toast.error(error.message);
     await refreshProfile();
-    toast.success("Application submitted — awaiting verification");
+    toast.success(
+      phoneVerified
+        ? "Application submitted — awaiting Admin review."
+        : "Application submitted — awaiting Admin review; mobile number is saved as unverified.",
+    );
     navigate({ to: "/dashboard" });
   };
 
@@ -424,11 +435,11 @@ function BecomePro() {
                           autoComplete="tel-national"
                         />
                       </div>
-                      {phoneVerified ? (
+                      {phoneStatus === "verified" ? (
                         <span className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-success/30 bg-success/10 px-3 text-xs font-medium text-success" role="status">
                           <ShieldCheck className="h-4 w-4" /> Verified
                         </span>
-                      ) : (
+                      ) : phoneStatus === "unverified" && PHONE_OTP_ENABLED ? (
                         <Button
                           type="button"
                           variant="outline"
@@ -438,9 +449,18 @@ function BecomePro() {
                         >
                           {phoneBusy && !phoneOtpSent ? "Sending…" : "Verify Mobile"}
                         </Button>
-                      )}
+                      ) : phoneStatus === "unverified" ? (
+                        <span className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-muted px-3 text-xs font-medium text-muted-foreground" role="status">
+                          <AlertCircle className="h-4 w-4" /> Not verified
+                        </span>
+                      ) : null}
                     </div>
-                    {!phoneVerified && phoneOtpSent && (
+                    {phoneStatus === "unverified" && !PHONE_OTP_ENABLED && (
+                      <p className="mt-2 text-xs text-muted-foreground" role="status">
+                        SMS verification is unavailable. You can continue; this number will be saved as unverified.
+                      </p>
+                    )}
+                    {PHONE_OTP_ENABLED && !phoneVerified && phoneOtpSent && (
                       <div className="mt-3 space-y-2 sm:col-span-2">
                         <div className="flex gap-2">
                           <Input

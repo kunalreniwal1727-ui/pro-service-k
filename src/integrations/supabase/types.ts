@@ -1063,6 +1063,7 @@ export type Database = {
           name: string
           online_until: string | null
           phone: string | null
+          phone_verified_at: string | null
           photo_url: string | null
           quick_service_enabled: boolean
           rate: number
@@ -1093,6 +1094,7 @@ export type Database = {
           name: string
           online_until?: string | null
           phone?: string | null
+          phone_verified_at?: string | null
           photo_url?: string | null
           quick_service_enabled?: boolean
           rate?: number
@@ -1123,6 +1125,7 @@ export type Database = {
           name?: string
           online_until?: string | null
           phone?: string | null
+          phone_verified_at?: string | null
           photo_url?: string | null
           quick_service_enabled?: boolean
           rate?: number

@@ -84,8 +84,8 @@
 - [ ] Verify the new navigation in an existing signed-in accepted booking — requires a real professional session and booking; no accounts or bookings were created.
 
 - [x] Restore Become a Pro submissions through a secure owner-bound database action; restrict normal profile edits to editable fields and preserve owner-only verification decisions. Verified database access now denies anonymous writes, normal users cannot edit approval fields, and owner decisions follow the existing Admin action limit.
-- [x] Add Auth-backed +91 mobile OTP, exact ten-digit validation, resend timing, and a crop/zoom/position profile-photo adjustment step; three focused registration safeguards pass and the preview build is clean.
+- [x] Keep real Auth-backed +91 mobile OTP behind a disabled-by-default switch, preserve exact ten-digit validation and photo adjustments, and avoid sending SMS in the current setup; four focused registration safeguards pass and the preview build is clean.
 - [x] Verify registration database grants and privacy rules; identity documents remain private and the existing owner-row RLS policies are unchanged.
-- [ ] Exercise the complete registration flow with an existing signed-in account and working SMS delivery — no eligible session or verified SMS-provider setting was available, and no fake account or paid provider was added.
+- [ ] Exercise the complete registration flow with an existing signed-in account and its real identity documents — not exercised because no eligible session or documents were provided; no account or fake OTP was created.
 - [x] Confirm the reported `src/pages/Index.tsx` diagnostic is from an absent legacy path; the active registration page is `src/routes/become-pro.tsx`.
-- [ ] Allow professional registration to proceed without SMS OTP while keeping valid +91 phone numbers explicitly unverified; preserve email authentication, secure owner-bound submission, private ID documents, and Admin approval.
+- [x] Allow professional registration to proceed without SMS OTP while keeping valid +91 phone numbers explicitly unverified. The timestamp is private and set only from matching Auth confirmation; live checks confirm unchanged policies, no anonymous submit/read access, and authenticated submission; four focused tests and the preview build pass.
