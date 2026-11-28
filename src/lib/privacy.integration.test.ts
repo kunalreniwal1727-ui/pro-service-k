@@ -19,6 +19,22 @@ describe("marketplace privacy", () => {
     assert.equal(error?.code, "42501");
   });
 
+  test("guests can load public professional cards without contact details", async () => {
+    const { data, error } = await guest
+      .from("professionals")
+      .select("id, is_online, quick_service_enabled")
+      .limit(1);
+    assert.equal(error, null);
+    assert.ok(data && data.length > 0);
+
+    const { data: privateFields, error: privateError } = await guest
+      .from("professionals")
+      .select("phone, address")
+      .limit(1);
+    assert.equal(privateFields, null);
+    assert.equal(privateError?.code, "42501");
+  });
+
   test("guests cannot read precise professional live locations", async () => {
     const { data, error } = await guest
       .from("professional_live_locations")

@@ -3,6 +3,7 @@
 - Use shared Brand, ServiceCategories, and semantic layout classes for public and account shells so the reference-driven redesign remains consistent without changing workflow handlers.
 - Render the public footer only in the root shell to prevent duplicate footers on content pages.
 - Keep private profiles owner/admin-only; use narrowly scoped database functions for public reviewer identity and assigned booking contacts so browsing cannot expose email, phone, or address data.
+- Grant public professional discovery only through explicitly selected card fields; keep contact, identity, and application fields unavailable to preserve privacy while profiles remain browseable.
 - Execute rewards calculations, ledger changes, expiry, and booking discounts atomically in database functions/triggers; clients submit only booking inputs and reward-option IDs so balances and prices cannot be forged.
 - Restrict full reward configuration to owner-scoped reads and audited Admin RPC writes; expose customer rules through an explicit field allowlist so administrative metadata cannot leak through table reads or nested rewards responses.
 - Keep customer favorites in owner-scoped rows; expose retention only as owner-checked aggregates, filter suspended professionals through a narrow definer helper, and validate booking eligibility server-side. Keep booking history in append-only events and enforce protection eligibility, support case access, and Admin changes through role-checked database functions.

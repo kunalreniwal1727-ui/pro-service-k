@@ -1,0 +1,1 @@
+GRANT SELECT (is_online, quick_service_enabled) ON public.professionals TO anon, authenticated;
