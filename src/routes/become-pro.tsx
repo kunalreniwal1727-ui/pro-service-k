@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,8 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { ProfilePhotoAdjuster } from "@/components/ProfilePhotoAdjuster";
+import { keepIndianMobileDigits, normalizeIndianMobile } from "@/lib/professional-registration";
 
 export const Route = createFileRoute("/become-pro")({
   component: BecomePro,
@@ -45,12 +47,19 @@ function BecomePro() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const idRef = useRef<HTMLInputElement>(null);
+  const [photoAdjustFile, setPhotoAdjustFile] = useState<File | null>(null);
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [idUploading, setIdUploading] = useState(false);
+  const [phoneBusy, setPhoneBusy] = useState(false);
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [phoneOtp, setPhoneOtp] = useState("");
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [idPreview, setIdPreview] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const closePhotoAdjuster = useCallback(() => setPhotoAdjustFile(null), []);
   const [form, setForm] = useState({
     name: "",
     category: "cleaning",
@@ -74,28 +83,118 @@ function BecomePro() {
   const toggleSkill = (s: string) =>
     set("skills", form.skills.includes(s) ? form.skills.filter((x) => x !== s) : [...form.skills, s]);
 
+  useEffect(() => {
+    const confirmedPhone = user?.phone;
+    if (!user?.phone_confirmed_at || !confirmedPhone?.startsWith("+91")) return;
+    const digits = confirmedPhone.slice(3);
+    if (!normalizeIndianMobile(digits)) return;
+    setForm((current) => current.phone ? current : { ...current, phone: digits });
+    if (!form.phone || form.phone === digits) setPhoneVerified(true);
+  }, [user?.id, user?.phone, user?.phone_confirmed_at, form.phone]);
+
+  useEffect(() => {
+    if (resendSeconds === 0) return;
+    const timer = window.setTimeout(() => {
+      setResendSeconds((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendSeconds]);
+
   const valid = (() => {
-    if (step === 0) return form.name.length >= 2 && form.city && form.phone && form.address.length >= 5;
+    if (step === 0) {
+      return form.name.trim().length >= 2 && form.city.trim().length > 0 &&
+        normalizeIndianMobile(form.phone) !== null && phoneVerified && form.address.trim().length >= 5;
+    }
     if (step === 1) return form.category && form.experience > 0 && form.rate > 0 && form.working_radius_km > 0;
     if (step === 2) return form.bio.length >= 20;
     return !!form.id_document_path && !!form.id_document_type;
   })();
 
-  const onUpload = async (file: File) => {
-    if (!user) return toast.error("Please sign in first");
+  const selectProfilePhoto = (file: File) => {
+    if (!file.type.startsWith("image/")) return toast.error("Please choose an image");
     if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5MB");
+    setPhotoAdjustFile(file);
+  };
+
+  const onUpload = async (file: File): Promise<boolean> => {
+    if (!user) {
+      toast.error("Please sign in first");
+      return false;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5MB");
+      return false;
+    }
     setUploading(true);
-    const ext = file.name.split(".").pop();
-    const path = `${user.id}/${Date.now()}.${ext}`;
+    const path = `${user.id}/${Date.now()}.jpg`;
     const { error } = await supabase.storage.from("pros").upload(path, file, { upsert: true });
     if (error) {
       setUploading(false);
-      return toast.error(error.message);
+      toast.error(error.message);
+      return false;
     }
     const { data } = supabase.storage.from("pros").getPublicUrl(path);
     set("photo_url", data.publicUrl);
     setUploading(false);
     toast.success("Photo uploaded");
+    return true;
+  };
+
+  const updatePhoneDigits = (value: string) => {
+    const digits = keepIndianMobileDigits(value);
+    const normalized = normalizeIndianMobile(digits);
+    set("phone", digits);
+    setPhoneVerified(Boolean(normalized && user?.phone_confirmed_at && user.phone === normalized));
+    setPhoneOtpSent(false);
+    setPhoneOtp("");
+    setResendSeconds(0);
+  };
+
+  const requestPhoneOtp = async () => {
+    const phone = normalizeIndianMobile(form.phone);
+    if (!phone) return toast.error("Enter exactly 10 mobile-number digits.");
+    if (resendSeconds > 0 || phoneBusy) return;
+    if (user?.phone_confirmed_at && user.phone === phone) {
+      setPhoneVerified(true);
+      return toast.success("This mobile number is already verified.");
+    }
+
+    setPhoneBusy(true);
+    const { error } = await supabase.auth.updateUser({ phone });
+    setPhoneBusy(false);
+    if (error) {
+      const message = error.message.toLowerCase();
+      if (["provider", "disabled", "not configured", "unsupported"].some((word) => message.includes(word))) {
+        return toast.error("Mobile verification needs an SMS provider configured for account authentication.");
+      }
+      return toast.error(error.message);
+    }
+
+    setPhoneOtpSent(true);
+    setPhoneVerified(false);
+    setPhoneOtp("");
+    setResendSeconds(60);
+    toast.success("A verification code was requested. Check your SMS.");
+  };
+
+  const verifyPhoneOtp = async () => {
+    const phone = normalizeIndianMobile(form.phone);
+    const token = phoneOtp.replace(/\D/g, "");
+    if (!phone || token.length !== 6) return toast.error("Enter the 6-digit code sent to your mobile.");
+
+    setPhoneBusy(true);
+    const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: "phone_change" });
+    setPhoneBusy(false);
+    if (error) return toast.error(error.message);
+    if (!data.user || data.user.phone !== phone || !data.user.phone_confirmed_at) {
+      return toast.error("That mobile number could not be confirmed. Request a new code and try again.");
+    }
+
+    setPhoneVerified(true);
+    setPhoneOtpSent(false);
+    setPhoneOtp("");
+    setResendSeconds(0);
+    toast.success("Mobile number verified.");
   };
 
   const onIdUpload = async (file: File) => {
@@ -105,7 +204,7 @@ function BecomePro() {
     }
     if (file.size > 8 * 1024 * 1024) return toast.error("File must be under 8MB");
     setIdUploading(true);
-    const ext = file.name.split(".").pop();
+    const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || (file.type === "application/pdf" ? "pdf" : "jpg");
     const path = `${user.id}/id-${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("documents").upload(path, file, { upsert: true });
     if (error) {
@@ -134,33 +233,31 @@ function BecomePro() {
 
   const submit = async () => {
     if (!user) return toast.error("Please sign in to publish your profile");
+    const phone = normalizeIndianMobile(form.phone);
+    if (!phone || !phoneVerified) {
+      setStep(0);
+      return toast.error("Verify your 10-digit mobile number before submitting.");
+    }
     if (!form.id_document_path) {
       setStep(3);
       return toast.error("Verification document is required.");
     }
     setSubmitting(true);
-    const { error } = await supabase.from("professionals").upsert(
-      {
-        user_id: user.id,
-        name: form.name,
-        category: form.category,
-        city: form.city,
-        address: form.address,
-        phone: form.phone,
-        experience: form.experience,
-        rate: form.rate,
-        working_radius_km: form.working_radius_km,
-        bio: form.bio,
-        skills: form.skills,
-        photo_url: form.photo_url || null,
-        id_document_url: form.id_document_path,
-        id_document_type: form.id_document_type,
-        available: true,
-        verification_status: "pending",
-        rejected_reason: null,
-      },
-      { onConflict: "user_id" },
-    );
+    const { error } = await supabase.rpc("submit_professional_application", {
+      p_name: form.name.trim(),
+      p_category: form.category,
+      p_city: form.city.trim(),
+      p_address: form.address.trim(),
+      p_phone: phone,
+      p_experience: form.experience,
+      p_rate: form.rate,
+      p_working_radius_km: form.working_radius_km,
+      p_bio: form.bio.trim(),
+      p_skills: form.skills,
+      p_photo_url: form.photo_url,
+      p_id_document_path: form.id_document_path,
+      p_id_document_type: form.id_document_type,
+    });
     setSubmitting(false);
     if (error) return toast.error(error.message);
     await refreshProfile();
@@ -309,14 +406,76 @@ function BecomePro() {
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">Phone</Label>
-                    <Input
-                      value={form.phone}
-                      onChange={(e) => set("phone", e.target.value)}
-                      className="rounded-lg h-11 mt-1"
-                      placeholder="+91 …"
-                      maxLength={20}
-                    />
+                    <Label htmlFor="professional-phone" className="text-xs">Phone</Label>
+                    <div className="mt-1 flex gap-2">
+                      <div className="relative min-w-0 flex-1">
+                        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-medium text-muted-foreground">
+                          +91
+                        </span>
+                        <Input
+                          id="professional-phone"
+                          type="tel"
+                          value={form.phone}
+                          onChange={(e) => updatePhoneDigits(e.target.value)}
+                          className="rounded-lg h-11 pl-12"
+                          placeholder="10-digit mobile number"
+                          maxLength={10}
+                          inputMode="numeric"
+                          autoComplete="tel-national"
+                        />
+                      </div>
+                      {phoneVerified ? (
+                        <span className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-success/30 bg-success/10 px-3 text-xs font-medium text-success" role="status">
+                          <ShieldCheck className="h-4 w-4" /> Verified
+                        </span>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => void requestPhoneOtp()}
+                          disabled={!normalizeIndianMobile(form.phone) || phoneBusy || resendSeconds > 0 || phoneOtpSent}
+                          className="h-11 shrink-0 rounded-lg"
+                        >
+                          {phoneBusy && !phoneOtpSent ? "Sending…" : "Verify Mobile"}
+                        </Button>
+                      )}
+                    </div>
+                    {!phoneVerified && phoneOtpSent && (
+                      <div className="mt-3 space-y-2 sm:col-span-2">
+                        <div className="flex gap-2">
+                          <Input
+                            value={phoneOtp}
+                            onChange={(e) => setPhoneOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                            className="h-10 min-w-0 rounded-lg"
+                            placeholder="6-digit code"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
+                            aria-label="Mobile verification code"
+                          />
+                          <Button
+                            type="button"
+                            onClick={() => void verifyPhoneOtp()}
+                            disabled={phoneBusy || phoneOtp.length !== 6}
+                            className="h-10 shrink-0 rounded-lg"
+                          >
+                            {phoneBusy ? "Checking…" : "Verify code"}
+                          </Button>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                          <span>{resendSeconds > 0 ? `Resend available in 00:${String(resendSeconds).padStart(2, "0")}` : "You can request another code."}</span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => void requestPhoneOtp()}
+                            disabled={phoneBusy || resendSeconds > 0}
+                            className="h-8 px-2 text-xs"
+                          >
+                            Resend OTP
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div>
@@ -440,7 +599,8 @@ function BecomePro() {
                       hidden
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) onUpload(f);
+                        if (f) selectProfilePhoto(f);
+                        e.target.value = "";
                       }}
                     />
                   </div>
@@ -617,7 +777,7 @@ function BecomePro() {
             <div className="rounded-lg bg-card border border-border shadow-soft overflow-hidden hover-lift">
               <div className="h-40 bg-sage">
                 {form.photo_url ? (
-                  <img src={form.photo_url} className="w-full h-full object-cover" />
+                  <img src={form.photo_url} alt="Profile photo preview" className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full grid place-items-center bg-sage">
                     <div className="w-20 h-20 rounded-full bg-primary text-primary-foreground grid place-items-center text-3xl font-bold">
@@ -653,6 +813,11 @@ function BecomePro() {
           </div>
         </div>
       </section>
+      <ProfilePhotoAdjuster
+        file={photoAdjustFile}
+        onCancel={closePhotoAdjuster}
+        onApply={onUpload}
+      />
     </>
   );
 }

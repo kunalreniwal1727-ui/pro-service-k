@@ -1774,6 +1774,15 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_decide_professional_verification: {
+        Args: {
+          _notes: string
+          _professional_id: string
+          _reason: string
+          _status: Database["public"]["Enums"]["verification_status"]
+        }
+        Returns: string
+      }
       admin_delete_demo_account: {
         Args: { _user_id: string }
         Returns: undefined
@@ -2052,6 +2061,7 @@ export type Database = {
         Returns: boolean
       }
       is_platform_owner: { Args: { _user_id: string }; Returns: boolean }
+      is_valid_indian_mobile: { Args: { p_phone: string }; Returns: boolean }
       location_distance_km: {
         Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
         Returns: number
@@ -2147,6 +2157,24 @@ export type Database = {
           _conversation_id: string
           _details: string
           _message_id?: string
+        }
+        Returns: string
+      }
+      submit_professional_application: {
+        Args: {
+          p_address: string
+          p_bio: string
+          p_category: string
+          p_city: string
+          p_experience: number
+          p_id_document_path: string
+          p_id_document_type: Database["public"]["Enums"]["id_doc_type"]
+          p_name: string
+          p_phone: string
+          p_photo_url: string
+          p_rate: number
+          p_skills: string[]
+          p_working_radius_km: number
         }
         Returns: string
       }

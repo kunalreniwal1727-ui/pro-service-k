@@ -169,6 +169,34 @@
       "when": 1795585105571,
       "tag": "0023_limit_sensitive_admin_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795844516844,
+      "tag": "0024_secure_professional_registration",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795844687815,
+      "tag": "0025_lock_professional_profile_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795844732457,
+      "tag": "0026_correct_professional_mobile_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795845020059,
+      "tag": "0027_limit_professional_verification_decisions",
+      "breakpoints": true
     }
   ]
 }

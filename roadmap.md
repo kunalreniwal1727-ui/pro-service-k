@@ -82,3 +82,9 @@
 - [ ] Verify the owner-only Admin navigation and tables on mobile in an authorized session — owner access remains deferred, and no test account or role change was used.
 - [x] Add assigned-professional booking navigation with consent-based foreground GPS, private OSM booking pins, on-demand free OSRM driving routes, and Google Maps directions; show distance only and keep address-only bookings usable without fabricated routes.
 - [ ] Verify the new navigation in an existing signed-in accepted booking — requires a real professional session and booking; no accounts or bookings were created.
+
+- [x] Restore Become a Pro submissions through a secure owner-bound database action; restrict normal profile edits to editable fields and preserve owner-only verification decisions. Verified database access now denies anonymous writes, normal users cannot edit approval fields, and owner decisions follow the existing Admin action limit.
+- [x] Add Auth-backed +91 mobile OTP, exact ten-digit validation, resend timing, and a crop/zoom/position profile-photo adjustment step; three focused registration safeguards pass and the preview build is clean.
+- [x] Verify registration database grants and privacy rules; identity documents remain private and the existing owner-row RLS policies are unchanged.
+- [ ] Exercise the complete registration flow with an existing signed-in account and working SMS delivery — no eligible session or verified SMS-provider setting was available, and no fake account or paid provider was added.
+- [x] Confirm the reported `src/pages/Index.tsx` diagnostic is from an absent legacy path; the active registration page is `src/routes/become-pro.tsx`.

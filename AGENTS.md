@@ -18,3 +18,4 @@
 - Guard administrative account fields in invoker triggers while allowing trusted database workflows; revoke destructive bypass grants and retain append-only private audits so RLS cannot be bypassed through table privileges.
 - Cancel and clear protected query state before sign-out and replace navigation with the public sign-in page so cached account data cannot survive a session change.
 - Validate payment webhook signatures in a tested server-only helper with a freshness bound before loading privileged clients so unsigned or replayed callbacks cannot change payments.
+- Keep professional applications owner-scoped through a narrow authenticated database function; bind phone changes to confirmed Auth OTP, keep approvals owner-only with the existing Admin action limit, and never expose identity documents publicly.

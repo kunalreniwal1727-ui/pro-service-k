@@ -136,24 +136,17 @@ function VerificationsPage() {
     mutationFn: async (vars: {
       id: string;
       status: "approved" | "rejected" | "resubmit";
-      user_id: string;
       notes: string;
       reason?: string;
     }) => {
-      const patch: {
-        verification_status: "approved" | "rejected" | "resubmit";
-        admin_notes: string | null;
-        verified_at?: string;
-        rejected_reason?: string | null;
-      } = {
-        verification_status: vars.status,
-        admin_notes: vars.notes || null,
-      };
-      if (vars.status === "approved") patch.verified_at = new Date().toISOString();
-      if (vars.status !== "approved") patch.rejected_reason = vars.reason || null;
-
-      const { error } = await supabase.from("professionals").update(patch).eq("id", vars.id);
+      const { data: userId, error } = await supabase.rpc("admin_decide_professional_verification", {
+        _professional_id: vars.id,
+        _status: vars.status,
+        _notes: vars.notes,
+        _reason: vars.reason ?? "",
+      });
       if (error) throw error;
+      if (!userId) throw new Error("The verification decision was not saved.");
 
       const map = {
         approved: {
@@ -171,7 +164,7 @@ function VerificationsPage() {
       } as const;
       const m = map[vars.status];
       await supabase.from("notifications").insert({
-        user_id: vars.user_id,
+        user_id: userId,
         type: "system",
         title: m.title,
         body: m.body,
@@ -411,7 +404,6 @@ function VerificationsPage() {
                   onClick={() =>
                     updateMut.mutate({
                       id: selected.id,
-                      user_id: selected.user_id,
                       status: "approved",
                       notes,
                     })
@@ -426,7 +418,6 @@ function VerificationsPage() {
                   onClick={() =>
                     updateMut.mutate({
                       id: selected.id,
-                      user_id: selected.user_id,
                       status: "resubmit",
                       notes,
                       reason,
@@ -443,7 +434,6 @@ function VerificationsPage() {
                   onClick={() =>
                     updateMut.mutate({
                       id: selected.id,
-                      user_id: selected.user_id,
                       status: "rejected",
                       notes,
                       reason,
