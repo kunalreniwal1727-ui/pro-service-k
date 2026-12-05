@@ -1,7 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { useNotificationsQuery } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
 import { AuthModal } from "./AuthModal";
 import { Brand } from "./Brand";
 import { Button } from "@/components/ui/button";
@@ -10,10 +12,28 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 export function Navbar() {
   const { user, profile, signOut, proStatus } = useAuth();
+  const queryClient = useQueryClient();
   const { data: notifications = [] } = useNotificationsQuery(user?.id);
   const [authOpen, setAuthOpen] = useState(false);
   const location = useLocation();
   const displayName = profile?.name || user?.email?.split("@")[0] || "Account";
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase
+      .channel(`navbar-notifications-${user.id}`)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "notifications",
+        filter: `user_id=eq.${user.id}`,
+      }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["notifications", user.id] });
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [user?.id, queryClient]);
   const links = [
     { to: "/", label: "Home" },
     { to: "/services", label: "Find Services" },

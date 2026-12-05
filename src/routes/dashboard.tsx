@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { createFileRoute, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+import { getUnreadNotificationIds, markNotificationsSeen } from "@/lib/notification-state";
 import {
   useMyBookingsQuery,
   useNotificationsQuery,
@@ -28,7 +30,7 @@ import { ProfessionalGrowthPanel } from "@/components/ProfessionalGrowthPanel";
 import { ProfessionalPresenceControls } from "@/components/ProfessionalPresenceControls";
 import { ConversationInbox } from "@/components/ConversationInbox";
 import { useFavoriteIds, useMyRepeatProfessionals, useToggleFavorite } from "@/lib/favorites";
-import type { Booking, ProfessionalSummary, RebookingDefaults } from "@/lib/types";
+import type { Booking, Notification, ProfessionalSummary, RebookingDefaults } from "@/lib/types";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
@@ -67,7 +69,9 @@ function Dashboard() {
   const [rebooking, setRebooking] = useState<{ professional: ProfessionalSummary; defaults: RebookingDefaults } | null>(null);
   const [pendingRebook, setPendingRebook] = useState<{ professional: ProfessionalSummary; defaults: RebookingDefaults } | null>(null);
   const [rebookAuthOpen, setRebookAuthOpen] = useState(false);
-  const { data: notifs = [] } = useNotificationsQuery(user?.id);
+  const notificationsQuery = useNotificationsQuery(user?.id);
+  const { data: notifs = [] } = notificationsQuery;
+  const unreadNotificationIds = getUnreadNotificationIds(notifs);
   const { data: proRecord } = useMyProRecord(user?.id);
   const isApprovedPro = proRecord?.verification_status === "approved";
   const { data: proBookings = [], isLoading: proLoading } = useProBookingsQuery(
@@ -116,10 +120,47 @@ function Dashboard() {
   }, [isApprovedPro]);
 
   const [tab, setTab] = useState<string>("overview");
+  const previousTabRef = useRef(tab);
+  const markUnreadOnEntryRef = useRef(false);
 
   useEffect(() => {
     if (search.tab) setTab(search.tab);
   }, [search.tab]);
+
+  useEffect(() => {
+    if (previousTabRef.current !== tab) {
+      previousTabRef.current = tab;
+      if (tab === "notifications") markUnreadOnEntryRef.current = true;
+    }
+
+    if (
+      tab !== "notifications" ||
+      !markUnreadOnEntryRef.current ||
+      !notificationsQuery.isSuccess ||
+      !user?.id
+    ) return;
+
+    markUnreadOnEntryRef.current = false;
+    if (unreadNotificationIds.length === 0) return;
+
+    const notificationQueryKey = ["notifications", user.id] as const;
+    qc.setQueryData<Notification[]>(notificationQueryKey, (current) =>
+      current ? markNotificationsSeen(current, unreadNotificationIds) : current,
+    );
+
+    void (async () => {
+      const { error } = await supabase
+        .from("notifications")
+        .update({ read: true })
+        .eq("user_id", user.id)
+        .eq("read", false)
+        .in("id", unreadNotificationIds);
+      if (error) throw error;
+    })().catch(() => {
+      void qc.invalidateQueries({ queryKey: notificationQueryKey });
+      toast.error("Couldn't mark notifications as read. Please try again.");
+    });
+  }, [tab, unreadNotificationIds, notificationsQuery.isSuccess, user?.id, qc]);
 
   const stats = useMemo(() => {
     const earnings = bookings.filter((b) => b.status === "completed").reduce((a, b) => a + Number(b.price), 0);
@@ -234,9 +275,9 @@ function Dashboard() {
                         {incomingPending}
                       </span>
                     )}
-                    {id === "notifications" && notifs.filter((n) => !n.read).length > 0 && (
+                    {id === "notifications" && unreadNotificationIds.length > 0 && (
                       <span className="ml-auto text-[10px] bg-destructive text-destructive-foreground rounded-full px-1.5">
-                        {notifs.filter((n) => !n.read).length}
+                        {unreadNotificationIds.length}
                       </span>
                     )}
                   </Button>

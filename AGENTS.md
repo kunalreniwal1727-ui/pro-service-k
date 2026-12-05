@@ -20,3 +20,4 @@
 - Cancel and clear protected query state before sign-out and replace navigation with the public sign-in page so cached account data cannot survive a session change.
 - Validate payment webhook signatures in a tested server-only helper with a freshness bound before loading privileged clients so unsigned or replayed callbacks cannot change payments.
 - Keep professional applications owner-scoped through a narrow authenticated database function; accept valid unverified phones without SMS, record verification only from matching confirmed Auth data, keep approvals owner-only with the existing Admin action limit, and never expose identity documents publicly.
+- Keep notification read-state transitions in a pure helper so unread badges and optimistic updates share consistent behavior.
