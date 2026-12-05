@@ -304,6 +304,9 @@
   .mobile-nav-clearance { padding-bottom: 0; }
 }
 @media (max-width: 639px) {
+  .home-hero .hero-photo { object-position: 60% 0%; }
+}
+@media (max-width: 639px) {
   .booking-action-group { flex-direction: column !important; align-items: stretch !important; }
   .booking-action-group > *, .booking-action-button { width: 100% !important; max-width: 100% !important; min-width: 0 !important; flex: none !important; }
 }

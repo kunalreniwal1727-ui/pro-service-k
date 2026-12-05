@@ -85,22 +85,22 @@ function Home() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-border bg-surface">
+      <section className="home-hero relative isolate overflow-hidden border-b border-border bg-surface">
         <img src={heroAsset.url} alt="A home-care professional at work in a bright apartment" className="hero-photo absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
         <div className="hero-wash absolute inset-0" />
-        <div className="page-container relative pb-10 pt-44 sm:pb-14 sm:pt-32 md:py-16 lg:py-20">
+        <div className="page-container relative pb-8 pt-14 sm:pb-14 sm:pt-32 md:py-16 lg:py-20">
           <div className="max-w-xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 px-3 py-2 text-xs font-semibold"><ShieldCheck className="h-4 w-4 text-primary" /> Home care, with confidence</span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl lg:text-6xl">Your Home,<br /><span className="text-primary">In Good Hands.</span></h1>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-foreground sm:text-base">Find verified professionals for cleaning, repairs, and the everyday care your home deserves.</p>
+            <h1 className="mt-2 text-3xl font-extrabold leading-[1.1] sm:mt-5 sm:text-5xl lg:text-6xl">Your Home,<br /><span className="text-primary">In Good Hands.</span></h1>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-foreground sm:mt-5 sm:text-base">Find verified professionals for cleaning, repairs, and the everyday care your home deserves.</p>
           </div>
-          <form onSubmit={submitSearch} className="mt-7 grid max-w-2xl grid-cols-2 gap-2 rounded-lg border border-border bg-surface p-2 shadow-card md:grid-cols-[140px_140px_minmax(0,1fr)_auto] md:gap-0">
+          <form onSubmit={submitSearch} className="mt-1 grid max-w-2xl grid-cols-2 gap-2 rounded-lg border border-border bg-surface p-2 shadow-card sm:mt-7 md:grid-cols-[140px_140px_minmax(0,1fr)_auto] md:gap-0">
             <select aria-label="Service category" value={category} onChange={(e) => setCategory(e.target.value)} className="min-w-0 bg-transparent px-2 py-3 text-xs font-semibold outline-none md:border-r md:border-border"><option value="">All services</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
             <div className="flex min-w-0 items-center gap-1 px-2 md:border-r md:border-border"><MapPin className="h-4 w-4 shrink-0 text-primary" /><input aria-label="Your city" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Your city" className="w-full min-w-0 bg-transparent py-3 text-xs outline-none" /></div>
             <input aria-label="Search services" value={query} onChange={(e) => setQuery(e.target.value)} className="min-w-0 bg-transparent px-3 py-3 text-xs outline-none" placeholder="Search for services…" />
             <Button type="submit" className="h-11 rounded-lg px-5"><Search className="h-4 w-4" /> Search</Button>
           </form>
-          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-[11px] font-medium sm:text-xs">{[{ Icon: ShieldCheck, label: "Verified professionals" }, { Icon: CalendarCheck, label: "Easy booking" }, { Icon: MessageCircle, label: "Booking updates" }].map(({ Icon, label }) => <span key={label} className="flex items-center gap-2"><Icon className="h-4 w-4 text-primary" />{label}</span>)}</div>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-[11px] font-medium sm:mt-6 sm:text-xs">{[{ Icon: ShieldCheck, label: "Verified professionals" }, { Icon: CalendarCheck, label: "Easy booking" }, { Icon: MessageCircle, label: "Booking updates" }].map(({ Icon, label }) => <span key={label} className="flex items-center gap-2"><Icon className="h-4 w-4 text-primary" />{label}</span>)}</div>
         </div>
       </section>
       <ServiceCategories />
